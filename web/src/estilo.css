@@ -547,6 +547,11 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* Atalhos de página: só em tela estreita (D60). */
+.atalhos-de-pagina {
+  display: none;
+}
+
 /* Tela estreita: tudo empilhado, a página rola inteira. */
 @media (max-width: 48rem) {
   html,
@@ -556,12 +561,14 @@ body {
 
   #app {
     grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(14rem, 40vh) auto auto;
+    /* O visor não passa de 55% da tela: o dedo sobre o desenho gira a peça,
+       e precisa sobrar onde tocar para rolar a página. */
+    grid-template-rows: auto minmax(18rem, 55vh) auto auto;
     grid-template-areas:
       "barra"
       "visor"
-      "resumo"
-      "painel";
+      "painel"
+      "resumo";
     height: auto;
   }
 
@@ -573,5 +580,42 @@ body {
 
   .resumo {
     overflow-y: visible;
+  }
+
+  .atalhos-de-pagina {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    flex: 1 1 100%;
+  }
+
+  .atalhos-de-pagina button {
+    flex: 1 1 0;
+  }
+}
+
+/* Toque: alvos de 44 px (36 px nas pastilhas) e fonte que não faz o Safari do
+   iPhone aproximar a página ao focar um campo (D60). */
+@media (max-width: 48rem), (pointer: coarse) {
+  .barra button,
+  .barra .escolha-de-peca select,
+  .campo input,
+  .secao summary {
+    min-height: 2.75rem;
+  }
+
+  /* O cabeçalho da seção cresce pelo recuo, para o texto ficar no meio. */
+  .secao summary {
+    padding-block: 0.85rem;
+  }
+
+  .visor .vistas button,
+  .problemas button {
+    min-height: 2.25rem;
+  }
+
+  .barra .escolha-de-peca select,
+  .campo input {
+    font-size: 1rem;
   }
 }

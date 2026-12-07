@@ -25,6 +25,7 @@ import {
   textoDoArquivoAberto,
   textoDoGuardadoInvalido,
 } from "./interface/avisos-de-projeto";
+import { criarAtalhosDePagina } from "./interface/atalhos-de-pagina";
 import { criarControleDePose } from "./interface/controle-de-pose";
 import { diagnosticar, lembreteDaPeca } from "./interface/diagnostico";
 import {
@@ -116,6 +117,13 @@ painel.setAttribute("aria-label", "Configuração");
 const visor = document.createElement("div");
 visor.className = "visor";
 const resumo = criarPainelDeResumo();
+// Só aparecem em tela estreita, onde as três partes ficam empilhadas (D60).
+barra.append(
+  criarAtalhosDePagina(
+    { visor, medidas: painel, resumo: resumo.elemento },
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  ),
+);
 raiz.replaceChildren(barra, painel, visor, resumo.elemento);
 
 function avisarErro(texto: string): void {

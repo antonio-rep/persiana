@@ -156,3 +156,7 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 ### P27 — Lista do zip cita imagem e passo que só existem no `gerar.py` (F5.3, 2026-12-07)
 - `lista_pecas.md` do zip é o texto do `gerar.py` (D58): manda ver `preview_corte_aberta.png`, que o zip não traz, e "gerar de novo" ao mudar a régua. Sem acento.
 - Decidir (usuário): manter igual ao `gerar.py`, ou a aplicação ganhar uma lista própria com acentos e sem essas referências.
+
+### P28 — Celular de verdade não testado (F6.2, 2026-12-07)
+- A F6.2 foi medida no painel do navegador do computador, com a tela emulada a 375 x 812. Não testado: aparelho real, Safari do iPhone e Chrome do Android, teclado virtual sobre os campos, rotação, girar o 3D com o dedo (e rolar a página ao lado dele), tempo de gerar as peças e de montar o zip, download do zip no celular.
+- Conferir (usuário), depois de publicar (F0.6): abrir o endereço do GitHub Pages no celular e passar por esses pontos.
