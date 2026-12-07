@@ -1,4 +1,5 @@
 // Só para testes: lê arquivos de referência gerados pelo gerar.py em saida/.
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { lerStlBinario } from "../src/geometria/stl-leitura";
@@ -37,4 +38,42 @@ export function lerConfigDeReferencia(
   arquivo: Exclude<TextoDeReferencia, "gerar.py">,
 ): unknown {
   return JSON.parse(lerTextoDeReferencia(arquivo));
+}
+
+/** Um caso de `web/teste/referencia_calculo.json`, produzido pelo calcular() do Python. */
+export interface CasoDeCalculo {
+  origem: string;
+  config: unknown;
+  /** `g` do Python: completo, ou até o ponto em que `erro()` interrompeu. */
+  g: Record<string, unknown>;
+  /** Mensagem do `erro()` do Python, ou null se o cálculo terminou. */
+  erro: string | null;
+  avisos: string[];
+}
+
+export interface ReferenciaDeCalculo {
+  sha256_trecho_gerar_py: string;
+  casos: CasoDeCalculo[];
+}
+
+export function lerReferenciaDeCalculo(): ReferenciaDeCalculo {
+  const caminho = fileURLToPath(new URL("./referencia_calculo.json", import.meta.url));
+  return JSON.parse(readFileSync(caminho, "utf8")) as ReferenciaDeCalculo;
+}
+
+/**
+ * Hash do trecho do gerar.py que o script de referência executa, calculado do
+ * mesmo jeito que em gerar_referencia_calculo.py (fim de linha normalizado).
+ */
+export function hashDoTrechoDeCalculo(): string {
+  const fonte = readFileSync(fileURLToPath(new URL("gerar.py", RAIZ_PROJETO)), "utf8")
+    .replace(/^﻿/, "")
+    .replace(/\r\n/g, "\n");
+  const inicio = fonte.indexOf("def erro(mensagem):");
+  const primitivas = fonte.indexOf("# Primitivas");
+  const fim = fonte.lastIndexOf("\n# ---", primitivas);
+  if (inicio < 0 || primitivas < 0 || fim < inicio) {
+    throw new Error("trecho de cálculo não encontrado no gerar.py");
+  }
+  return createHash("sha256").update(fonte.slice(inicio, fim), "utf8").digest("hex");
 }

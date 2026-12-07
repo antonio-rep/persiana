@@ -5,6 +5,7 @@ import { gravarStlBinario } from "./exportacao/stl";
 import type { MalhaIndexada } from "./geometria/malha";
 import { ehResposta } from "./geometria/protocolo";
 import type { NomePeca, Pedido } from "./geometria/protocolo";
+import { CONFIG_PADRAO } from "./nucleo/config-padrao";
 import { VERSAO_ESQUEMA } from "./nucleo/versao";
 
 const raiz = document.querySelector<HTMLElement>("#app");
@@ -94,5 +95,10 @@ worker.addEventListener("error", (evento) => {
   avisarErro(`Falha no worker de geometria: ${evento.message}`);
 });
 
-const pedido: Pedido = { tipo: "peca", id: ID_PEDIDO, peca: "ponteira" };
+const pedido: Pedido = {
+  tipo: "peca",
+  id: ID_PEDIDO,
+  peca: "ponteira",
+  config: { ...CONFIG_PADRAO },
+};
 worker.postMessage(pedido);

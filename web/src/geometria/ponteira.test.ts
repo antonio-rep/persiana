@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { lerStlDeReferencia } from "../../teste/referencia";
 import { emTriangulos, extrairMalha, malhaValida } from "./malha";
 import { carregarManifold } from "./manifold";
-import { PONTEIRA_JANELA_233X144, ponteira } from "./ponteira";
+import { calcular } from "../nucleo/calcular";
+import { CONFIG_PADRAO } from "../nucleo/config-padrao";
+import { medidasDaPonteira, ponteira } from "./ponteira";
 import type { MedidasPonteira } from "./ponteira";
 import {
   areaDaMalha,
@@ -10,6 +12,29 @@ import {
   caixaDaMalha,
   volumeDaMalha,
 } from "./stl-leitura";
+
+/** Medidas vindas de `calcular()` sobre a configuração da janela 233x144. */
+const PONTEIRA_JANELA_233X144: MedidasPonteira = (() => {
+  const r = calcular(CONFIG_PADRAO);
+  if (!r.ok) throw new Error(r.erro.mensagem);
+  return medidasDaPonteira(r.g);
+})();
+
+describe("medidasDaPonteira", () => {
+  it("converte os campos de g da janela 233x144", () => {
+    expect(PONTEIRA_JANELA_233X144).toEqual({
+      laminaLargura: 100,
+      laminaEspessura: 8,
+      folgaEncaixe: 0.2,
+      folgaLateral: 0.3,
+      parede: 0.8,
+      fundo: 1.2,
+      bolso: 12,
+      pinoDiametro: 8,
+      pinoComprimento: 14,
+    });
+  });
+});
 
 describe("ponteira: equivalência com o gerar.py (janela 233x144)", () => {
   it("STL de referência é fechado", () => {

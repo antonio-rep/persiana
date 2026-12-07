@@ -23,10 +23,10 @@ Objetivo: `config → medidas, avisos, custo`, em TypeScript puro, sem tela nem 
 
 - [x] F1.1 Tipos da config e tabela de limites (porta de `LIMITES`) (2026-12-06)
 - [x] F1.2 Validação da config (porta de `carregar_config`), com mensagens de erro (2026-12-06)
-- [ ] F1.3 `calcular()`: lâmina, cordões, ponteira, passador
-- [ ] F1.4 `calcular()`: guia, suporte, fixação, travessa
-- [ ] F1.5 `calcular()`: largura, estações, altura, suportes, segmentos da travessa
-- [ ] F1.6 `calcular()`: recolhida, forro, estimativas estruturais, cabo, força de puxada, avisos
+- [x] F1.3 `calcular()`: lâmina, cordões, ponteira, passador (2026-12-06; linhas 144-205 do gerar.py)
+- [ ] F1.4 `calcular()`: guia, suporte, fixação, travessa (linhas 207-287 do gerar.py)
+- [ ] F1.5 `calcular()`: largura, estações, altura, suportes, segmentos da travessa (linhas 289-363 do gerar.py)
+- [ ] F1.6 `calcular()`: recolhida, forro, estimativas estruturais, cabo, força de puxada, avisos (linhas 365-421 do gerar.py)
 - [ ] F1.7 Testes de equivalência: `config.json` e `config_janela_233x144.json` contra os números de `saida/*/lista_pecas.md`
 
 Pronto quando: os dois casos batem com o Python dentro de 0,01 mm / 0,01 kg.

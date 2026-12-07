@@ -3,6 +3,15 @@ import { lerStlDeReferencia } from "../../teste/referencia";
 import type { MalhaIndexada } from "../geometria/malha";
 import { carregarManifold } from "../geometria/manifold";
 import { gerarPeca } from "../geometria/pecas";
+import { calcular } from "../nucleo/calcular";
+import type { Geometria } from "../nucleo/calcular";
+import { CONFIG_PADRAO } from "../nucleo/config-padrao";
+
+function geometriaPadrao(): Geometria {
+  const r = calcular(CONFIG_PADRAO);
+  if (!r.ok) throw new Error(r.erro.mensagem);
+  return r.g;
+}
 import {
   areaDaMalha,
   arestasAbertas,
@@ -127,7 +136,7 @@ describe("gravarStlBinario: entradas recusadas", () => {
 describe("ponteira exportada: igual à referência do gerar.py", () => {
   it("ida e volta: volume, área, caixa e malha fechada", async () => {
     const m = await carregarManifold();
-    const peca = gerarPeca(m, "ponteira");
+    const peca = gerarPeca(m, "ponteira", geometriaPadrao());
     const bytes = gravarStlBinario(peca);
     expect(bytes.byteLength).toBe(tamanhoStl(peca.indices.length / 3));
 
@@ -158,7 +167,7 @@ describe("ponteira exportada: igual à referência do gerar.py", () => {
     // Volume = (1/3) * soma de (centro da face . normal) * área. Só fecha se
     // todas as normais estiverem para fora e coerentes com os vértices.
     const m = await carregarManifold();
-    const bytes = gravarStlBinario(gerarPeca(m, "ponteira"));
+    const bytes = gravarStlBinario(gerarPeca(m, "ponteira", geometriaPadrao()));
     const lido = lerStlBinario(bytes);
     let fluxo = 0;
     for (let t = 0; t < lido.triangulos; t++) {

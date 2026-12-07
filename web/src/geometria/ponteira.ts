@@ -1,9 +1,10 @@
 import type { Manifold, ManifoldToplevel } from "manifold-3d";
+import type { GBase } from "../nucleo/calculo/base";
 import { caixa, construir, cortar, torneado, unir } from "./primitivas";
 
 /**
- * Medidas da ponteira, em mm. Na fase 1 saem de `calcular()`; os nomes entre
- * parênteses são os campos de `g` no gerar.py.
+ * Medidas da ponteira, em mm. Os nomes entre parênteses são os campos de `g`
+ * no gerar.py; `medidasDaPonteira` faz a conversão.
  */
 export interface MedidasPonteira {
   /** largura da lâmina (g.c) */
@@ -26,18 +27,22 @@ export interface MedidasPonteira {
   pinoComprimento: number;
 }
 
-/** Ponteira da janela de 2330 x 1440 (config_janela_233x144.json). */
-export const PONTEIRA_JANELA_233X144: MedidasPonteira = {
-  laminaLargura: 100,
-  laminaEspessura: 8,
-  folgaEncaixe: 0.2,
-  folgaLateral: 0.3,
-  parede: 0.8,
-  fundo: 1.2,
-  bolso: 12,
-  pinoDiametro: 8,
-  pinoComprimento: 14,
-};
+/** Medidas da ponteira a partir da geometria calculada (`calcular()`). */
+export function medidasDaPonteira(
+  g: Pick<GBase, "c" | "t" | "folga" | "fw" | "pp" | "pf" | "bolso" | "pino" | "pino_comp">,
+): MedidasPonteira {
+  return {
+    laminaLargura: g.c,
+    laminaEspessura: g.t,
+    folgaEncaixe: g.folga,
+    folgaLateral: g.fw,
+    parede: g.pp,
+    fundo: g.pf,
+    bolso: g.bolso,
+    pinoDiametro: g.pino,
+    pinoComprimento: g.pino_comp,
+  };
+}
 
 function conferir(d: MedidasPonteira): void {
   for (const [nome, valor] of Object.entries(d)) {

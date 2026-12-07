@@ -64,6 +64,12 @@ Preview no painel do navegador, configurações em `C:\Users\pcname\.claude\laun
 
 `web/.npmrc` desliga scripts de instalação de dependências (`ignore-scripts=true`). Se um pacote novo precisar de script de instalação, avaliar e registrar em `docs/DECISOES.md` antes de liberar.
 
+Referência de cálculo dos testes (rodar de novo se o `gerar.py` mudar; o teste acusa pelo hash):
+
+```powershell
+python C:\Users\pcname\persiana-3d\web\teste\gerar_referencia_calculo.py
+```
+
 ## Prioridades
 
 Segurança > desempenho > manutenção. Aplicação web sem backend, sem login, sem coleta, sem script de terceiros; dependências mínimas e com versão fixada.

@@ -1,7 +1,8 @@
 import type { ManifoldToplevel } from "manifold-3d";
+import type { Geometria } from "../nucleo/calcular";
 import { extrairMalha } from "./malha";
 import type { MalhaIndexada } from "./malha";
-import { PONTEIRA_JANELA_233X144, ponteira } from "./ponteira";
+import { medidasDaPonteira, ponteira } from "./ponteira";
 import type { NomePeca } from "./protocolo";
 
 export interface PecaGerada extends MalhaIndexada {
@@ -10,13 +11,13 @@ export interface PecaGerada extends MalhaIndexada {
 }
 
 /**
- * Gera uma peça e devolve a malha já fora do WASM; o sólido é liberado aqui.
- * Na fase 0 as medidas são fixas (janela 233x144); na fase 1 vêm de `calcular()`.
+ * Gera uma peça a partir da geometria calculada e devolve a malha já fora do
+ * WASM; o sólido é liberado aqui.
  */
-export function gerarPeca(m: ManifoldToplevel, peca: NomePeca): PecaGerada {
+export function gerarPeca(m: ManifoldToplevel, peca: NomePeca, g: Geometria): PecaGerada {
   switch (peca) {
     case "ponteira": {
-      const solido = ponteira(m, PONTEIRA_JANELA_233X144);
+      const solido = ponteira(m, medidasDaPonteira(g));
       try {
         return { ...extrairMalha(solido), volume: solido.volume() };
       } finally {

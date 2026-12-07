@@ -13,6 +13,11 @@ export interface PedidoPeca {
   tipo: "peca";
   id: number;
   peca: NomePeca;
+  /**
+   * Configuração da persiana. Aqui só se confere que é um objeto; o worker
+   * valida campo a campo com `validarConfig` antes de calcular.
+   */
+  config: Record<string, unknown>;
 }
 
 export type Pedido = PedidoPeca;
@@ -65,7 +70,8 @@ export function ehPedido(valor: unknown): valor is Pedido {
     ehRegistro(valor) &&
     valor["tipo"] === "peca" &&
     ehIdValido(valor["id"]) &&
-    ehNomePeca(valor["peca"])
+    ehNomePeca(valor["peca"]) &&
+    ehRegistro(valor["config"])
   );
 }
 

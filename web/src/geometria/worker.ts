@@ -1,6 +1,8 @@
 /// <reference lib="webworker" />
 // Endereço do manifold.wasm emitido pelo build: sempre da mesma origem da página.
 import urlWasm from "manifold-3d/manifold.wasm?url";
+import { calcular } from "../nucleo/calcular";
+import { validarConfig } from "../nucleo/validacao";
 import { carregarManifold } from "./manifold";
 import { gerarPeca } from "./pecas";
 import { ehPedido } from "./protocolo";
@@ -23,10 +25,21 @@ contexto.addEventListener("message", (evento: MessageEvent<unknown>) => {
     responderErro(-1, "pedido inválido");
     return;
   }
+  const validada = validarConfig(pedido.config);
+  if (!validada.ok) {
+    responderErro(pedido.id, validada.erros.map((e) => e.mensagem).join(" "));
+    return;
+  }
+  const calculo = calcular(validada.config);
+  if (!calculo.ok) {
+    responderErro(pedido.id, calculo.erro.mensagem);
+    return;
+  }
+  const g = calculo.g;
   const inicio = performance.now();
   carregarManifold(urlWasm)
     .then((m) => {
-      const peca = gerarPeca(m, pedido.peca);
+      const peca = gerarPeca(m, pedido.peca, g);
       const resposta: RespostaPeca = {
         tipo: "peca",
         id: pedido.id,

@@ -196,3 +196,15 @@ Uma entrada por decisão. Não apagar: decisão revista ganha entrada nova que c
 - **Mensagens em português com acento**; cada erro leva também um código (`ausente`, `nao_numero`...) para teste e para a interface não depender do texto.
 - **Resultado (F1.2 fechada):** `validarConfig` e `lerConfigDeTexto` em `web/src/nucleo/validacao.ts`. Testado: os dois JSON de referência passam e saem iguais; os dois extremos de cada um dos 55 campos são aceitos e um passo fora é recusado; `__proto__` vindo de JSON não polui protótipo; seção com protótipo próprio é recusada; a entrada nunca é alterada.
 - **Não feito:** comparar as mensagens com a execução real do `carregar_config` (o gerar.py só roda dentro do Blender). A porta foi conferida regra a regra contra o código-fonte.
+
+### D30 — Porta do `calcular()` e referência vinda do próprio Python (F1.3, 2026-12-06)
+- **Referência de cálculo executada, não copiada:** `web/teste/gerar_referencia_calculo.py` extrai do gerar.py o trecho de `def erro` até o fim de `calcular()` (só usa `math`, `json` e `SimpleNamespace`) e roda fora do Blender. Grava `web/teste/referencia_calculo.json`: 70 casos (as 2 configs de referência, 60 variações com semente fixa, 8 dirigidos), cada um com o `g` do Python (inteiro, ou até onde `erro()` parou), a mensagem de erro e os avisos. 32 casos completos, 38 param em erro.
+- **Trava contra referência velha:** o JSON guarda o SHA-256 do trecho do gerar.py; o teste refaz o hash sobre o arquivo atual. Se o gerar.py mudar, o teste falha e manda rodar o script.
+- **Como rodar:** `python web/teste/gerar_referencia_calculo.py` (Python 3, sem dependências).
+- **Estrutura na aplicação:** `web/src/nucleo/calcular.ts` orquestra; cada parte em `web/src/nucleo/calculo/` (`base.ts` = parte 1). Mesmos nomes de campo do `g` do Python.
+- **Erros e avisos:** `erro()` vira `ErroDeCalculo` com código, capturada em `calcular()`, que devolve `{ ok: false, erro, avisos }`; para na primeira incoerência, como o Python. `aviso()` vira lista.
+- **Equivalência provada na parte 1:** 53 campos de `g` iguais ao Python nos 70 casos (tolerância relativa de 1e-12, só para arredondamento), e o mesmo erro quando o Python para em uma das 3 verificações desta parte. Caso em que o Python para em verificação ainda não portada: a aplicação calcula sem erro e os 53 campos batem com o `g` parcial.
+- **`math.radians`** portado como `graus * (Math.PI / 180)`, mesma conta do CPython.
+- **Fluxo ligado de ponta a ponta:** a página envia a configuração no pedido; o worker valida (`validarConfig`), calcula e gera a ponteira com `medidasDaPonteira(g)`. Configuração inválida ou incoerente volta como mensagem de erro. `CONFIG_PADRAO` (`config-padrao.ts`) é cópia de `config_janela_233x144.json`, conferida por teste.
+- **Divisão do resto, conferida lendo a função inteira:** F1.4 = linhas 207-287, F1.5 = 289-363, F1.6 = 365-421. Cada parte só usa o que as anteriores calculam. Faltam 106 dos 159 campos de `g`.
+

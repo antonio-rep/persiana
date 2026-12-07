@@ -5,7 +5,7 @@ Atualizado em: 2026-12-06
 ## Onde estamos
 
 - **Gerador Python/Blender:** funcionando na versão barra inteira + cabos. Duas configs geram com 0 falhas de malha. Não validado em bancada.
-- **Aplicação web:** projeto criado em `web/` (Vite 8.4.1, TypeScript 7.0.2, Vitest 5.1.2, Node 24.23.0). Manifold 3.5.5 em Web Worker gera a ponteira (igual à referência), o Three.js 0.187.0 mostra em 3D a página exporta STL binário e o build sai com CSP restritiva. Fase 1 iniciada: tipo `Config`, tabela `LIMITES` e validação da configuração portados; `calcular()` ainda não.
+- **Aplicação web:** projeto criado em `web/` (Vite 8.4.1, TypeScript 7.0.2, Vitest 5.1.2, Node 24.23.0). Manifold 3.5.5 em Web Worker gera a ponteira (igual à referência), o Three.js 0.187.0 mostra em 3D a página exporta STL binário e o build sai com CSP restritiva. Fase 1 iniciada: tipo `Config`, `LIMITES`, validação e parte 1 de 4 de `calcular()` portados; a página já envia a configuração e o worker valida, calcula e gera a ponteira.
 - **Fase atual:** 1 (núcleo de cálculo). Fase 0: F0.1 a F0.5 concluídas; F0.6 aguardando usuário.
 
 ## Tarefa em andamento
@@ -36,9 +36,7 @@ Arquivos: <quais serão tocados>
 
 ## Próximo passo
 
-F1.3 em `docs/PLANO.md`: primeira parte de `calcular()` (gerar.py, linhas ~144 a ~210): lâmina, cordões, ponteira, passador. Criar `web/src/nucleo/calcular.ts` recebendo `Config` validada e devolvendo um objeto com os mesmos nomes de `g` do Python (anotar a correspondência). Erros e avisos do Python (`erro()`, `aviso()`) viram listas no resultado, não exceção nem `print`. Depois trocar `PONTEIRA_JANELA_233X144` por medidas vindas de `calcular()`. Valores de conferência: `saida/janela_233x144/lista_pecas.md` e as medidas da ponteira já provadas (tp = 10; hb_p = 13,2; wp = 51,1).
-
-Atenção: `calcular()` tem ~280 linhas e dependências entre as partes; antes de começar, ler a função inteira e confirmar que o corte F1.3 a F1.6 do plano fecha (cada parte só usa o que as anteriores calculam).
+F1.4 em `docs/PLANO.md`: parte 2 de `calcular()` (gerar.py, linhas 207 a 287): guia, suporte, fixação, travessa, lastro. Criar `web/src/nucleo/calculo/guia.ts` (ou dividir em guia e travessa), recebendo `Config` e `GBase`; acrescentar o tipo à `Geometria` em `calcular.ts`; acrescentar os códigos de erro em `calculo/erros.ts` e os padrões em `ERROS_PORTADOS` de `calcular.test.ts`; atualizar a lista de campos esperados no teste de cobertura. Esta parte tem o primeiro `aviso()` (folga do pino): comparar avisos com a referência. Se algum erro desta parte não aparecer em nenhum caso, acrescentar caso em `DIRIGIDOS` no script e rodar `python web/teste/gerar_referencia_calculo.py`.
 
 F0.6 continua esperando o usuário: `git push -u origin main` e, no GitHub, Settings > Pages > Source = "GitHub Actions".
 
@@ -64,3 +62,4 @@ Do usuário: abrir `ponteira.stl` em um fatiador (P11).
 | 2026-12-06 | F0.6 workflow (parcial) | hospedagem decidida (D26); `publicar.yml` escrito e simulado localmente (D27); falta push e ligar Pages |
 | 2026-12-06 | F1.1 tipos e limites | 130 testes; `LIMITES` idêntica à do gerar.py (teste lê o Python); compilador exige limite para cada campo (D28) |
 | 2026-12-06 | F1.2 validação da config | 211 testes; referências aceitas; todos os extremos dos 55 campos conferidos; entradas hostis recusadas sem efeito colateral (D29) |
+| 2026-12-06 | F1.3 `calcular()` parte 1 | 294 testes; 53 campos de `g` iguais ao Python em 70 casos gerados pelo próprio `calcular()` fora do Blender; ponteira da página usa medidas calculadas (D30) |

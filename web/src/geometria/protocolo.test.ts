@@ -3,8 +3,8 @@ import { MAX_VERTICES, ehPedido, ehResposta } from "./protocolo";
 
 describe("ehPedido", () => {
   it("aceita pedido de peça conhecida", () => {
-    expect(ehPedido({ tipo: "peca", id: 0, peca: "ponteira" })).toBe(true);
-    expect(ehPedido({ tipo: "peca", id: 7, peca: "ponteira" })).toBe(true);
+    expect(ehPedido({ tipo: "peca", id: 0, peca: "ponteira", config: {} })).toBe(true);
+    expect(ehPedido({ tipo: "peca", id: 7, peca: "ponteira", config: {} })).toBe(true);
   });
 
   it.each([
@@ -14,16 +14,20 @@ describe("ehPedido", () => {
     42,
     [],
     {},
-    { tipo: "peca", peca: "ponteira" },
-    { tipo: "peca", id: "1", peca: "ponteira" },
-    { tipo: "peca", id: -1, peca: "ponteira" },
-    { tipo: "peca", id: 1.5, peca: "ponteira" },
-    { tipo: "peca", id: Number.NaN, peca: "ponteira" },
-    { tipo: "peca", id: 1 },
+    { tipo: "peca", peca: "ponteira", config: {} },
+    { tipo: "peca", id: "1", peca: "ponteira", config: {} },
+    { tipo: "peca", id: -1, peca: "ponteira", config: {} },
+    { tipo: "peca", id: 1.5, peca: "ponteira", config: {} },
+    { tipo: "peca", id: Number.NaN, peca: "ponteira", config: {} },
+    { tipo: "peca", id: 1, config: {} },
+    { tipo: "peca", id: 1, peca: "ponteira" },
+    { tipo: "peca", id: 1, peca: "ponteira", config: null },
+    { tipo: "peca", id: 1, peca: "ponteira", config: [] },
+    { tipo: "peca", id: 1, peca: "ponteira", config: "{}" },
     { tipo: "peca", id: 1, peca: "desconhecida" },
     { tipo: "peca", id: 1, peca: "__proto__" },
     { tipo: "peca", id: 1, peca: 3 },
-    { tipo: "outro", id: 1, peca: "ponteira" },
+    { tipo: "outro", id: 1, peca: "ponteira", config: {} },
   ])("recusa %j", (valor) => {
     expect(ehPedido(valor)).toBe(false);
   });
