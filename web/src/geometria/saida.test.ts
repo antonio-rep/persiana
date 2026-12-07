@@ -5,7 +5,7 @@ import { contarVivos } from "../../teste/vivos";
 import { gravarStlBinario } from "../exportacao/stl";
 import { carregarManifold } from "./manifold";
 import { gerarPeca } from "./pecas";
-import { PECAS } from "./protocolo";
+import { PECAS_DO_GERAR_PY } from "./protocolo";
 import { arquivoDaPedida, pecasDaConfiguracao, pedidaDaLista } from "./segmentos";
 import {
   areaDaMalha,
@@ -28,10 +28,10 @@ describe.each(JANELAS_DE_REFERENCIA)("saída da aplicação contra saida/ (%s, %
   const arquivos = listarStlDeReferencia(janela);
 
   it("os mesmos arquivos: nenhum STL sem peça, nenhuma peça sem STL", () => {
-    expect(arquivos.length).toBeGreaterThanOrEqual(PECAS.length);
+    expect(arquivos.length).toBeGreaterThanOrEqual(PECAS_DO_GERAR_PY.length);
     expect(lista.map((item) => item.arquivo).sort()).toEqual([...arquivos].sort());
-    // E toda peça do protocolo aparece.
-    expect(new Set(lista.map((item) => pedidaDaLista(item).peca))).toEqual(new Set(PECAS));
+    // E toda peça que o gerar.py faz aparece (os gabaritos ficam de fora: D50).
+    expect(new Set(lista.map((item) => pedidaDaLista(item).peca))).toEqual(new Set(PECAS_DO_GERAR_PY));
   });
 
   it.each(lista.map((item) => [item.arquivo, item] as const))(

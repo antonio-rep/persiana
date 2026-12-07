@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { contarVivos } from "../../teste/vivos";
 import { malhaValida } from "./malha";
 import { carregarManifold } from "./manifold";
+import { gabaritosDaConfiguracao } from "./gabaritos";
 import { emPosicaoDeImpressao, gerarPeca, solidoDaPeca } from "./pecas";
 import { PECAS, ehResposta } from "./protocolo";
 import type { PecaPedida } from "./protocolo";
@@ -55,10 +56,12 @@ describe("gerarPeca", () => {
   });
 });
 
-/** Toda peça da configuração padrão: cada travessa conta como uma. */
-const PEDIDAS: readonly (readonly [string, PecaPedida])[] = pecasDaConfiguracao(
-  geometriaPadrao(),
-).map((item) => {
+/** Toda peça da configuração padrão, gabaritos inclusive: cada travessa conta como uma. */
+const GABARITOS_PADRAO = CONFIG_PADRAO.gabaritos;
+const PEDIDAS: readonly (readonly [string, PecaPedida])[] = [
+  ...pecasDaConfiguracao(geometriaPadrao()),
+  ...gabaritosDaConfiguracao(geometriaPadrao(), GABARITOS_PADRAO).pecas,
+].map((item) => {
   const pedida = pedidaDaLista(item);
   return [arquivoDaPedida(pedida), pedida] as const;
 });
@@ -72,7 +75,7 @@ describe("gerarPeca: todas as peças da configuração padrão", () => {
 
   it.each(PEDIDAS)("%s: malha válida, aceita pelo protocolo, na posição de impressão", async (_arquivo, pedida) => {
     const m = await carregarManifold();
-    const p = gerarPeca(m, pedida.peca, geometriaPadrao(), pedida.segmento);
+    const p = gerarPeca(m, pedida.peca, geometriaPadrao(), pedida.segmento, GABARITOS_PADRAO);
     expect(malhaValida(p)).toBe(true);
     expect(p.volume).toBeGreaterThan(100);
     expect(ehResposta({ tipo: "peca", id: 1, ...pedida, ...p, milissegundos: 1 })).toBe(true);
@@ -91,7 +94,7 @@ describe("gerarPeca: todas as peças da configuração padrão", () => {
     const m = await carregarManifold();
     const contagem = contarVivos(m);
     try {
-      gerarPeca(m, pedida.peca, geometriaPadrao(), pedida.segmento);
+      gerarPeca(m, pedida.peca, geometriaPadrao(), pedida.segmento, GABARITOS_PADRAO);
       expect(contagem.criados()).toBeGreaterThan(0);
       expect(contagem.vivos()).toBe(0);
     } finally {
@@ -157,6 +160,22 @@ describe("travessa e emenda pelo pedido", () => {
     }
     expect(() => gerarPeca(m, "ponteira", g, 1)).toThrow(/não tem segmento/);
     expect(() => gerarPeca(m, "emenda_travessa", g, 1)).toThrow(/não tem segmento/);
+  });
+
+  it("gabarito de corte: precisa da seção gabaritos e usa a apara dela", async () => {
+    const m = await carregarManifold();
+    const g = geometriaPadrao();
+    expect(() => gerarPeca(m, "gabarito_corte", g)).toThrow(/falta a seção gabaritos/);
+    expect(() => gerarPeca(m, "gabarito_corte", g, 1, GABARITOS_PADRAO)).toThrow(/não tem segmento/);
+    const a = gerarPeca(m, "gabarito_corte", g, undefined, { apara_forro: 15 });
+    const b = gerarPeca(m, "gabarito_corte", g, undefined, { apara_forro: 40 });
+    // Mesma placa e mesmas fendas, em outro lugar: volume igual, malha diferente.
+    expect(b.volume).toBeCloseTo(a.volume, 6);
+    expect(Array.from(b.posicoes)).not.toEqual(Array.from(a.posicoes));
+    // Largura da tira no limite da impressora: recusado com o motivo.
+    expect(() =>
+      gerarPeca(m, "gabarito_corte", { ...g, c: 270 }, undefined, GABARITOS_PADRAO),
+    ).toThrow(/não cabe/);
   });
 
   it("recusa a emenda em travessa de um segmento só", async () => {

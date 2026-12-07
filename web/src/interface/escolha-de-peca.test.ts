@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_SEGMENTOS, PECAS } from "../geometria/protocolo";
+import { GABARITOS, MAX_SEGMENTOS, PECAS } from "../geometria/protocolo";
 import type { PecaPedida } from "../geometria/protocolo";
 import {
   PECAS_SEM_CONFIGURACAO,
@@ -29,11 +29,18 @@ describe("escolha de peça", () => {
     expect(PECAS_SEM_CONFIGURACAO).toContainEqual(PECA_INICIAL);
   });
 
-  it("sem configuração não se oferece travessa nem emenda", () => {
-    const nomes = PECAS_SEM_CONFIGURACAO.map((p) => p.peca);
+  it("sem configuração não se oferece travessa, emenda nem gabarito (dependem dela)", () => {
+    const nomes: string[] = PECAS_SEM_CONFIGURACAO.map((p) => p.peca);
     expect(nomes).not.toContain("travessa");
     expect(nomes).not.toContain("emenda_travessa");
-    expect(nomes).toHaveLength(PECAS.length - 2);
+    for (const gabarito of GABARITOS) expect(nomes).not.toContain(gabarito);
+    expect(nomes).toHaveLength(PECAS.length - 2 - GABARITOS.length);
+  });
+
+  it("o gabarito de corte tem rótulo e valor próprios", () => {
+    expect(rotuloDaPedida({ peca: "gabarito_corte" })).toBe("Gabarito de corte do forro");
+    expect(pedidaComValor("gabarito_corte")).toEqual({ peca: "gabarito_corte" });
+    expect(textoDeGerando({ peca: "gabarito_corte" })).toBe("Gerando gabarito de corte do forro…");
   });
 
   it("rótulo e valor da travessa levam o número do segmento", () => {

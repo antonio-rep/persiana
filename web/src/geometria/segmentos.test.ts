@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { geometriaDaVariacao, geometriaDeReferencia } from "../../teste/comparacao";
 import { lerReferenciaDePecas } from "../../teste/referencia";
-import { PECAS, ehPedido } from "./protocolo";
+import { PECAS_DO_GERAR_PY, ehPedido } from "./protocolo";
 import {
   arquivoDaPedida,
   arredondar3,
@@ -203,9 +203,9 @@ describe("pecasDaConfiguracao", () => {
       expect(arquivoDaPedida(pedida)).toBe(item.arquivo);
       expect(ehPedido({ tipo: "peca", id: 1, ...pedida, config: {} }), item.arquivo).toBe(true);
     }
-    // A ordem da lista é a do protocolo.
+    // A ordem da lista é a do protocolo; gabaritos não entram nela (D50).
     const nomes = lista.map((item) => pedidaDaLista(item).peca);
-    expect(nomes.filter((nome, i) => nome !== nomes[i - 1])).toEqual([...PECAS]);
+    expect(nomes.filter((nome, i) => nome !== nomes[i - 1])).toEqual([...PECAS_DO_GERAR_PY]);
   });
 
   it("pedidaDaLista recusa nome fora do protocolo", () => {

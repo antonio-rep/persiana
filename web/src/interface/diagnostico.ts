@@ -3,6 +3,7 @@
  * que a interface mostra (texto por campo, lista de problemas, campos
  * envolvidos). Sem DOM. Ver D33.
  */
+import { gabaritosDaConfiguracao } from "../geometria/gabaritos";
 import { rasgosDoPassador } from "../geometria/rasgos";
 import { segmentoSemOrelha } from "../geometria/segmentos";
 import { calcular } from "../nucleo/calcular";
@@ -12,7 +13,7 @@ import type { Config } from "../nucleo/config";
 import { validarConfig } from "../nucleo/validacao";
 import type { ErroDeConfig } from "../nucleo/validacao";
 import { textoDoAviso, textoDoErroDeCalculo } from "./mensagens";
-import { secoesDoFormulario } from "./modelo-formulario";
+import { escreverNumero, secoesDoFormulario } from "./modelo-formulario";
 import type { CampoDoFormulario } from "./modelo-formulario";
 
 /** Campos (`secao.chave`) que o usuário pode mexer para sair de cada erro de cálculo. */
@@ -103,6 +104,46 @@ export function recusaDePeca(g: Geometria): { texto: string; campos: readonly st
 }
 
 /** Nome do campo de texto `nome` nos mapas deste módulo. */
+/** Campos que decidem se o gabarito de corte do forro sai (D50). */
+export const CAMPOS_DO_GABARITO_DE_CORTE: readonly string[] = [
+  "gabaritos.apara_forro",
+  "lamina.largura",
+  "lamina.espessura",
+  "impressora.comprimento_max_peca",
+];
+
+export function textoDoGabaritoRecusado(motivo: string): string {
+  return `O gabarito de corte do forro não será gerado: ${motivo}.`;
+}
+
+/**
+ * Lembrete mostrado com o gabarito de corte: a aplicação não sabe onde ficam
+ * as nervuras do forro (D50).
+ */
+export function textoDasNervuras(apara: number, largura: number): string {
+  return (
+    `Antes de imprimir, confira no forro se os cortes a ${escreverNumero(apara)} mm e a ` +
+    `${escreverNumero(largura)} mm da borda caem entre nervuras; se um cair sobre nervura, ` +
+    "mude a apara ou a largura da tira."
+  );
+}
+
+/**
+ * Gabarito que não dá para fazer é aviso: o resto do projeto continua. Nas
+ * configurações varridas o cálculo para antes (lâmina estreita, peça máxima
+ * pequena), então este aviso é defesa; ver D50.
+ */
+export function avisosDosGabaritos(
+  g: Pick<Geometria, "c" | "t" | "lmax">,
+  gabaritos: Config["gabaritos"],
+): Problema[] {
+  return gabaritosDaConfiguracao(g, gabaritos).recusados.map((recusado) => ({
+    tipo: "aviso",
+    texto: textoDoGabaritoRecusado(recusado.motivo),
+    campos: CAMPOS_DO_GABARITO_DE_CORTE,
+  }));
+}
+
 export const CAMPO_NOME = "nome";
 
 export interface Problema {
@@ -241,6 +282,7 @@ export function diagnosticar(entrada: unknown): Diagnostico {
       g: undefined,
     };
   }
+  avisos.push(...avisosDosGabaritos(calculo.g, config.gabaritos));
   return { problemas: avisos, porCampo: new Map(), envolvidos: new Set(), config, g: calculo.g };
 }
 

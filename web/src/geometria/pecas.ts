@@ -1,6 +1,9 @@
 import type { Manifold, ManifoldToplevel } from "manifold-3d";
 import type { Geometria } from "../nucleo/calcular";
+import type { Config } from "../nucleo/config";
 import { cunho } from "./cunho";
+import { gabaritoDeCorte } from "./gabarito-corte";
+import { camposDoGabaritoDeCorte } from "./gabaritos";
 import { malhaParaImprimir } from "./malha";
 import type { MalhaIndexada } from "./malha";
 import { camposDoPassador, passador } from "./passador";
@@ -20,8 +23,19 @@ export interface PecaGerada extends MalhaIndexada {
 }
 
 /** Sólido de uma peça como a função dela o constrói; quem chama libera. */
-function construirPeca(m: ManifoldToplevel, pedida: PecaPedida, g: Geometria): Manifold {
+function construirPeca(
+  m: ManifoldToplevel,
+  pedida: PecaPedida,
+  g: Geometria,
+  gabaritos: Config["gabaritos"] | undefined,
+): Manifold {
   switch (pedida.peca) {
+    case "gabarito_corte":
+      // Medida só da aplicação: não está em `g` (D50).
+      if (gabaritos === undefined) {
+        throw new Error("gabarito de corte: falta a seção gabaritos da configuração");
+      }
+      return gabaritoDeCorte(m, camposDoGabaritoDeCorte(g, gabaritos));
     case "travessa": {
       // O número vem de fora: só vale o de um grupo que esta configuração tem.
       const grupo = segmentosDaTravessa(g).grupos.find((x) => x.segmento === pedida.segmento);
@@ -89,16 +103,18 @@ export function emPosicaoDeImpressao(solido: Manifold): Manifold {
 
 /**
  * Sólido de uma peça na posição de impressão (centrado em XY, apoiado em
- * Z = 0). `segmento` só na travessa, e nela obrigatório. Quem chama libera
- * com `delete()`.
+ * Z = 0). `segmento` só na travessa, e nela obrigatório; `gabaritos` (a seção
+ * da configuração validada) só é usado pelos gabaritos, e neles obrigatório.
+ * Quem chama libera com `delete()`.
  */
 export function solidoDaPeca(
   m: ManifoldToplevel,
   peca: NomePeca,
   g: Geometria,
   segmento?: number,
+  gabaritos?: Config["gabaritos"],
 ): Manifold {
-  return emPosicaoDeImpressao(construirPeca(m, pecaPedida(peca, segmento), g));
+  return emPosicaoDeImpressao(construirPeca(m, pecaPedida(peca, segmento), g, gabaritos));
 }
 
 /**
@@ -110,8 +126,9 @@ export function gerarPeca(
   peca: NomePeca,
   g: Geometria,
   segmento?: number,
+  gabaritos?: Config["gabaritos"],
 ): PecaGerada {
-  const solido = solidoDaPeca(m, peca, g, segmento);
+  const solido = solidoDaPeca(m, peca, g, segmento, gabaritos);
   try {
     return { ...malhaParaImprimir(solido), volume: solido.volume() };
   } finally {

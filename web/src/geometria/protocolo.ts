@@ -6,10 +6,10 @@
  */
 
 /**
- * Peças que o worker sabe gerar, na ordem do `construir(g)` do gerar.py.
+ * Peças que o gerar.py também faz, na ordem do `construir(g)` dele.
  * `travessa` sai em vários arquivos: o pedido diz qual com `segmento` (D48).
  */
-export const PECAS = [
+export const PECAS_DO_GERAR_PY = [
   "ponteira",
   "passador",
   "suporte_guia",
@@ -21,6 +21,13 @@ export const PECAS = [
   "cunho",
   "teste_suporte",
 ] as const;
+
+/** Gabaritos: peças só da aplicação web, sem referência no gerar.py (D50). */
+export const GABARITOS = ["gabarito_corte"] as const;
+export type NomeGabarito = (typeof GABARITOS)[number];
+
+/** Tudo que o worker sabe gerar: primeiro as peças da persiana, depois os gabaritos. */
+export const PECAS = [...PECAS_DO_GERAR_PY, ...GABARITOS] as const;
 export type NomePeca = (typeof PECAS)[number];
 
 /** Teto de segurança: `calcular()` não passa de algumas dezenas de segmentos. */

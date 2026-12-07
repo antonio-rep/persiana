@@ -4,8 +4,7 @@ import { hashDoGerarPy, lerReferenciaDePecas } from "../../teste/referencia";
 import { contarVivos } from "../../teste/vivos";
 import { carregarManifold } from "./manifold";
 import { solidoDaPeca } from "./pecas";
-import { PECAS } from "./protocolo";
-import type { NomePeca } from "./protocolo";
+import { PECAS_DO_GERAR_PY } from "./protocolo";
 
 /**
  * Cada peça da aplicação contra a mesma peça construída pelo Blender com o
@@ -24,8 +23,8 @@ const REFERENCIA = lerReferenciaDePecas();
  * por grupo de segmentos) e a emenda (só com mais de um segmento) são
  * conferidas contra a mesma referência em `travessa.test.ts`.
  */
-type PecaFixa = Exclude<NomePeca, "travessa" | "emenda_travessa">;
-const PECAS_FIXAS = PECAS.filter(
+type PecaFixa = Exclude<(typeof PECAS_DO_GERAR_PY)[number], "travessa" | "emenda_travessa">;
+const PECAS_FIXAS = PECAS_DO_GERAR_PY.filter(
   (peca): peca is PecaFixa => peca !== "travessa" && peca !== "emenda_travessa",
 );
 

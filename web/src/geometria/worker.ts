@@ -36,10 +36,11 @@ contexto.addEventListener("message", (evento: MessageEvent<unknown>) => {
     return;
   }
   const g = calculo.g;
+  const gabaritos = validada.config.gabaritos;
   const inicio = performance.now();
   carregarManifold(urlWasm)
     .then((m) => {
-      const peca = gerarPeca(m, pedido.peca, g, pedido.segmento);
+      const peca = gerarPeca(m, pedido.peca, g, pedido.segmento, gabaritos);
       const resposta: RespostaPeca = {
         tipo: "peca",
         id: pedido.id,

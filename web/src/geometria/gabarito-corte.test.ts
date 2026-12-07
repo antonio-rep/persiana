@@ -14,11 +14,14 @@ import {
   MARGEM_DO_GABARITO,
   PLACA_DO_GABARITO,
   camposDoGabaritoDeCorte,
+  gabaritosDaConfiguracao,
   medidasDoGabaritoDeCorte,
 } from "./gabaritos";
 import type { CamposDoGabaritoDeCorte } from "./gabaritos";
 import { malhaFechada, malhaParaImprimir } from "./malha";
 import { carregarManifold } from "./manifold";
+import { GABARITOS, PECAS_DO_GERAR_PY, ehPedido } from "./protocolo";
+import { arquivoDaPedida, pecasDaConfiguracao, pedidaDaLista } from "./segmentos";
 
 /** Gabarito de corte do forro (F4.8, D50). Peça sem referência no gerar.py. */
 
@@ -286,5 +289,41 @@ describe("gabaritoDeCorte: recusas e variações", () => {
         s.delete();
       }
     }
+  });
+});
+
+describe("gabaritosDaConfiguracao", () => {
+  const g = geometriaDaVariacao(lerReferenciaDePecas().variacoes[0]!);
+
+  it("um gabarito de corte quando dá para fazer; peça que o protocolo aceita", () => {
+    const r = gabaritosDaConfiguracao(g, { apara_forro: 15 });
+    expect(r).toEqual({ pecas: [{ arquivo: "gabarito_corte", quantidade: 1 }], recusados: [] });
+    const pedida = pedidaDaLista(r.pecas[0]!);
+    expect(pedida).toEqual({ peca: "gabarito_corte" });
+    expect(arquivoDaPedida(pedida)).toBe("gabarito_corte");
+    expect(ehPedido({ tipo: "peca", id: 1, ...pedida, config: {} })).toBe(true);
+  });
+
+  it("recusado com motivo quando não dá, sem peça na lista", () => {
+    const r = gabaritosDaConfiguracao({ ...g, c: 40 }, { apara_forro: 42 });
+    expect(r.pecas).toEqual([]);
+    expect(r.recusados).toHaveLength(1);
+    expect(r.recusados[0]!.arquivo).toBe("gabarito_corte");
+    expect(r.recusados[0]!.motivo).toMatch(/fendas/);
+  });
+
+  it("gabaritos ficam fora da lista de peças do gerar.py, e os nomes não se repetem", () => {
+    const daReferencia = pecasDaConfiguracao(g).map((item) => item.arquivo);
+    for (const gabarito of GABARITOS) {
+      expect(daReferencia).not.toContain(gabarito);
+      expect(PECAS_DO_GERAR_PY as readonly string[]).not.toContain(gabarito);
+    }
+    const todos = [...GABARITOS];
+    expect(new Set(todos).size).toBe(todos.length);
+    // Todo gabarito do protocolo é oferecido, ou recusado, por esta função.
+    const r = gabaritosDaConfiguracao(g, { apara_forro: 15 });
+    expect([...r.pecas.map((p) => p.arquivo), ...r.recusados.map((x) => x.arquivo)].sort()).toEqual(
+      [...GABARITOS].sort(),
+    );
   });
 });

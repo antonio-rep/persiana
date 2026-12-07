@@ -7,7 +7,7 @@
  * de segmentos (`Travessa 1`, `Travessa 2`...) e a emenda só quando há mais de
  * um segmento.
  */
-import { PECAS, ehSegmento } from "../geometria/protocolo";
+import { GABARITOS, PECAS, ehSegmento } from "../geometria/protocolo";
 import type { NomePeca, PecaPedida } from "../geometria/protocolo";
 
 /** Nome de cada peça para a tela. O tipo obriga a ter um para cada peça do protocolo. */
@@ -22,6 +22,7 @@ export const ROTULO_DA_PECA: Readonly<Record<NomePeca, string>> = {
   sapata: "Sapata",
   cunho: "Cunho",
   teste_suporte: "Teste do suporte",
+  gabarito_corte: "Gabarito de corte do forro",
 };
 
 /** Peça com que a página abre. Toda configuração a tem. */
@@ -29,7 +30,12 @@ export const PECA_INICIAL: PecaPedida = { peca: "ponteira" };
 
 /** Opções antes de haver configuração calculada: as peças que toda configuração tem. */
 export const PECAS_SEM_CONFIGURACAO: readonly PecaPedida[] = PECAS.flatMap(
-  (peca): PecaPedida[] => (peca === "travessa" || peca === "emenda_travessa" ? [] : [{ peca }]),
+  (peca): PecaPedida[] =>
+    peca === "travessa" ||
+    peca === "emenda_travessa" ||
+    (GABARITOS as readonly string[]).includes(peca)
+      ? []
+      : [{ peca }],
 );
 
 /** Nome da peça para a tela: `Travessa 3`, `Ponteira`. */

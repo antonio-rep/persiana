@@ -11,6 +11,8 @@ import { validarConfig } from "../nucleo/validacao";
 import {
   CAMPOS_DA_ORELHA_SEM_ESPACO,
   CAMPOS_DOS_RASGOS_SEM_ESPACO,
+  CAMPOS_DO_GABARITO_DE_CORTE,
+  avisosDosGabaritos,
   CAMPOS_DO_AVISO,
   CAMPOS_DO_ERRO,
   TEXTO_DOS_RASGOS_SEM_ESPACO,
@@ -20,6 +22,8 @@ import {
   nomeLegivel,
   recusaDePeca,
   textoDaOrelhaSemEspaco,
+  textoDasNervuras,
+  textoDoGabaritoRecusado,
 } from "./diagnostico";
 import { montarEntrada, secoesDoFormulario, textosDaConfig } from "./modelo-formulario";
 
@@ -295,5 +299,69 @@ describe("recusa da orelha da travessa (D48)", () => {
   it("a recusa dos rasgos vem antes da recusa da orelha, como no construir(g)", () => {
     const apertado = { ...g, nt: 3, Ltseg: 60, est_local: [[90, true]] as Estacao[], c: 30 };
     expect(recusaDePeca(apertado)?.texto).toBe(TEXTO_DOS_RASGOS_SEM_ESPACO);
+  });
+});
+
+describe("gabarito de corte do forro (D50)", () => {
+  it("aponta só campos que existem no formulário, sem repetir", () => {
+    expect(new Set(CAMPOS_DO_GABARITO_DE_CORTE).size).toBe(CAMPOS_DO_GABARITO_DE_CORTE.length);
+    for (const campo of CAMPOS_DO_GABARITO_DE_CORTE) expect(nomesDosCampos.has(campo), campo).toBe(true);
+    expect(CAMPOS_DO_GABARITO_DE_CORTE).toContain("gabaritos.apara_forro");
+  });
+
+  it("configuração padrão: nenhum aviso de gabarito", () => {
+    const d = diagnosticar(entradaCom({}));
+    expect(d.g).toBeDefined();
+    expect(d.problemas.some((p) => /gabarito/i.test(p.texto))).toBe(false);
+  });
+
+  it("gabarito que não dá para fazer vira aviso (geometria forçada: o cálculo barra antes)", () => {
+    const d = diagnosticar(entradaCom({}));
+    if (d.g === undefined) throw new Error("configuração padrão não calculou");
+    expect(avisosDosGabaritos(d.g, { apara_forro: 15 })).toEqual([]);
+    // Peça máxima de 110 mm: o gabarito de 120 mm de largura não cabe.
+    const naoCabe = avisosDosGabaritos({ ...d.g, lmax: 110 }, { apara_forro: 15 });
+    expect(naoCabe).toEqual([
+      {
+        tipo: "aviso",
+        texto:
+          "O gabarito de corte do forro não será gerado: o gabarito de corte não cabe no comprimento máximo de peça da impressora.",
+        campos: CAMPOS_DO_GABARITO_DE_CORTE,
+      },
+    ]);
+    const fendas = avisosDosGabaritos({ ...d.g, c: 58 }, { apara_forro: 60 });
+    expect(fendas).toHaveLength(1);
+    expect(fendas[0]!.texto).toMatch(/fendas/);
+  });
+
+  it("nas configurações que calculam, o gabarito sai (a recusa não foi atingida)", () => {
+    let calculadas = 0;
+    for (const variacao of lerReferenciaDePecas().variacoes) {
+      for (const apara of [3, 15, 60]) {
+        const config = structuredClone(variacao.config) as Record<string, unknown>;
+        config["gabaritos"] = { apara_forro: apara };
+        const d = diagnosticar(config);
+        if (d.g === undefined) continue;
+        calculadas += 1;
+        expect(d.problemas.some((p) => /gabarito/i.test(p.texto)), variacao.nome).toBe(false);
+      }
+    }
+    expect(calculadas).toBeGreaterThanOrEqual(57);
+  });
+
+  it("apara fora do intervalo é erro do campo, não aviso", () => {
+    const d = diagnosticar(entradaCom({ "gabaritos.apara_forro": "80" }));
+    expect(d.g).toBeUndefined();
+    expect(d.porCampo.get("gabaritos.apara_forro")).toMatch(/3 a 60/);
+  });
+
+  it("textos", () => {
+    expect(textoDoGabaritoRecusado("não cabe")).toBe(
+      "O gabarito de corte do forro não será gerado: não cabe.",
+    );
+    expect(textoDasNervuras(22.5, 100)).toBe(
+      "Antes de imprimir, confira no forro se os cortes a 22,5 mm e a 100 mm da borda caem " +
+        "entre nervuras; se um cair sobre nervura, mude a apara ou a largura da tira.",
+    );
   });
 });

@@ -5,6 +5,8 @@
  */
 import type { Geometria } from "../nucleo/calcular";
 import type { Config } from "../nucleo/config";
+import type { NomeGabarito } from "./protocolo";
+import type { PecaDaLista } from "./segmentos";
 
 /** Espessura da placa que apoia sobre a face do forro, mm. Guia a lâmina do estilete. */
 export const PLACA_DO_GABARITO = 6;
@@ -112,4 +114,29 @@ export function medidasDoGabaritoDeCorte(
       fimDaPlaca,
     },
   };
+}
+
+/** Gabarito que a configuração não permite fazer, e por quê. */
+export interface GabaritoRecusado {
+  readonly arquivo: NomeGabarito;
+  readonly motivo: string;
+}
+
+/**
+ * Gabaritos de uma configuração: os que dá para imprimir (um de cada) e os
+ * que não dá, com o motivo. Gabarito recusado não impede o resto do projeto.
+ */
+export function gabaritosDaConfiguracao(
+  g: Pick<Geometria, "c" | "t" | "lmax">,
+  gabaritos: Config["gabaritos"],
+): { pecas: PecaDaLista[]; recusados: GabaritoRecusado[] } {
+  const pecas: PecaDaLista[] = [];
+  const recusados: GabaritoRecusado[] = [];
+  const corte = medidasDoGabaritoDeCorte(camposDoGabaritoDeCorte(g, gabaritos));
+  if (corte.ok) {
+    pecas.push({ arquivo: "gabarito_corte", quantidade: 1 });
+  } else {
+    recusados.push({ arquivo: "gabarito_corte", motivo: corte.motivo });
+  }
+  return { pecas, recusados };
 }

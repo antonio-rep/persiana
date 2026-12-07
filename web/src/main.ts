@@ -11,6 +11,7 @@ import { gravarStlBinario } from "./exportacao/stl";
 import type { MalhaIndexada } from "./geometria/malha";
 import { ehResposta, pecaPedida } from "./geometria/protocolo";
 import type { PecaPedida, Pedido } from "./geometria/protocolo";
+import { gabaritosDaConfiguracao } from "./geometria/gabaritos";
 import { arquivoDaPedida, pecasDaConfiguracao, pedidaDaLista } from "./geometria/segmentos";
 import {
   TEXTOS_DE_PROJETO,
@@ -19,7 +20,7 @@ import {
   textoDoGuardadoInvalido,
 } from "./interface/avisos-de-projeto";
 import { criarControleDePose } from "./interface/controle-de-pose";
-import { diagnosticar } from "./interface/diagnostico";
+import { diagnosticar, textoDasNervuras } from "./interface/diagnostico";
 import {
   PECA_INICIAL,
   criarEscolhaDePeca,
@@ -273,10 +274,15 @@ worker.addEventListener("message", (evento: MessageEvent<unknown>) => {
   const pedida = pecaPedida(resposta.peca, resposta.segmento);
   pecaAtual = { pedida, malha };
   botaoStl.disabled = false;
+  // A resposta é do pedido mais recente, feito com `configDaPeca`.
+  const lembrete =
+    pedida.peca === "gabarito_corte" && configDaPeca !== undefined
+      ? ` ${textoDasNervuras(configDaPeca.gabaritos.apara_forro, configDaPeca.lamina.largura)}`
+      : "";
   avisar(
     `${rotuloDaPedida(pedida)}: ${(resposta.volume / 1000).toFixed(2).replace(".", ",")} cm³, ` +
       `${resposta.indices.length / 3} triângulos, ` +
-      `${resposta.milissegundos.toFixed(0)} ms`,
+      `${resposta.milissegundos.toFixed(0)} ms.${lembrete}`,
   );
 });
 
@@ -338,7 +344,12 @@ function aplicar(entrada: Record<string, unknown>): Diagnostico {
   desenharMontagem();
   configDaPeca = diagnostico.config;
   // As travessas e a emenda dependem da configuração: a lista acompanha.
-  escolhaDePeca.oferecer(pecasDaConfiguracao(diagnostico.g).map(pedidaDaLista));
+  escolhaDePeca.oferecer(
+    [
+      ...pecasDaConfiguracao(diagnostico.g),
+      ...gabaritosDaConfiguracao(diagnostico.g, diagnostico.config.gabaritos).pecas,
+    ].map(pedidaDaLista),
+  );
   pedirPeca(diagnostico.config);
   return diagnostico;
 }
