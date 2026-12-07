@@ -140,3 +140,10 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 - Na prática o afastamento das guias é ajustável (sapatas e parafusos de pressão), então o montador pode absorver 1 mm; mas a folga de dilatação declarada na lista não é a real.
 - Decisão do usuário: corrigir no `gerar.py` (referência congelada: `Lp`, `Lt`, `xe`, `xtr0` e tudo que sai deles mudam, e as referências dos testes têm de ser geradas de novo) ou aceitar e documentar. Afeta a F4.12 (calço da folga de dilatação): o calço com espessura `g.folga_p` deixaria a ponteira a `folga_p` da boca real, e o `gerar.py` conta com `folga_p - u_par`.
 - Resolvida (2026-12-07): o usuário mandou corrigir o `gerar.py`. Boca em `g.boca = x0 + u_alt`; folgas conferidas em teste no cálculo e na montagem. Os números acima são os de antes da correção.
+
+### P25 — Calço da folga de dilatação: medidas estimadas, sem teste físico (F4.12, 2026-12-07)
+- Estimativas da D55: dentes de 5 mm, cabo de 40 mm, 0,5 mm de folga de cada lado do pino na fenda. Decididas sem consulta ao usuário (ele pediu para seguir sem perguntas); rever se ele preferir outra forma.
+- A espessura impressa sai em múltiplos da altura de camada: com camada de 0,2 mm, um calço de 4,76 mm sai com 4,8 mm. O lembrete manda conferir com paquímetro.
+- A folga certa vale na temperatura média; a aplicação não sabe a temperatura do dia da montagem.
+- Não se sabe se há acesso para enfiar o calço com a lâmina montada em todas as inclinações; pensado para a lâmina aberta, entrando por cima.
+- Para fechar: imprimir dois, medir a espessura, montar uma lâmina e ajustar os parafusos de pressão com eles.

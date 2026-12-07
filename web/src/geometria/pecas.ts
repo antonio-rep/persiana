@@ -1,6 +1,7 @@
 import type { Manifold, ManifoldToplevel } from "manifold-3d";
 import type { Geometria } from "../nucleo/calcular";
 import type { Config } from "../nucleo/config";
+import { calcoDeDilatacao } from "./calco-dilatacao";
 import { cunho } from "./cunho";
 import { gabaritoDeCorte } from "./gabarito-corte";
 import { gabaritoDePasso } from "./gabarito-passo";
@@ -10,6 +11,7 @@ import {
   camposDaGuiaDoFundo,
   camposDoBatente,
   camposDoBerco,
+  camposDoCalco,
   camposDoGabaritoDeCorte,
   camposDoGabaritoDePasso,
 } from "./gabaritos";
@@ -56,6 +58,8 @@ function construirPeca(
       return guiaDoFuroDoFundo(m, camposDaGuiaDoFundo(g));
     case "guia_furo_aba":
       return guiaDoFuroDasAbas(m, camposDaGuiaDasAbas(g));
+    case "calco_dilatacao":
+      return calcoDeDilatacao(m, camposDoCalco(g));
     case "travessa": {
       // O número vem de fora: só vale o de um grupo que esta configuração tem.
       const grupo = segmentosDaTravessa(g).grupos.find((x) => x.segmento === pedida.segmento);

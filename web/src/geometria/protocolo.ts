@@ -30,6 +30,7 @@ export const GABARITOS = [
   "gabarito_berco",
   "guia_furo_fundo",
   "guia_furo_aba",
+  "calco_dilatacao",
 ] as const;
 export type NomeGabarito = (typeof GABARITOS)[number];
 

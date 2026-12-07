@@ -155,6 +155,13 @@ export const CAMPOS_DA_GUIA_DAS_ABAS: readonly string[] = [
   "impressora.comprimento_max_peca",
 ];
 
+/** Campos que decidem se o calço da folga de dilatação sai (D55). */
+export const CAMPOS_DO_CALCO: readonly string[] = [
+  "guia.perfil_largura",
+  "ponteira.pino_diametro",
+  "impressora.comprimento_max_peca",
+];
+
 interface GabaritoNoTexto {
   /** Nome no meio da frase, sem artigo. */
   readonly nome: string;
@@ -178,6 +185,7 @@ const GABARITO_NO_TEXTO: Readonly<Record<NomeGabarito, GabaritoNoTexto>> = {
     feminino: true,
     campos: CAMPOS_DA_GUIA_DAS_ABAS,
   },
+  calco_dilatacao: { nome: "calço da folga de dilatação", feminino: false, campos: CAMPOS_DO_CALCO },
 };
 
 export function textoDoGabaritoRecusado(gabarito: NomeGabarito, motivo: string): string {
@@ -271,11 +279,21 @@ export function textoDaGuiaDasAbas(g: CamposDaGuiaDasAbas): string {
   );
 }
 
+/** Lembrete mostrado com o calço da folga de dilatação (D55). */
+export function textoDoCalco(g: Pick<Geometria, "folga_p">): string {
+  return (
+    `Imprima 2 deitados e confira a espessura com paquímetro: ${mm(g.folga_p)} mm. Em dia de ` +
+    "temperatura amena, com a lâmina aberta, enfie um em cada ponta da mesma lâmina, entre a " +
+    "ponteira e a boca do perfil U, com o pino na fenda. Ajuste os parafusos de pressão das guias " +
+    "até os dois entrarem justos, sem prender, e tire os calços."
+  );
+}
+
 /** Lembrete de uso da peça mostrada; vazio para as peças que não têm. */
 export function lembreteDaPeca(
   peca: NomePeca,
   config: Config,
-  g: Pick<Geometria, "n" | "passo" | "Lf" | "est" | "xe" | "pf" | "sup_z" | "sup_comp"> &
+  g: Pick<Geometria, "n" | "passo" | "Lf" | "est" | "xe" | "pf" | "sup_z" | "sup_comp" | "folga_p"> &
     CamposDaGuiaDasAbas,
 ): string {
   switch (peca) {
@@ -291,6 +309,8 @@ export function lembreteDaPeca(
       return textoDaGuiaDoFundo(g);
     case "guia_furo_aba":
       return textoDaGuiaDasAbas(g);
+    case "calco_dilatacao":
+      return textoDoCalco(g);
     default:
       return "";
   }

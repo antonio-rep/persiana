@@ -53,7 +53,9 @@ describe("gerarPeca", () => {
     const antes = mb();
     for (let i = 0; i < 2_000; i++) gerarPeca(m, "ponteira", g);
     expect(mb() - antes).toBeLessThan(20);
-  });
+    // Duas mil gerações levam segundos e a suíte roda arquivos em paralelo: o limite
+    // padrão de 5 s mede a carga da máquina, não o vazamento.
+  }, 60_000);
 });
 
 /** Toda peça da configuração padrão, gabaritos inclusive: cada travessa conta como uma. */
@@ -213,6 +215,16 @@ describe("travessa e emenda pelo pedido", () => {
       expect(b.volume).toBeGreaterThan(a.volume);
       expect(() => gerarPeca(m, peca, { ...g, lmax: 30 })).toThrow(/não cabe/);
     }
+  });
+
+  it("calço de dilatação: sai só da geometria, sem segmento, e segue a folga", async () => {
+    const m = await carregarManifold();
+    const g = geometriaPadrao();
+    expect(() => gerarPeca(m, "calco_dilatacao", g, 1)).toThrow(/não tem segmento/);
+    const a = gerarPeca(m, "calco_dilatacao", g);
+    const b = gerarPeca(m, "calco_dilatacao", { ...g, folga_p: 2 * g.folga_p });
+    expect(b.volume).toBeCloseTo(2 * a.volume, 3);
+    expect(() => gerarPeca(m, "calco_dilatacao", { ...g, lmax: 40 })).toThrow(/não cabe/);
   });
 
   it("recusa a emenda em travessa de um segmento só", async () => {

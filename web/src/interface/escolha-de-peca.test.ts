@@ -59,6 +59,8 @@ describe("escolha de peça", () => {
     expect(rotuloDaPedida({ peca: "guia_furo_fundo" })).toBe("Guia de furação do fundo do perfil U");
     expect(rotuloDaPedida({ peca: "guia_furo_aba" })).toBe("Guia de furação das abas do perfil U");
     expect(pedidaComValor("guia_furo_aba")).toEqual({ peca: "guia_furo_aba" });
+    expect(rotuloDaPedida({ peca: "calco_dilatacao" })).toBe("Calço da folga de dilatação");
+    expect(pedidaComValor("calco_dilatacao")).toEqual({ peca: "calco_dilatacao" });
     const rotulos = GABARITOS.map((peca) => rotuloDaPedida({ peca }));
     expect(new Set(rotulos).size).toBe(GABARITOS.length);
     for (const rotulo of rotulos) expect(rotulo.length).toBeGreaterThan(5);

@@ -16,6 +16,7 @@ import {
   CAMPOS_DOS_RASGOS_SEM_ESPACO,
   CAMPOS_DO_BATENTE,
   CAMPOS_DO_BERCO,
+  CAMPOS_DO_CALCO,
   CAMPOS_DO_GABARITO_DE_CORTE,
   CAMPOS_DO_GABARITO_DE_PASSO,
   avisosDosGabaritos,
@@ -35,6 +36,7 @@ import {
   textoDaGuiaDasAbas,
   textoDaGuiaDoFundo,
   textoDoBatente,
+  textoDoCalco,
   textoDoBerco,
   textoDoPente,
   textoDoGabaritoRecusado,
@@ -508,6 +510,40 @@ describe("guias de furação do perfil U (D53)", () => {
     );
     expect(lembreteDaPeca("guia_furo_fundo", CONFIG_PADRAO, d.g)).toBe(textoDaGuiaDoFundo(d.g));
     expect(lembreteDaPeca("guia_furo_aba", CONFIG_PADRAO, d.g)).toBe(textoDaGuiaDasAbas(d.g));
+  });
+});
+
+describe("calço da folga de dilatação (D55)", () => {
+  it("aponta só campos que existem no formulário, sem repetir", () => {
+    expect(new Set(CAMPOS_DO_CALCO).size).toBe(CAMPOS_DO_CALCO.length);
+    for (const campo of CAMPOS_DO_CALCO) expect(nomesDosCampos.has(campo), campo).toBe(true);
+  });
+
+  it("calço que não cabe vira aviso (geometria forçada)", () => {
+    const d = diagnosticar(entradaCom({}));
+    if (d.g === undefined) throw new Error("configuração padrão não calculou");
+    const avisos = avisosDosGabaritos({ ...d.g, lmax: 45 }, { apara_forro: 15 });
+    const doCalco = avisos.filter((a) => /calço/.test(a.texto));
+    expect(doCalco).toEqual([
+      {
+        tipo: "aviso",
+        texto:
+          "O calço da folga de dilatação não será gerado: o calço da folga de dilatação não cabe no comprimento máximo de peça da impressora.",
+        campos: CAMPOS_DO_CALCO,
+      },
+    ]);
+  });
+
+  it("lembrete: quantidade, espessura a conferir e como usar", () => {
+    expect(textoDoCalco({ folga_p: 4.762 })).toBe(
+      "Imprima 2 deitados e confira a espessura com paquímetro: 4,8 mm. Em dia de temperatura amena, " +
+        "com a lâmina aberta, enfie um em cada ponta da mesma lâmina, entre a ponteira e a boca do " +
+        "perfil U, com o pino na fenda. Ajuste os parafusos de pressão das guias até os dois entrarem " +
+        "justos, sem prender, e tire os calços.",
+    );
+    const d = diagnosticar(entradaCom({}));
+    if (d.g === undefined) throw new Error("configuração padrão não calculou");
+    expect(lembreteDaPeca("calco_dilatacao", CONFIG_PADRAO, d.g)).toBe(textoDoCalco(d.g));
   });
 });
 

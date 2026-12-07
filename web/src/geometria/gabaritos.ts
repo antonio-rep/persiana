@@ -531,8 +531,67 @@ export function medidasDaGuiaDasAbas(campos: CamposDaGuiaDasAbas): ResultadoDaGu
   };
 }
 
+/** Folga de cada lado do pino na fenda do calço de dilatação, mm. */
+export const FOLGA_DO_PINO_NO_CALCO = 0.5;
+/** Largura de cada dente do calço de dilatação, mm. */
+export const DENTE_DO_CALCO = 5;
+/** Quanto os dentes passam da aba de lá do perfil, com o pino no fundo da fenda, mm. */
+export const DENTE_ALEM_DA_ABA = 2;
+/** Cabo do calço de dilatação, depois do fundo da fenda, mm. */
+export const CABO_DO_CALCO = 40;
+
+/** Campos de `g` que o calço da folga de dilatação usa, com os nomes do gerar.py. */
+export type CamposDoCalco = Pick<Geometria, "folga_p" | "pino" | "u_larg" | "lmax">;
+
+export function camposDoCalco(g: CamposDoCalco): CamposDoCalco {
+  return { folga_p: g.folga_p, pino: g.pino, u_larg: g.u_larg, lmax: g.lmax };
+}
+
+export interface MedidasDoCalco {
+  /** Da ponta dos dentes ao fim do cabo (X), mm. */
+  readonly comprimento: number;
+  /** Fenda mais os dois dentes (Y), mm. */
+  readonly largura: number;
+  /** Altura de impressão: a folga entre a ponteira e a boca do perfil U (Z), mm. */
+  readonly espessura: number;
+  /** Largura da fenda: pino mais folga dos dois lados, mm. */
+  readonly fenda: number;
+  /** Da ponta dos dentes ao fundo da fenda, mm. */
+  readonly profundidade: number;
+}
+
+export type ResultadoDoCalco =
+  | { readonly ok: true; readonly medidas: MedidasDoCalco }
+  | { readonly ok: false; readonly motivo: string };
+
+/**
+ * Medidas do calço da folga de dilatação (D55), ou o motivo de não dar para
+ * fazê-lo. Lança se algum campo não for número finito e positivo, ou se o pino
+ * não couber na largura do perfil.
+ */
+export function medidasDoCalco(campos: CamposDoCalco): ResultadoDoCalco {
+  exigirPositivos("calço de dilatação", campos, ["folga_p", "pino", "u_larg", "lmax"]);
+  const { folga_p, pino, u_larg, lmax } = campos;
+  const fenda = pino + 2 * FOLGA_DO_PINO_NO_CALCO;
+  if (!(fenda < u_larg)) {
+    // Os dentes têm de apoiar nas abas: a fenda não pode ser mais larga que o perfil.
+    throw new Error("calço de dilatação: pino deve ser mais fino que o perfil U");
+  }
+  const profundidade = u_larg / 2 + pino / 2 + DENTE_ALEM_DA_ABA;
+  const comprimento = profundidade + CABO_DO_CALCO;
+  const largura = fenda + 2 * DENTE_DO_CALCO;
+  if (Math.max(comprimento, largura) > lmax) {
+    return {
+      ok: false,
+      motivo: "o calço da folga de dilatação não cabe no comprimento máximo de peça da impressora",
+    };
+  }
+  return { ok: true, medidas: { comprimento, largura, espessura: folga_p, fenda, profundidade } };
+}
+
 /** Campos de `g` que os gabaritos usam. */
 export type CamposDosGabaritos = Pick<Geometria, "c" | "t" | "lmax" | "est"> &
+  CamposDoCalco &
   CamposDoGabaritoDePasso &
   CamposDoBatente &
   CamposDoBerco &
@@ -593,6 +652,13 @@ export function gabaritosDaConfiguracao(
     pecas.push({ arquivo: "guia_furo_aba", quantidade: 1 });
   } else {
     recusados.push({ arquivo: "guia_furo_aba", motivo: abas.motivo });
+  }
+  const calco = medidasDoCalco(camposDoCalco(g));
+  if (calco.ok) {
+    // Um em cada ponta da mesma lâmina, ao mesmo tempo (D55).
+    pecas.push({ arquivo: "calco_dilatacao", quantidade: 2 });
+  } else {
+    recusados.push({ arquivo: "calco_dilatacao", motivo: calco.motivo });
   }
   return { pecas, recusados };
 }
