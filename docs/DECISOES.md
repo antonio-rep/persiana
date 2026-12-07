@@ -186,3 +186,13 @@ Uma entrada por decisão. Não apagar: decisão revista ganha entrada nova que c
 - **Diferença conhecida para a F1.2:** em Python, `3.0` no JSON é `float` e é recusado em campo inteiro; em JavaScript `3.0` e `3` são o mesmo número. A validação web vai aceitar `3.0`. Sem efeito no cálculo.
 - **Ainda fora do tipo:** versão do esquema da configuração (`VERSAO_ESQUEMA` existe em `versao.ts`, mas os JSON do gerar.py não trazem o campo). Decidir na F1.2 como tratar arquivo sem versão.
 
+### D29 — Validação da configuração (F1.2, 2026-12-06)
+- **Entrada é `unknown`; saída é uma `Config` nova**, montada só com os campos conhecidos. Nada do objeto recebido é reaproveitado: chave desconhecida, `__proto__` e propriedade herdada não chegam ao cálculo.
+- **Todos os erros de uma vez**, não só o primeiro como no Python: a interface precisa mostrar tudo que está errado. Por campo vale a ordem do Python: ausente, não numérico, fora do intervalo, não inteiro.
+- **Chaves e seções desconhecidas** são ignoradas (como no Python) e devolvidas em `ignorados`, para a interface avisar de erro de digitação.
+- **Versão do esquema:** campo opcional `esquema` na raiz. Ausente = versão 1 (arquivos do gerar.py não trazem o campo). Presente e não suportado = erro. A aplicação grava o campo ao salvar (fase 2).
+- **Mais rígido que o Python, de propósito:** `nome` com no máximo 60 caracteres e sem caracteres de controle (vira nome de arquivo); `NaN` e infinito recusados como "não é número"; texto JSON com no máximo 100 000 caracteres antes de `JSON.parse`.
+- **Mais frouxo que o Python, inevitável:** `3.0` em campo inteiro é aceito (D28).
+- **Mensagens em português com acento**; cada erro leva também um código (`ausente`, `nao_numero`...) para teste e para a interface não depender do texto.
+- **Resultado (F1.2 fechada):** `validarConfig` e `lerConfigDeTexto` em `web/src/nucleo/validacao.ts`. Testado: os dois JSON de referência passam e saem iguais; os dois extremos de cada um dos 55 campos são aceitos e um passo fora é recusado; `__proto__` vindo de JSON não polui protótipo; seção com protótipo próprio é recusada; a entrada nunca é alterada.
+- **Não feito:** comparar as mensagens com a execução real do `carregar_config` (o gerar.py só roda dentro do Blender). A porta foi conferida regra a regra contra o código-fonte.

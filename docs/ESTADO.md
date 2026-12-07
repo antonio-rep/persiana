@@ -5,7 +5,7 @@ Atualizado em: 2026-12-06
 ## Onde estamos
 
 - **Gerador Python/Blender:** funcionando na versão barra inteira + cabos. Duas configs geram com 0 falhas de malha. Não validado em bancada.
-- **Aplicação web:** projeto criado em `web/` (Vite 8.4.1, TypeScript 7.0.2, Vitest 5.1.2, Node 24.23.0). Manifold 3.5.5 em Web Worker gera a ponteira (igual à referência), o Three.js 0.187.0 mostra em 3D a página exporta STL binário e o build sai com CSP restritiva. Fase 1 iniciada: tipo `Config` e tabela `LIMITES` portados; `calcular()` ainda não.
+- **Aplicação web:** projeto criado em `web/` (Vite 8.4.1, TypeScript 7.0.2, Vitest 5.1.2, Node 24.23.0). Manifold 3.5.5 em Web Worker gera a ponteira (igual à referência), o Three.js 0.187.0 mostra em 3D a página exporta STL binário e o build sai com CSP restritiva. Fase 1 iniciada: tipo `Config`, tabela `LIMITES` e validação da configuração portados; `calcular()` ainda não.
 - **Fase atual:** 1 (núcleo de cálculo). Fase 0: F0.1 a F0.5 concluídas; F0.6 aguardando usuário.
 
 ## Tarefa em andamento
@@ -36,9 +36,11 @@ Arquivos: <quais serão tocados>
 
 ## Próximo passo
 
-F1.2 em `docs/PLANO.md`: validação da configuração (porta de `carregar_config` do gerar.py) em `web/src/nucleo/`, recebendo `unknown` e devolvendo `Config` ou a lista de erros. Mesmas regras e mesma ordem do Python: campo ausente, não numérico (booleano não vale), fora do intervalo, inteiro, e `nome` sem espaços nem caracteres de caminho. Decidir o tratamento da versão do esquema (D28). Testar com os dois JSON de referência e com entradas hostis (`__proto__`, `NaN`, texto no lugar de número, seção que não é objeto).
+F1.3 em `docs/PLANO.md`: primeira parte de `calcular()` (gerar.py, linhas ~144 a ~210): lâmina, cordões, ponteira, passador. Criar `web/src/nucleo/calcular.ts` recebendo `Config` validada e devolvendo um objeto com os mesmos nomes de `g` do Python (anotar a correspondência). Erros e avisos do Python (`erro()`, `aviso()`) viram listas no resultado, não exceção nem `print`. Depois trocar `PONTEIRA_JANELA_233X144` por medidas vindas de `calcular()`. Valores de conferência: `saida/janela_233x144/lista_pecas.md` e as medidas da ponteira já provadas (tp = 10; hb_p = 13,2; wp = 51,1).
 
-F0.6 continua esperando o usuário: `git push -u origin main` e, no GitHub, Settings > Pages > Source = "GitHub Actions". Depois conferir workflow e site.
+Atenção: `calcular()` tem ~280 linhas e dependências entre as partes; antes de começar, ler a função inteira e confirmar que o corte F1.3 a F1.6 do plano fecha (cada parte só usa o que as anteriores calculam).
+
+F0.6 continua esperando o usuário: `git push -u origin main` e, no GitHub, Settings > Pages > Source = "GitHub Actions".
 
 Do usuário: abrir `ponteira.stl` em um fatiador (P11).
 
@@ -61,3 +63,4 @@ Do usuário: abrir `ponteira.stl` em um fatiador (P11).
 | 2026-12-06 | F0.5 CSP em `<meta>` | 119 testes; build com CSP funciona sem violação e bloqueia `eval`, código em linha e origem externa; worker fica fora da política sem cabeçalho HTTP (D25, P12) |
 | 2026-12-06 | F0.6 workflow (parcial) | hospedagem decidida (D26); `publicar.yml` escrito e simulado localmente (D27); falta push e ligar Pages |
 | 2026-12-06 | F1.1 tipos e limites | 130 testes; `LIMITES` idêntica à do gerar.py (teste lê o Python); compilador exige limite para cada campo (D28) |
+| 2026-12-06 | F1.2 validação da config | 211 testes; referências aceitas; todos os extremos dos 55 campos conferidos; entradas hostis recusadas sem efeito colateral (D29) |
