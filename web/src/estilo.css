@@ -28,10 +28,12 @@ body {
 #app {
   display: grid;
   grid-template-columns: minmax(17rem, 22rem) 1fr;
-  grid-template-rows: auto 1fr;
+  /* O visor fica com pelo menos metade da altura livre; o resumo rola por dentro. */
+  grid-template-rows: auto minmax(0, 1fr) fit-content(50%);
   grid-template-areas:
     "barra barra"
-    "painel visor";
+    "painel visor"
+    "painel resumo";
   height: 100%;
 }
 
@@ -296,19 +298,81 @@ body {
   touch-action: none;
 }
 
-/* Tela estreita: formulário embaixo do visor, cada um com sua rolagem. */
+.resumo {
+  grid-area: resumo;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.75rem 1rem 1.25rem;
+  border-top: 1px solid var(--borda);
+  background: var(--fundo-painel);
+  font-size: 0.8125rem;
+}
+
+.resumo h2 {
+  margin: 0 0 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.resumo .sem-resumo {
+  margin: 0;
+  color: var(--texto-fraco);
+}
+
+.resumo .grupos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 0.75rem 1.5rem;
+}
+
+.resumo h3 {
+  margin: 0 0 0.25rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid var(--borda);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.resumo dl {
+  margin: 0;
+}
+
+.resumo dt {
+  margin-top: 0.4rem;
+  color: var(--texto-fraco);
+}
+
+.resumo dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Tela estreita: tudo empilhado, a página rola inteira. */
 @media (max-width: 48rem) {
+  html,
+  body {
+    height: auto;
+  }
+
   #app {
     grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(14rem, 40vh) 1fr;
+    grid-template-rows: auto minmax(14rem, 40vh) auto auto;
     grid-template-areas:
       "barra"
       "visor"
+      "resumo"
       "painel";
+    height: auto;
   }
 
   .painel {
+    overflow-y: visible;
     border-right: 0;
     border-top: 1px solid var(--borda);
+  }
+
+  .resumo {
+    overflow-y: visible;
   }
 }

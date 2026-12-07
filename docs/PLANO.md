@@ -35,7 +35,7 @@ Pronto quando: os dois casos batem com o Python dentro de 0,01 mm / 0,01 kg.
 
 - [x] F2.1 Formulário por seção, gerado a partir da tabela de limites (2026-12-06)
 - [x] F2.2 Erros e avisos ao vivo (2026-12-06)
-- [ ] F2.3 Painel de resumo e custo
+- [x] F2.3 Painel de resumo e custo (2026-12-06)
 - [ ] F2.4 Salvar e abrir projeto (`.json` e `localStorage`); entrada tratada como não confiável
 
 Pronto quando: dá para configurar uma janela e ler resumo, avisos e custo sem 3D.

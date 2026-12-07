@@ -6,17 +6,8 @@
  * tela ser o mesmo da lista de peças.
  */
 import type { Aviso, ErroCalculado } from "../nucleo/calculo/erros";
-import { fixo, geral } from "../nucleo/calculo/python";
 import { escreverNumero } from "./modelo-formulario";
-
-function comVirgula(texto: string): string {
-  return texto.replace(".", ",");
-}
-
-/** Número arredondado como no gerar.py, com vírgula decimal. */
-function n(valor: number, casas: number): string {
-  return comVirgula(fixo(valor, casas));
-}
+import { numero as n, numeroCurto } from "./numeros";
 
 export function textoDoErroDeCalculo(erro: ErroCalculado): string {
   switch (erro.codigo) {
@@ -115,7 +106,7 @@ export function textoDoAviso(aviso: Aviso): string {
       return `Passagem de ar de apenas ${n(aviso.valores.fresta, 1)} mm com as lâminas abertas.`;
     case "cabo_cede_com_vento":
       return (
-        `Com vento de ${comVirgula(geral(aviso.valores.pressao))} Pa e lâminas fechadas, cada cabo ` +
+        `Com vento de ${numeroCurto(aviso.valores.pressao)} Pa e lâminas fechadas, cada cabo ` +
         `cede cerca de ${n(aviso.valores.flecha, 0)} mm no meio da altura: ` +
         "recolha a persiana antes de vento forte."
       );

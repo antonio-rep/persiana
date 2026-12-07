@@ -8,7 +8,9 @@ import type { NomePeca, Pedido } from "./geometria/protocolo";
 import { diagnosticar } from "./interface/diagnostico";
 import { criarFormulario } from "./interface/formulario";
 import { montarEntrada, textosDaConfig } from "./interface/modelo-formulario";
+import { criarPainelDeResumo } from "./interface/painel-resumo";
 import { criarListaDeProblemas } from "./interface/problemas";
+import { resumoDe } from "./interface/resumo";
 import { CONFIG_PADRAO } from "./nucleo/config-padrao";
 import type { Config } from "./nucleo/config";
 import { VERSAO_ESQUEMA } from "./nucleo/versao";
@@ -38,7 +40,8 @@ painel.className = "painel";
 painel.setAttribute("aria-label", "Configuração");
 const visor = document.createElement("div");
 visor.className = "visor";
-raiz.replaceChildren(barra, painel, visor);
+const resumo = criarPainelDeResumo();
+raiz.replaceChildren(barra, painel, visor, resumo.elemento);
 
 function avisarErro(texto: string): void {
   estado.dataset["estado"] = "erro";
@@ -141,6 +144,7 @@ function aplicar(entrada: Record<string, unknown>): void {
   const diagnostico = diagnosticar(entrada);
   formulario.mostrar(diagnostico);
   problemas.mostrar(diagnostico.problemas);
+  resumo.mostrar(diagnostico.g === undefined ? undefined : resumoDe(diagnostico.g));
   if (diagnostico.config === undefined || diagnostico.g === undefined) {
     // Pedido em curso deixa de interessar: a configuração na tela não é mais a dele.
     idDoPedido += 1;
