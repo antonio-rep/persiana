@@ -70,6 +70,12 @@ Referência de cálculo dos testes (rodar de novo se o `gerar.py` mudar; o teste
 python C:\Users\pcname\persiana-3d\web\teste\gerar_referencia_calculo.py
 ```
 
+Referência da montagem dos testes (rodar de novo se `saida/*/montagem.blend` mudar; abre os `.blend` sem gravar):
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" --background --factory-startup --disable-autoexec --python-exit-code 1 --python "C:\Users\pcname\persiana-3d\web\teste\gerar_referencia_montagem.py"
+```
+
 ## Prioridades
 
 Segurança > desempenho > manutenção. Aplicação web sem backend, sem login, sem coleta, sem script de terceiros; dependências mínimas e com versão fixada.
