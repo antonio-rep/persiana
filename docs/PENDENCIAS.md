@@ -54,6 +54,7 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 
 ### P13 — Camada de DOM da interface sem teste automático
 - `web/src/interface/formulario.ts` (e o que vier na fase 2) só é conferido à mão no navegador; os testes cobrem as regras, não a criação de elementos (D32).
+- Vale também para `web/src/cena/cena.ts` (câmera, botões de vista, teclado; D37) e para a ligação de projeto em `main.ts` (D36).
 - Decidir na fase 6: teste em navegador de verdade (modo navegador do Vitest ou Playwright) ou manter conferência manual com roteiro escrito.
 
 ### P14 — Mensagens do núcleo com nome técnico e ponto decimal — RESOLVIDO (2026-12-06)

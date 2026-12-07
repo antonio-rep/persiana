@@ -28,8 +28,8 @@ body {
 #app {
   display: grid;
   grid-template-columns: minmax(17rem, 22rem) 1fr;
-  /* O visor fica com pelo menos metade da altura livre; o resumo rola por dentro. */
-  grid-template-rows: auto minmax(0, 1fr) fit-content(50%);
+  /* O resumo ocupa no máximo 40% da altura e rola por dentro; o resto é do visor. */
+  grid-template-rows: auto minmax(0, 1fr) fit-content(40%);
   grid-template-areas:
     "barra barra"
     "painel visor"
@@ -311,6 +311,57 @@ body {
   width: 100%;
   height: 100%;
   touch-action: none;
+}
+
+.visor canvas:focus-visible {
+  outline: 2px solid var(--acento-escuro);
+  outline-offset: -2px;
+}
+
+.visor .vistas {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  right: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  /* Só os botões recebem o ponteiro: o vão entre eles continua girando a peça. */
+  pointer-events: none;
+}
+
+.visor .vistas button {
+  pointer-events: auto;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 88%);
+  color: #1f2a30;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.visor .vistas button:hover:not(:disabled) {
+  border-color: var(--acento-escuro);
+  background: #fff;
+}
+
+.visor .vistas button:focus-visible {
+  outline: 2px solid var(--acento-escuro);
+  outline-offset: 1px;
+}
+
+.visor .vistas button:disabled {
+  color: #7b858b;
+  cursor: default;
+}
+
+.visor .sem-3d {
+  margin: 0;
+  padding: 1rem;
+  font-size: 0.875rem;
+  color: var(--texto-fraco);
 }
 
 .resumo {

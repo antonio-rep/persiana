@@ -1,5 +1,6 @@
 import "./estilo.css";
 import { criarCena } from "./cena/cena";
+import type { Cena } from "./cena/cena";
 import { baixar, nomeDeArquivo } from "./exportacao/baixar";
 import { gravarStlBinario } from "./exportacao/stl";
 import type { MalhaIndexada } from "./geometria/malha";
@@ -97,7 +98,22 @@ function avisarProjeto(texto: string, erro = false): void {
   estadoDoProjeto.textContent = texto;
 }
 
-const cena = criarCena(visor);
+/** Sem WebGL não há 3D, mas formulário, resumo, projeto e STL seguem funcionando (D37). */
+function criarCenaOuAvisar(): Cena | undefined {
+  try {
+    return criarCena(visor);
+  } catch {
+    const aviso = document.createElement("p");
+    aviso.className = "sem-3d";
+    aviso.setAttribute("role", "status");
+    aviso.textContent =
+      "Este navegador não abriu a vista 3D (WebGL indisponível). O resto funciona: medidas, resumo, projeto e download do STL.";
+    visor.replaceChildren(aviso);
+    return undefined;
+  }
+}
+
+const cena = criarCenaOuAvisar();
 
 let pecaAtual: { nome: NomePeca; malha: MalhaIndexada } | undefined;
 
@@ -152,7 +168,7 @@ worker.addEventListener("message", (evento: MessageEvent<unknown>) => {
     indices: resposta.indices,
   };
   try {
-    cena.mostrar(malha);
+    cena?.mostrar(malha);
   } catch (erro) {
     avisarErro(erro instanceof Error ? erro.message : String(erro));
     return;
