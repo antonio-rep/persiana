@@ -5,7 +5,9 @@ import type { CodigoAviso, CodigoErroCalculo } from "../nucleo/calculo/erros";
 import { validarConfig } from "../nucleo/validacao";
 import { CAMPOS_DO_AVISO, CAMPOS_DO_ERRO } from "./diagnostico";
 import {
+  textoDaFalhaDoPacote,
   textoDeForaDaMesa,
+  textoDoProgressoDoPacote,
   textoDoAviso,
   textoDoErroDeCalculo,
   textoDoTamanhoNaMesa,
@@ -171,5 +173,39 @@ describe("texto da verificação de mesa (D56)", () => {
         "O STL desta peça não é gravado. " +
         "Confira o lado da mesa em Impressora ou mude as medidas que fazem a peça crescer.",
     );
+  });
+});
+
+describe("texto do pacote com todas as peças (D57)", () => {
+  it("progresso conta a peça em curso a partir de 1", () => {
+    expect(textoDoProgressoDoPacote(0, 22, "Ponteira")).toBe(
+      "Gerando o pacote: peça 1 de 22 (ponteira)…",
+    );
+    expect(textoDoProgressoDoPacote(21, 22, "Calço da folga de dilatação")).toBe(
+      "Gerando o pacote: peça 22 de 22 (calço da folga de dilatação)…",
+    );
+  });
+
+  it("toda falha diz a peça, o motivo e que o pacote não saiu", () => {
+    const travessa = { peca: "travessa", segmento: 2 } as const;
+    const ponteira = { peca: "ponteira" } as const;
+    expect(textoDaFalhaDoPacote({ motivo: "sem_pecas" }, 300)).toBe(
+      "Não há peças para o pacote. O pacote não foi gravado.",
+    );
+    expect(textoDaFalhaDoPacote({ motivo: "erro", pedida: travessa, mensagem: "sem divisão" }, 300)).toBe(
+      "Não foi possível gerar Travessa 2: sem divisão. O pacote não foi gravado.",
+    );
+    expect(
+      textoDaFalhaDoPacote({ motivo: "malha", pedida: ponteira, mensagem: "malha vazia" }, 300),
+    ).toBe("Não foi possível gravar Ponteira: malha vazia. O pacote não foi gravado.");
+    expect(textoDaFalhaDoPacote({ motivo: "trocada", pedida: ponteira }, 300)).toBe(
+      "Falha interna: o worker respondeu outra peça no lugar de Ponteira. O pacote não foi gravado.",
+    );
+    expect(textoDaFalhaDoPacote({ motivo: "repetida", pedida: ponteira }, 300)).toBe(
+      "Falha interna: Ponteira aparece duas vezes na lista. O pacote não foi gravado.",
+    );
+    const mesa = textoDaFalhaDoPacote({ motivo: "mesa", pedida: travessa, tamanho: [215.5, 119.8, 48] }, 220);
+    expect(mesa.startsWith("Travessa 2 não cabe na mesa da impressora: mede 215,5 x 119,8 x 48,0 mm")).toBe(true);
+    expect(mesa.endsWith(" O pacote não foi gravado.")).toBe(true);
   });
 });

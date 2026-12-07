@@ -9,6 +9,9 @@ import { caixasDaMontagem, volumeDaMontagem } from "./cena/montagem";
 import { baixar, nomeDeArquivo } from "./exportacao/baixar";
 import { verificarMesa } from "./exportacao/mesa";
 import type { VerificacaoDeMesa } from "./exportacao/mesa";
+import { criarColetor } from "./exportacao/pacote";
+import type { Coletor } from "./exportacao/pacote";
+import { gravarZip } from "./exportacao/zip";
 import { gravarStlBinario } from "./exportacao/stl";
 import type { MalhaIndexada } from "./geometria/malha";
 import { ehResposta, pecaPedida } from "./geometria/protocolo";
@@ -32,7 +35,12 @@ import {
 import type { Diagnostico } from "./interface/diagnostico";
 import { criarFormulario } from "./interface/formulario";
 import { guardar, lerGuardado } from "./interface/guarda";
-import { textoDeForaDaMesa, textoDoTamanhoNaMesa } from "./interface/mensagens";
+import {
+  textoDaFalhaDoPacote,
+  textoDeForaDaMesa,
+  textoDoProgressoDoPacote,
+  textoDoTamanhoNaMesa,
+} from "./interface/mensagens";
 import { criarPainelDeResumo } from "./interface/painel-resumo";
 import { criarListaDeProblemas } from "./interface/problemas";
 import { resumoDe } from "./interface/resumo";
@@ -78,6 +86,8 @@ const botaoAbrir = criarBotao("abrir-projeto", "Abrir projeto…", "secundario")
 const botaoSalvar = criarBotao("salvar-projeto", "Salvar projeto", "secundario");
 const botaoStl = criarBotao("baixar-stl", "Baixar STL");
 botaoStl.disabled = true;
+const botaoZip = criarBotao("baixar-zip", "Baixar tudo (zip)");
+botaoZip.disabled = true;
 // Seletor de arquivo do navegador, acionado pelo botão "Abrir projeto…".
 const seletor = document.createElement("input");
 seletor.type = "file";
@@ -94,7 +104,7 @@ const escolhaDePeca = criarEscolhaDePeca(() => {
 });
 const acoes = document.createElement("div");
 acoes.className = "acoes";
-acoes.append(botaoAbrir, botaoSalvar, escolhaDePeca.elemento, botaoStl, seletor);
+acoes.append(botaoAbrir, botaoSalvar, escolhaDePeca.elemento, botaoStl, botaoZip, seletor);
 barra.append(titulo, estado, estadoDoProjeto, acoes);
 
 const painel = document.createElement("aside");
@@ -242,8 +252,35 @@ const worker = new Worker(new URL("./geometria/worker.ts", import.meta.url), {
   type: "module",
 });
 
-/** Identificador do pedido mais recente; resposta de pedido anterior é descartada. */
+/** Todo pedido ao worker leva um id novo, seja da peça mostrada ou do pacote. */
+let ultimoId = 0;
+
+function novoId(): number {
+  ultimoId += 1;
+  return ultimoId;
+}
+
+/** Id do pedido mais recente da peça mostrada; resposta de pedido anterior é descartada. */
 let idDoPedido = 0;
+
+/** Pacote com todas as peças em geração (D57); as respostas dele não são da peça mostrada. */
+let pacote: Coletor | undefined;
+
+/** Para o pacote em curso, se houver, e diz por quê. */
+function cancelarPacote(motivo: string): void {
+  if (pacote?.ativo() !== true) return;
+  pacote.cancelar();
+  pacote = undefined;
+  botaoZip.disabled = false;
+  avisarProjeto(motivo, true);
+}
+
+function enviarPedido(pedida: PecaPedida, config: Config): number {
+  const id = novoId();
+  const pedido: Pedido = { tipo: "peca", id, ...pedida, config: { ...config } };
+  worker.postMessage(pedido);
+  return id;
+}
 
 /** O worker responde com este id quando nem conseguiu ler o pedido. */
 const ID_DE_PEDIDO_ILEGIVEL = -1;
@@ -256,6 +293,9 @@ worker.addEventListener("message", (evento: MessageEvent<unknown>) => {
   }
   if (resposta.tipo === "erro" && resposta.id === ID_DE_PEDIDO_ILEGIVEL) {
     avisarErro(`Falha interna ao pedir a peça: ${resposta.mensagem}`);
+    return;
+  }
+  if (pacote?.receber(resposta) === true) {
     return;
   }
   if (resposta.id !== idDoPedido) {
@@ -313,31 +353,74 @@ worker.addEventListener("message", (evento: MessageEvent<unknown>) => {
 
 worker.addEventListener("error", (evento) => {
   avisarErro(`Falha no worker de geometria: ${evento.message}`);
+  // Sem resposta, o pacote ficaria esperando para sempre.
+  cancelarPacote("Pacote cancelado: falha no worker de geometria.");
 });
 
 function pedirPeca(config: Config): void {
-  idDoPedido += 1;
   invalidarPeca();
   const pedida = escolhaDePeca.valor();
   avisar(textoDeGerando(pedida));
-  const pedido: Pedido = {
-    tipo: "peca",
-    id: idDoPedido,
-    ...pedida,
-    config: { ...config },
-  };
-  worker.postMessage(pedido);
+  idDoPedido = enviarPedido(pedida, config);
 }
+
+botaoZip.addEventListener("click", () => {
+  if (pacote?.ativo() === true) return;
+  const config = configDaPeca;
+  const g = gDaPeca;
+  if (config === undefined || g === undefined) return;
+  // Gabarito recusado já está nos avisos e fica fora do pacote.
+  const pedidas = [
+    ...pecasDaConfiguracao(g),
+    ...gabaritosDaConfiguracao(g, config.gabaritos).pecas,
+  ].map(pedidaDaLista);
+  const mesa = config.impressora.mesa;
+  botaoZip.disabled = true;
+  const coletor = criarColetor({
+    pedidas,
+    mesa,
+    pedir: (pedida) => enviarPedido(pedida, config),
+    progresso: (feitas, total, pedida) => {
+      avisarProjeto(textoDoProgressoDoPacote(feitas, total, rotuloDaPedida(pedida)));
+    },
+    pronto: (arquivos) => {
+      pacote = undefined;
+      botaoZip.disabled = false;
+      try {
+        baixar(gravarZip(arquivos, new Date()), nomeDeArquivo(config.nome, "zip"), "application/zip");
+        avisarProjeto(`Pacote gravado: ${arquivos.length} arquivos STL em um zip.`);
+      } catch (erro) {
+        avisarProjeto(erro instanceof Error ? erro.message : String(erro), true);
+      }
+    },
+    falhou: (falha) => {
+      pacote = undefined;
+      botaoZip.disabled = false;
+      avisarProjeto(textoDaFalhaDoPacote(falha, mesa), true);
+    },
+  });
+  pacote = coletor;
+  try {
+    coletor.iniciar();
+  } catch (erro) {
+    pacote = undefined;
+    botaoZip.disabled = false;
+    avisarProjeto(erro instanceof Error ? erro.message : String(erro), true);
+  }
+});
 
 /** Valida e calcula na página, mostra erros e avisos e, se der, pede a peça. */
 function aplicar(entrada: Record<string, unknown>): Diagnostico {
   const diagnostico = diagnosticar(entrada);
+  // O pacote em curso é da configuração anterior: não sai zip do que a tela já não mostra.
+  cancelarPacote("Pacote cancelado: a configuração mudou.");
+  botaoZip.disabled = diagnostico.config === undefined || diagnostico.g === undefined;
   formulario.mostrar(diagnostico);
   problemas.mostrar(diagnostico.problemas);
   resumo.mostrar(diagnostico.g === undefined ? undefined : resumoDe(diagnostico.g));
   if (diagnostico.config === undefined || diagnostico.g === undefined) {
     // Pedido em curso deixa de interessar: a configuração na tela não é mais a dele.
-    idDoPedido += 1;
+    idDoPedido = novoId();
     invalidarPeca();
     configDaPeca = undefined;
     gDaPeca = undefined;

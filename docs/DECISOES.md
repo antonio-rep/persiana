@@ -52,7 +52,7 @@ Uma entrada por decisão. Não apagar: decisão revista ganha entrada nova que c
 - **Descartado:** Zod, Valibot.
 
 ### D10 — Exportação v1: STL binário em zip (2026-12)
-- **Escolha:** escritor de STL próprio + fflate (0.8.3, zero dependências).
+- **Escolha:** escritor de STL próprio + fflate (0.8.3, zero dependências). **Revista em 2026-12-07 pela D57:** o zip é gravado por código próprio; o fflate não entrou.
 - **Motivo:** o exportador 3MF do Manifold puxa as 11 dependências.
 - **Depois:** 3MF, condicionado a teste nos fatiadores (P2).
 
@@ -68,7 +68,7 @@ Uma entrada por decisão. Não apagar: decisão revista ganha entrada nova que c
 
 ### D13 — Segurança da aplicação (2026-12)
 - Sem backend, sem login, sem coleta, sem script de terceiros nem CDN.
-- Três dependências de produção (Manifold, Three.js, fflate), versões fixadas, `npm ci` no build.
+- Três dependências de produção (Manifold, Three.js, fflate), versões fixadas, `npm ci` no build. **Desde a D57 (2026-12-07) são duas:** Manifold e Three.js.
 - Ações do workflow fixadas por SHA; permissões mínimas.
 - Config importada é entrada não confiável: validar antes de calcular.
 
@@ -537,3 +537,15 @@ Escolhas de desenho minhas, pela opção que eu recomendaria (o usuário pediu p
 - **Efeito.** A linha de estado mostra o tamanho na mesa de toda peça (`x × y × z mm`, o mesmo dado da coluna "Tamanho na mesa" da `lista_pecas.md`). Se não couber: mensagem de erro com a medida, a mesa e os campos a mudar, e o botão Baixar STL fica desligado para essa peça. O `gerar.py` grava o STL e termina com código de erro; a página não tem código de saída, então o bloqueio é o equivalente. Alternativa descartada: só avisar e deixar baixar (o arquivo sairia com cara de pronto e o erro só apareceria no fatiador).
 - **Alcance real.** Rede de segurança: `comprimento_max_peca <= mesa - 10` já é exigido, a travessa é dividida por ele e os gabaritos longos são recusados por ele. Sobra a largura das peças que acompanham a lâmina (travessa, gabaritos de posição), que nenhuma conta limita. Sondagem em 2026-12-07 com a janela padrão: mesas de 130 a 180 mm param antes, no cálculo da travessa; não achei configuração válida em que uma peça estoure a mesa. O teste usa uma travessa real contra uma mesa menor que a da configuração.
 - **Resultado (2026-12-07).** `web/src/exportacao/mesa.ts` (`tamanhoNaMesa`, `cabeNaMesa`, `verificarMesa`) e os textos em `web/src/interface/mensagens.ts`. 2105 testes passando. No build, as 22 peças da janela padrão mostram o tamanho na mesa (ponteira 102,2 x 10,0 x 27,2 mm, igual à `lista_pecas.md`) e seguem com Baixar STL ligado. Busca por configuração que estoure a mesa: mesas de 110 a 160 mm, vãos de 300 a 2500 mm, 0 a 3 cabos, o resto no padrão; nenhuma das 1080 passa do cálculo (travessa sem divisão, vão estreito ou estações próximas). Não verificado: o caminho de recusa dentro da página (mensagem de erro e botão desligado) só tem teste da regra e do texto, não do `main.ts`.
+
+### D57 — Zip dos STL: gravador próprio sem compressão, no lugar do fflate (F5.2, 2026-12-07; revê a D10 e a D13)
+
+- **Escolha.** Zip gravado por código próprio (`web/src/exportacao/zip.ts`), método 0 (armazenado, sem compressão), nomes em UTF-8, sem zip64. A aplicação fica com duas dependências de produção (Manifold e Three.js), não três.
+- **Motivo.** Segurança antes de desempenho: uma dependência a menos no que vai para o navegador do usuário. O que o projeto precisa do formato é pouco (cabeçalho local, diretório central, fim do diretório, CRC-32) e está especificado (APPNOTE.TXT da PKWARE). Os STL da janela padrão somam cerca de 1 MB; comprimir não muda o uso.
+- **O que foi visto do fflate em 2026-12-07 (`npm view`).** MIT, sem dependências, um mantenedor. A D10 fixou a 0.8.3 (2026-05-16). A 0.8.4 saiu hoje (2026-12-07 05:46 UTC), horas antes desta decisão; em 2026-07-20 saíram no mesmo minuto versões novas de ramos antigos (0.4.9, 0.5.4, 0.6.11, 0.7.5), o que tem cara de correção retroativa, e não verifiquei qual. Adotar a 0.8.4 no dia do lançamento ou ficar na 0.8.3 sem saber o que a correção cobre são as duas piores horas para entrar.
+- **Alternativas descartadas.** fflate 0.8.3 ou 0.8.4 (acima); `CompressionStream` do navegador para comprimir (só deflate cru em navegadores recentes, assíncrono, e a compressão não faz falta); baixar os STL um a um (o navegador pede permissão para downloads múltiplos e o usuário perde a pasta).
+- **Limites do gravador.** Até 65 535 arquivos e 4 GiB (sem zip64): acima disso lança. Nome de arquivo: pastas e nome só com `a-z`, `0-9`, `_`, `-`, uma extensão; sem `..`, sem barra inicial, sem barra invertida, sem repetição. Data e hora dos arquivos vêm de quem chama (teste com data fixa).
+- **Conteúdo do zip.** `stl/<peca>.stl` para as peças do `gerar.py`, com os mesmos nomes de `saida/<nome>/stl/`; `gabaritos/<peca>.stl` para as peças só da aplicação, para a pasta `stl/` ficar comparável com a do Python. A lista em Markdown é a F5.3. Um arquivo por peça, não por unidade: a quantidade vai na lista.
+- **Como as peças são geradas.** Pelo mesmo worker e o mesmo protocolo, uma por vez, em fila; cada malha é conferida com `verificarMesa` e virada em STL ao chegar. Uma peça que falha ou não cabe na mesa cancela o zip inteiro, com o motivo: zip incompleto com cara de completo é pior que nenhum. Mudança de configuração durante a geração cancela. Alternativa descartada: segundo worker só para o zip (carrega o WASM de novo e dobra a memória).
+- **Como é conferido.** Teste lê o zip de volta com leitor escrito no teste e confere o CRC com `node:zlib.crc32` (implementação independente). Uma vez, à mão, o zip do teste é aberto com `zipfile.testzip()` do Python; resultado abaixo.
+- **Resultado (2026-12-07).** `web/src/exportacao/zip.ts` (`gravarZip`, `crc32`, `dataDoDos`, `nomeNoZipValido`) e `pacote.ts` (`criarColetor`, `nomeNoPacote`); textos em `web/src/interface/mensagens.ts`; botão "Baixar tudo (zip)" em `main.ts`, com progresso na linha de estado do projeto. Todo pedido ao worker passou a ter id próprio (`novoId`), para a peça mostrada e o pacote não se confundirem. Conferência à mão: zip de 4 arquivos (um vazio, um de 70 001 bytes, pastas `stl/` e `gabaritos/`) aberto com `zipfile.testzip()` do Python (sem erro, datas e CRC lidos certos) e com `unzip -t` do Info-ZIP ("No errors detected"). 2157 testes passando. Não verificado: o clique no botão dentro da página e o zip que ele baixa (o teste no navegador não baixa arquivo); abrir o zip no Explorador do Windows e os STL dele num fatiador.

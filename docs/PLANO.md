@@ -75,7 +75,7 @@ Pronto quando: todas as peças do gerador de referência saem da aplicação web
 ## Fase 5 — Exportação
 
 - [x] (2026-12-07) F5.1 Verificação de mesa da impressora por peça
-- [ ] F5.2 Zip com STL (fflate)
+- [x] (2026-12-07) F5.2 Zip com STL (gravador próprio, sem fflate: D57)
 - [ ] F5.3 Lista de compra e corte em Markdown, igual à `lista_pecas.md`
 
 Pronto quando: o zip de uma janela é equivalente à pasta `saida/<nome>/` do Python.

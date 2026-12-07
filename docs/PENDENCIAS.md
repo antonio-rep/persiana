@@ -147,3 +147,8 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 - A folga certa vale na temperatura média; a aplicação não sabe a temperatura do dia da montagem.
 - Não se sabe se há acesso para enfiar o calço com a lâmina montada em todas as inclinações; pensado para a lâmina aberta, entrando por cima.
 - Para fechar: imprimir dois, medir a espessura, montar uma lâmina e ajustar os parafusos de pressão com eles.
+
+### P26 — Zip de todas as peças: clique e arquivo baixado não conferidos (F5.2, 2026-12-07)
+- O gravador de zip e o coletor têm teste, e um zip de teste abre no Python e no Info-ZIP. O caminho dentro da página (clicar em "Baixar tudo (zip)", progresso, download) não foi exercitado: o teste no navegador não baixa arquivo.
+- Conferir (usuário): clicar no botão com a janela padrão; o zip `janela_233x144.zip` abre no Explorador do Windows, tem `stl/` com 15 arquivos e `gabaritos/` com 7; um STL de cada pasta abre no fatiador.
+- Conferir também: mudar um campo do formulário durante a geração cancela o pacote com aviso.

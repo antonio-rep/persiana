@@ -7,7 +7,9 @@
  */
 import { MARGEM_DA_MESA } from "../exportacao/mesa";
 import type { TamanhoNaMesa } from "../exportacao/mesa";
+import type { FalhaDoPacote } from "../exportacao/pacote";
 import type { Aviso, ErroCalculado } from "../nucleo/calculo/erros";
+import { rotuloDaPedida } from "./escolha-de-peca";
 import { escreverNumero } from "./modelo-formulario";
 import { numero as n, numeroCurto } from "./numeros";
 
@@ -139,4 +141,28 @@ export function textoDeForaDaMesa(rotulo: string, tamanho: TamanhoNaMesa, mesa: 
     `de lado e ${numeroCurto(mesa)} mm de altura. O STL desta peça não é gravado. ` +
     "Confira o lado da mesa em Impressora ou mude as medidas que fazem a peça crescer."
   );
+}
+
+/** "Gerando o pacote: peça 3 de 22 (travessa 1)…" */
+export function textoDoProgressoDoPacote(feitas: number, total: number, rotulo: string): string {
+  return `Gerando o pacote: peça ${feitas + 1} de ${total} (${rotulo.toLowerCase()})…`;
+}
+
+/** Por que o zip com todas as peças não saiu (D57): nunca sai pacote incompleto. */
+export function textoDaFalhaDoPacote(falha: FalhaDoPacote, mesa: number): string {
+  const fim = " O pacote não foi gravado.";
+  switch (falha.motivo) {
+    case "sem_pecas":
+      return `Não há peças para o pacote.${fim}`;
+    case "repetida":
+      return `Falha interna: ${rotuloDaPedida(falha.pedida)} aparece duas vezes na lista.${fim}`;
+    case "erro":
+      return `Não foi possível gerar ${rotuloDaPedida(falha.pedida)}: ${falha.mensagem}.${fim}`;
+    case "trocada":
+      return `Falha interna: o worker respondeu outra peça no lugar de ${rotuloDaPedida(falha.pedida)}.${fim}`;
+    case "mesa":
+      return `${textoDeForaDaMesa(rotuloDaPedida(falha.pedida), falha.tamanho, mesa)}${fim}`;
+    case "malha":
+      return `Não foi possível gravar ${rotuloDaPedida(falha.pedida)}: ${falha.mensagem}.${fim}`;
+  }
 }
