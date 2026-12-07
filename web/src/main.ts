@@ -1,7 +1,10 @@
 import "./estilo.css";
 import { criarCena } from "./cena/cena";
 import type { Cena } from "./cena/cena";
-import { caixasDaMontagem, poseFechada } from "./cena/montagem";
+import { T_DA_POSE, avancar, limitarT, poseEm } from "./cena/animacao";
+import type { NomeDaPose } from "./cena/animacao";
+import type { Caixa } from "./cena/enquadramento";
+import { caixasDaMontagem, volumeDaMontagem } from "./cena/montagem";
 import { baixar, nomeDeArquivo } from "./exportacao/baixar";
 import { gravarStlBinario } from "./exportacao/stl";
 import type { MalhaIndexada } from "./geometria/malha";
@@ -13,6 +16,7 @@ import {
   textoDoArquivoAberto,
   textoDoGuardadoInvalido,
 } from "./interface/avisos-de-projeto";
+import { criarControleDePose } from "./interface/controle-de-pose";
 import { diagnosticar } from "./interface/diagnostico";
 import type { Diagnostico } from "./interface/diagnostico";
 import { criarFormulario } from "./interface/formulario";
@@ -20,6 +24,7 @@ import { guardar, lerGuardado } from "./interface/guarda";
 import { criarPainelDeResumo } from "./interface/painel-resumo";
 import { criarListaDeProblemas } from "./interface/problemas";
 import { resumoDe } from "./interface/resumo";
+import type { Geometria } from "./nucleo/calcular";
 import { CONFIG_PADRAO } from "./nucleo/config-padrao";
 import type { Config } from "./nucleo/config";
 import {
@@ -102,7 +107,7 @@ function avisarProjeto(texto: string, erro = false): void {
 /** Sem WebGL não há 3D, mas formulário, resumo, projeto e STL seguem funcionando (D37). */
 function criarCenaOuAvisar(): Cena | undefined {
   try {
-    return criarCena(visor);
+    return criarCena(visor, controleDePose.elemento);
   } catch {
     const aviso = document.createElement("p");
     aviso.className = "sem-3d";
@@ -113,6 +118,79 @@ function criarCenaOuAvisar(): Cena | undefined {
     return undefined;
   }
 }
+
+/** Pose das lâminas, de 0 (fechada) a 1 (recolhida). Vale para a sessão; não é guardada (D39). */
+let tDaPose = T_DA_POSE.fechada;
+/** Para onde a animação vai; indefinido quando está parada. */
+let alvoDaPose: number | undefined;
+let quadroDaPose = 0;
+let instanteAnterior: number | undefined;
+/** Montagem da configuração válida na tela; indefinida se há erro. */
+let montagemAtual: { g: Geometria; volume: Caixa } | undefined;
+
+const menosMovimento = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function pararAnimacao(): void {
+  if (quadroDaPose !== 0) cancelAnimationFrame(quadroDaPose);
+  quadroDaPose = 0;
+  alvoDaPose = undefined;
+  instanteAnterior = undefined;
+}
+
+/** Desenha a montagem atual na pose atual. Devolve se desenhou. */
+function desenharMontagem(): boolean {
+  if (montagemAtual === undefined) return false;
+  try {
+    cena?.mostrarMontagem(
+      caixasDaMontagem(montagemAtual.g, poseEm(montagemAtual.g, tDaPose)),
+      montagemAtual.volume,
+    );
+    return true;
+  } catch (erro) {
+    pararAnimacao();
+    cena?.esvaziar(
+      `Não foi possível desenhar a montagem: ${erro instanceof Error ? erro.message : String(erro)}`,
+    );
+    return false;
+  }
+}
+
+function porPose(t: number): void {
+  tDaPose = limitarT(t);
+  controleDePose.mostrar(tDaPose);
+  desenharMontagem();
+}
+
+function passoDaAnimacao(agora: number): void {
+  quadroDaPose = 0;
+  if (alvoDaPose === undefined) return;
+  const dt = instanteAnterior === undefined ? 0 : agora - instanteAnterior;
+  instanteAnterior = agora;
+  tDaPose = avancar(tDaPose, alvoDaPose, dt);
+  controleDePose.mostrar(tDaPose);
+  if (!desenharMontagem() || tDaPose === alvoDaPose) {
+    pararAnimacao();
+    return;
+  }
+  quadroDaPose = requestAnimationFrame(passoDaAnimacao);
+}
+
+const controleDePose = criarControleDePose(
+  (pose: NomeDaPose) => {
+    pararAnimacao();
+    // Quem pediu menos movimento ao sistema vai direto à pose.
+    if (menosMovimento.matches) {
+      porPose(T_DA_POSE[pose]);
+      return;
+    }
+    alvoDaPose = T_DA_POSE[pose];
+    quadroDaPose = requestAnimationFrame(passoDaAnimacao);
+  },
+  (t: number) => {
+    pararAnimacao();
+    porPose(t);
+  },
+);
 
 const cena = criarCenaOuAvisar();
 
@@ -210,6 +288,8 @@ function aplicar(entrada: Record<string, unknown>): Diagnostico {
     // Pedido em curso deixa de interessar: a configuração na tela não é mais a dele.
     idDoPedido += 1;
     invalidarPeca();
+    pararAnimacao();
+    montagemAtual = undefined;
     // Montagem ou peça de outra configuração ao lado do formulário induz a erro (D38).
     cena?.esvaziar("Corrija os erros da lista para ver a persiana em 3D.");
     avisarErro(
@@ -219,14 +299,17 @@ function aplicar(entrada: Record<string, unknown>): Diagnostico {
     );
     return diagnostico;
   }
+  // A pose escolhida continua valendo na configuração nova (D39).
   try {
-    // Pose fechada; a animação entre poses é a F3.3.
-    cena?.mostrarMontagem(caixasDaMontagem(diagnostico.g, poseFechada(diagnostico.g)));
+    montagemAtual = { g: diagnostico.g, volume: volumeDaMontagem(diagnostico.g) };
   } catch (erro) {
+    pararAnimacao();
+    montagemAtual = undefined;
     cena?.esvaziar(
       `Não foi possível desenhar a montagem: ${erro instanceof Error ? erro.message : String(erro)}`,
     );
   }
+  desenharMontagem();
   pedirPeca(diagnostico.config);
   return diagnostico;
 }

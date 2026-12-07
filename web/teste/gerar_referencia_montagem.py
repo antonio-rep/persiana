@@ -2,7 +2,13 @@
 
 Abre cada saida/<janela>/montagem.blend (gravado pelo gerar.py) SEM gravar
 nada nele e exporta, por objeto da colecao "Montagem": a caixa local da
-malha, a posicao e a rotacao nos quadros fechada, aberta e recolhida.
+malha, a posicao e a rotacao nos quadros fechada, aberta e recolhida. Das
+tiras de forro exporta ainda os quadros-chave da animacao (altura e angulo).
+
+Os quadros-chave, e nao quadros avaliados no meio do caminho: as curvas do
+montagem.blend estao em BEZIER (a preferencia LINEAR que o gerar.py pede nao
+vale em segundo plano), entao entre as chaves o Blender suaviza e as laminas
+chegam a se cruzar. As chaves trazem os valores que o gerar.py calculou.
 
 Uso (Blender 5.1, em segundo plano):
     blender --background --factory-startup --disable-autoexec \
@@ -66,7 +72,29 @@ def ler(janela):
                 "posicao": arredondar(posicao),
                 "matriz": [arredondar(linha[:3]) for linha in ob.matrix_world.to_3x3()],
             }
-    return {"sha256_montagem_blend": sha256(caminho), "objetos": saida}
+    # Laminas de baixo para cima, pela altura no quadro fechada.
+    cena.frame_set(QUADROS["fechada"])
+    forros = sorted((ob for ob in objetos if ob.name.split(".")[0] == "m_forro"),
+                    key=lambda ob: ob.matrix_world.translation.z)
+    chaves = []
+    for ob in forros:
+        curvas = {(fc.data_path, fc.array_index): fc for fc in curvas_de(ob)}
+        chaves.append({
+            # [quadro, valor] de cada chave: altura (Z) e giro em torno de X.
+            "z": [arredondar(k.co) for k in curvas[("location", 2)].keyframe_points],
+            "giro_x": [arredondar(k.co) for k in curvas[("rotation_euler", 0)].keyframe_points],
+        })
+    return {"sha256_montagem_blend": sha256(caminho), "objetos": saida, "chaves_do_forro": chaves}
+
+
+def curvas_de(ob):
+    """Curvas de animacao do objeto, com ou sem as camadas das acoes novas do Blender."""
+    acao = ob.animation_data.action
+    try:
+        return list(acao.fcurves)
+    except AttributeError:
+        return [fc for camada in acao.layers for trecho in camada.strips
+                for bolsa in trecho.channelbags for fc in bolsa.fcurves]
 
 
 def principal():

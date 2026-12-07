@@ -59,3 +59,9 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 
 ### P14 — Mensagens do núcleo com nome técnico e ponto decimal — RESOLVIDO (2026-12-06)
 - O núcleo devolve código e números; a interface monta o texto com os termos do formulário e vírgula (D34).
+
+### P15 — Animação do `montagem.blend` suavizada (defeito do gerar.py)
+- As chaves de animação gravadas pelo gerar.py saem em BEZIER: a linha `bpy.context.preferences.edit.keyframe_new_interpolation_type = "LINEAR"` não tem efeito na execução em segundo plano. Entre as chaves as lâminas se cruzam (janela 233x144, quadro 121: lâmina de baixo em 862,7 mm, sexta em 853,7 mm). Afeta `preview_3_meia_altura.png` e quem abrir o `.blend` para ver a animação; não afeta STL nem lista de peças.
+- Conserto provável no gerar.py: depois de inserir as chaves, pôr `interpolation = "LINEAR"` em cada `keyframe_point` das curvas. Não feito: o gerar.py é referência congelada (alterar só a pedido do usuário).
+- A aplicação web não depende disso: segue a lei de `altura()` e é conferida contra os valores das chaves (D39).
+

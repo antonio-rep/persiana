@@ -236,3 +236,17 @@ export function envolvente(caixas: readonly CaixaDaMontagem[]): Caixa | undefine
   }
   return { min, max };
 }
+
+/**
+ * Caixa que contém a montagem em qualquer pose (união de fechada, aberta e
+ * recolhida). Serve para enquadrar: não muda enquanto as lâminas se movem.
+ */
+export function volumeDaMontagem(g: Geometria): Caixa {
+  const caixa = envolvente([
+    ...caixasDaMontagem(g, poseFechada(g)),
+    ...caixasDaMontagem(g, poseAberta()),
+    ...caixasDaMontagem(g, poseRecolhida(g)),
+  ]);
+  if (caixa === undefined) throw new Error("montagem sem caixas");
+  return caixa;
+}

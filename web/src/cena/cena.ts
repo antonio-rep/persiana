@@ -39,10 +39,12 @@ export type ModoDaCena = "montagem" | "peca";
 
 export interface Cena {
   /**
-   * Troca a persiana montada. A câmera mantém a direção e o zoom que o
-   * usuário escolheu; o primeiro conteúdo é enquadrado em perspectiva.
+   * Troca a persiana montada. `volume` é a caixa que a contém em qualquer
+   * pose: a câmera se enquadra nela, mantendo a direção e o zoom que o usuário
+   * escolheu, e só quando ela muda. Trocar só a pose (animação, D39) não mexe
+   * na câmera. O primeiro conteúdo é enquadrado em perspectiva.
    */
-  mostrarMontagem(caixas: readonly CaixaDaMontagem[]): void;
+  mostrarMontagem(caixas: readonly CaixaDaMontagem[], volume: Caixa): void;
   /** Troca a peça isolada, com a mesma regra de câmera. */
   mostrarPeca(malha: MalhaIndexada): void;
   /** Tira montagem e peça do visor e mostra `texto` no lugar (configuração com erro). */
@@ -80,6 +82,12 @@ const FATOR_DO_ZOOM = 0.8;
 
 const trio = (v: Vector3): Vetor => [v.x, v.y, v.z];
 
+const mesmaCaixa = (a: Caixa, b: Caixa): boolean =>
+  a.min.every((v, i) => v === b.min[i]) && a.max.every((v, i) => v === b.max[i]);
+
+const caixaFinita = (caixa: Caixa): boolean =>
+  [...caixa.min, ...caixa.max].every(Number.isFinite);
+
 function criarBotao(texto: string, dica: string): HTMLButtonElement {
   const botao = document.createElement("button");
   botao.type = "button";
@@ -94,9 +102,12 @@ function criarBotao(texto: string, dica: string): HTMLButtonElement {
  * conteúdo ou tamanho), sem laço contínuo. As contas da câmera estão em
  * enquadramento.ts (D37).
  *
+ * `controleDaMontagem`, se dado, entra na barra e só aparece com a montagem
+ * no visor (controle de pose, D39).
+ *
  * Lança se o navegador não fornecer WebGL; quem chama mostra o aviso.
  */
-export function criarCena(recipiente: HTMLElement): Cena {
+export function criarCena(recipiente: HTMLElement, controleDaMontagem?: HTMLElement): Cena {
   const renderizador = new WebGLRenderer({ antialias: true });
   renderizador.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const tela = renderizador.domElement;
@@ -134,6 +145,10 @@ export function criarCena(recipiente: HTMLElement): Cena {
     return botao;
   });
   barra.append(grupoDeModos, grupoDeVistas);
+  if (controleDaMontagem !== undefined) {
+    controleDaMontagem.hidden = true;
+    barra.append(controleDaMontagem);
+  }
 
   const aviso = document.createElement("p");
   aviso.className = "vazio";
@@ -224,8 +239,9 @@ export function criarCena(recipiente: HTMLElement): Cena {
     modo === "montagem" ? montagem?.caixa : peca?.caixa;
 
   /**
-   * Põe na tela o conteúdo do modo atual. A câmera vai para a caixa dele
-   * mantendo a direção e o zoom relativo que tinha no conteúdo anterior.
+   * Põe na tela o conteúdo do modo atual. Se a caixa dele mudou, a câmera vai
+   * para ela mantendo a direção e o zoom relativo que tinha na anterior; se é
+   * a mesma, a câmera fica como o usuário deixou (inclusive o deslocamento).
    */
   const atualizar = (): void => {
     if (peca !== undefined) peca.objeto.visible = modo === "peca";
@@ -235,7 +251,10 @@ export function criarCena(recipiente: HTMLElement): Cena {
     }
     const caixa = caixaVisivel();
     for (const botao of botoesDeVista) botao.disabled = caixa === undefined;
-    if (caixa !== undefined) {
+    if (controleDaMontagem !== undefined) {
+      controleDaMontagem.hidden = modo !== "montagem" || caixa === undefined;
+    }
+    if (caixa !== undefined && (volume === undefined || !mesmaCaixa(caixa, volume))) {
       const vista: Vista =
         volume === undefined ? { direcao: VISTAS.perspectiva, zoom: 1 } : vistaDaCamera(volume);
       olhar(caixa, vista);
@@ -358,15 +377,24 @@ export function criarCena(recipiente: HTMLElement): Cena {
   const cor = new Color();
 
   return {
-    mostrarMontagem(caixas: readonly CaixaDaMontagem[]): void {
+    mostrarMontagem(caixas: readonly CaixaDaMontagem[], volumeDaMontagem: Caixa): void {
       if (caixas.length > MAX_CAIXAS) {
         throw new Error("montagem com caixas demais: não será desenhada");
       }
       // Lança antes de tocar na cena se alguma caixa tiver número inválido.
-      const caixa = envolvente(caixas);
-      if (caixa !== undefined && ![...caixa.min, ...caixa.max].every(Number.isFinite)) {
+      const ocupado = envolvente(caixas);
+      if (
+        caixas.length === 0 ||
+        ocupado === undefined ||
+        !caixaFinita(ocupado) ||
+        !caixaFinita(volumeDaMontagem)
+      ) {
         throw new Error("montagem com medida inválida: não será desenhada");
       }
+      const caixa: Caixa = {
+        min: [...volumeDaMontagem.min],
+        max: [...volumeDaMontagem.max],
+      };
       // Capacidade com folga: mudar o número de lâminas não recria o objeto toda vez.
       if (montagem === undefined || montagem.objeto.instanceMatrix.count < caixas.length) {
         tirarMontagem();

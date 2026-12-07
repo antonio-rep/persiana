@@ -119,7 +119,18 @@ export interface ObjetoDaMontagem {
 export interface ReferenciaDeMontagem {
   blender: string;
   quadros: Record<"fechada" | "aberta" | "recolhida", number>;
-  janelas: Record<JanelaDeReferencia, { sha256_montagem_blend: string; objetos: ObjetoDaMontagem[] }>;
+  janelas: Record<
+    JanelaDeReferencia,
+    {
+      sha256_montagem_blend: string;
+      objetos: ObjetoDaMontagem[];
+      /**
+       * Chaves de animação de cada tira de forro, de baixo para cima:
+       * `[quadro, valor]` da altura (mm) e do giro em torno de X (rad).
+       */
+      chaves_do_forro: { z: [number, number][]; giro_x: [number, number][] }[];
+    }
+  >;
 }
 
 /** `web/teste/referencia_montagem.json`, exportado do Blender por gerar_referencia_montagem.py. */
