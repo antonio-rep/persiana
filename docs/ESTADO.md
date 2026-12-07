@@ -5,7 +5,7 @@ Atualizado em: 2026-12-06
 ## Onde estamos
 
 - **Gerador Python/Blender:** funcionando na versão barra inteira + cabos. Duas configs geram com 0 falhas de malha. Não validado em bancada.
-- **Aplicação web:** projeto criado em `web/` (Vite 8.4.1, TypeScript 7.0.2, Vitest 5.1.2, Node 24.23.0). Manifold 3.5.5 em Web Worker gera a ponteira (igual à referência), o Three.js 0.187.0 mostra em 3D a página exporta STL binário e o build sai com CSP restritiva. Fase 1 iniciada: tipo `Config`, `LIMITES`, validação e partes 1 e 2 de 4 de `calcular()` portados (111 de 159 campos); a página já envia a configuração e o worker valida, calcula e gera a ponteira.
+- **Aplicação web:** projeto criado em `web/` (Vite 8.4.1, TypeScript 7.0.2, Vitest 5.1.2, Node 24.23.0). Manifold 3.5.5 em Web Worker gera a ponteira (igual à referência), o Three.js 0.187.0 mostra em 3D a página exporta STL binário e o build sai com CSP restritiva. Fase 1 iniciada: tipo `Config`, `LIMITES`, validação e partes 1 a 3 de 4 de `calcular()` portados (142 de 159 campos); a página já envia a configuração e o worker valida, calcula e gera a ponteira.
 - **Fase atual:** 1 (núcleo de cálculo). Fase 0: F0.1 a F0.5 concluídas; F0.6 aguardando usuário.
 
 ## Tarefa em andamento
@@ -36,7 +36,7 @@ Arquivos: <quais serão tocados>
 
 ## Próximo passo
 
-F1.5 em `docs/PLANO.md`: parte 3 de `calcular()` (gerar.py, linhas 289 a 363): largura e comprimentos (`x0`, `Wm`, `Lp`, `Lf`, `Lt`...), estações (`est`, `est_local`: listas de pares [x, tem_cabo]), altura e passo das lâminas (`n`, `passo`, `sobrep`, `fresta`, `ang_sol`), suportes da guia (`sup_z`, `barras`, `custo_perfil`) e segmentos da travessa (`nt`, `Ltseg`). Sugestão de arquivos: `calculo/largura.ts`, `calculo/altura.ts`, `calculo/segmentos.ts`. Cuidados: `g.est` no Python é lista de tuplas (no JSON vira lista de listas [x, bool]); `int(a // b)` é divisão inteira para baixo; o laço de `nt` tem `break` e `all(...)`; `g.nt` pode ficar `None` só no caminho de erro. Mesmo roteiro da F1.4: códigos em `calculo/erros.ts`, padrões em `ERROS_PORTADOS`, casos em `DIRIGIDOS` para cada erro não atingido, regenerar a referência, atualizar a contagem de campos no teste de cobertura.
+F1.6 em `docs/PLANO.md`: parte 4 (última) de `calcular()` (gerar.py, linhas 365 a 421): cortina recolhida (`subida`, `pilha`, `obstrucao`), compra do forro (`pedacos`, `tiras`, `reguas`, `caixas`, `custo_forro`; erro "a regua de forro e menor que a lamina"), estimativas estruturais (`vao_peso`, `vao_vento`, `flecha_peso`, `flecha_vento`), cabo (`flecha_cabo`), peso e puxada (`massa_lamina`, `massa_cortina`, `forca_puxar`; usa a constante `RENDIMENTO_ROLDANA` do topo do gerar.py) e profundidade (`prof`). Faltam 17 campos, 1 erro e 6 avisos. Sugestão de arquivo: `calculo/estimativas.ts` (ou dois: `compra.ts` e `estimativas.ts`). Cuidados: `int(a // b)` com `divisaoInteira` de `calculo/python.ts`; mensagens com `fixo` (`:.1f`, `:.0f`); o aviso do cabo usa `:g` (ainda não portado: precisa de função nova em `python.ts` com amostras do Python); o aviso de profundidade imprime `g.D` com `str()` (int ou float do JSON); avisos saem em ordem e são comparados em ordem. Mesmo roteiro: códigos em `calculo/erros.ts`, padrões em `ERROS_PORTADOS`/`AVISOS_PORTADOS`, casos em `DIRIGIDOS`, regenerar a referência, contagem de campos = 159.
 
 F0.6 continua esperando o usuário: `git push -u origin main` e, no GitHub, Settings > Pages > Source = "GitHub Actions".
 
@@ -64,3 +64,4 @@ Do usuário: abrir `ponteira.stl` em um fatiador (P11).
 | 2026-12-06 | F1.2 validação da config | 211 testes; referências aceitas; todos os extremos dos 55 campos conferidos; entradas hostis recusadas sem efeito colateral (D29) |
 | 2026-12-06 | F1.3 `calcular()` parte 1 | 294 testes; 53 campos de `g` iguais ao Python em 70 casos gerados pelo próprio `calcular()` fora do Blender; ponteira da página usa medidas calculadas (D30) |
 | 2026-12-06 | F1.4 `calcular()` parte 2 | 313 testes; guia, suporte, fixação, travessa: 111 campos iguais ao Python em 86 casos; 12 erros e 1 aviso cobertos (D30) |
+| 2026-12-06 | F1.5 `calcular()` parte 3 | 383 testes; largura, estações, altura, suportes, segmentos: 142 campos iguais ao Python em 101 casos; 21 erros com código, 2 deles sem config válida que os alcance (testados direto); `fixo` e `divisaoInteira` iguais ao Python (D30) |

@@ -25,7 +25,7 @@ Objetivo: `config → medidas, avisos, custo`, em TypeScript puro, sem tela nem 
 - [x] F1.2 Validação da config (porta de `carregar_config`), com mensagens de erro (2026-12-06)
 - [x] F1.3 `calcular()`: lâmina, cordões, ponteira, passador (2026-12-06; linhas 144-205 do gerar.py)
 - [x] F1.4 `calcular()`: guia, suporte, fixação, travessa (linhas 207-287 do gerar.py) (2026-12-06)
-- [ ] F1.5 `calcular()`: largura, estações, altura, suportes, segmentos da travessa (linhas 289-363 do gerar.py)
+- [x] F1.5 `calcular()`: largura, estações, altura, suportes, segmentos da travessa (linhas 289-363 do gerar.py) (2026-12-06)
 - [ ] F1.6 `calcular()`: recolhida, forro, estimativas estruturais, cabo, força de puxada, avisos (linhas 365-421 do gerar.py)
 - [ ] F1.7 Testes de equivalência: `config.json` e `config_janela_233x144.json` contra os números de `saida/*/lista_pecas.md`
 
@@ -60,6 +60,7 @@ Depende do protótipo físico (ver `PENDENCIAS.md`, P3).
 - [ ] F4.5 Suporte da guia
 - [ ] F4.6 Travessa (pontas, estações, orelhas) e emenda
 - [ ] F4.7 Teste por peça: estanque; volume e caixa envolvente dentro de tolerância do STL do Blender
+- [ ] F4.8 Gabarito de corte do forro (peça nova, não existe no `gerar.py`): bloco de uns 150 mm que desliza pela régua, com batente na borda e fenda de estilete (cerca de 0,7 mm) a `lamina.largura` do batente. Antes do código, decidir e registrar em `docs/DECISOES.md`: corte das duas cascas do forro oco (virar a régua ou lâmina passante), linha de corte sobre nervura, segunda tira quando a régua não tem o dobro da largura. Sem STL do Blender para comparar: teste próprio (estanque, cabe na mesa, distância batente-fenda igual a `lamina.largura`)
 
 Pronto quando: todas as peças do gerador de referência saem da aplicação web com as mesmas medidas.
 

@@ -2,6 +2,7 @@ import type { Config } from "../config";
 import type { GBase } from "./base";
 import { ErroDeCalculo } from "./erros";
 import type { Contexto } from "./erros";
+import { fixo } from "./python";
 
 /**
  * Parte 2a do `calcular()` do gerar.py (linhas 207 a 249): perfil U da guia,
@@ -66,14 +67,14 @@ export function calcularGuia(c: Config, g: GBase, ctx: Contexto): GGuia {
   if (folga_pino < 0.25) {
     throw new ErroDeCalculo(
       "pino_justo_no_perfil",
-      `ponteira.pino_diametro deve ser no máximo ${(canal_larg - 0.5).toFixed(1)} para este perfil U.`,
+      `ponteira.pino_diametro deve ser no máximo ${fixo(canal_larg - 0.5, 1)} para este perfil U.`,
     );
   }
   if (folga_pino > 1.0) {
     ctx.avisos.push({
       codigo: "pino_folgado_no_perfil",
       mensagem:
-        `Pino com ${folga_pino.toFixed(1)} mm de folga por lado no perfil U: vai bater com vento. ` +
+        `Pino com ${fixo(folga_pino, 1)} mm de folga por lado no perfil U: vai bater com vento. ` +
         "Aumente ponteira.pino_diametro.",
     });
   }
@@ -116,7 +117,7 @@ export function calcularGuia(c: Config, g: GBase, ctx: Contexto): GGuia {
   if (afast < afast_min + 1) {
     throw new ErroDeCalculo(
       "afastamento_pequeno",
-      `fixacao.afastamento_nominal deve ser pelo menos ${(afast_min + 1).toFixed(1)}.`,
+      `fixacao.afastamento_nominal deve ser pelo menos ${fixo(afast_min + 1, 1)}.`,
     );
   }
   if (porca_alt + 0.3 > g_fundo + ressalto - 2) {

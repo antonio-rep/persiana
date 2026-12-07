@@ -1,5 +1,6 @@
 import type { Config } from "../config";
-import { ErroDeCalculo, radianos } from "./erros";
+import { ErroDeCalculo } from "./erros";
+import { radianos } from "./python";
 
 /**
  * Parte 1 do `calcular()` do gerar.py (linhas 144 a 205): dados gerais,

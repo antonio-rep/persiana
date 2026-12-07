@@ -19,7 +19,19 @@ export type CodigoErroCalculo =
   | "perfil_raso_para_lingua"
   | "travessa_baixa_para_tambor"
   | "cordoes_se_cruzam"
-  | "lamina_estreita_para_travessa";
+  | "lamina_estreita_para_travessa"
+  // parte 3: largura e estações
+  | "vao_estreito"
+  | "lamina_maior_que_regua"
+  | "estacoes_proximas"
+  | "vao_estreito_para_estacoes_das_pontas"
+  // parte 3: altura e suportes
+  | "sobreposicao_grande"
+  | "vao_baixo"
+  | "vao_baixo_para_suportes"
+  | "barra_curta_para_guia"
+  // parte 3: segmentos da travessa
+  | "travessa_sem_divisao";
 
 /** Um código por `aviso()` do gerar.py. */
 export type CodigoAviso = "pino_folgado_no_perfil";
@@ -42,9 +54,4 @@ export interface Aviso {
 /** Acumulador de avisos passado a cada parte do cálculo. */
 export interface Contexto {
   avisos: Aviso[];
-}
-
-/** Equivale a `math.radians` do Python: multiplica por pi/180. */
-export function radianos(graus: number): number {
-  return graus * (Math.PI / 180);
 }

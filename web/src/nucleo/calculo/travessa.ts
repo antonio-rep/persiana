@@ -1,7 +1,8 @@
 import type { Config } from "../config";
 import type { GBase } from "./base";
-import { ErroDeCalculo, radianos } from "./erros";
+import { ErroDeCalculo } from "./erros";
 import type { GGuia } from "./guia";
+import { radianos } from "./python";
 
 /**
  * Parte 2b do `calcular()` do gerar.py (linhas 251 a 287): travessa (calha

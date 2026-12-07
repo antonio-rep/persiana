@@ -1,4 +1,228 @@
 {
+ "amostras_divisao": [
+  [
+   6000,
+   1441.0,
+   4.0
+  ],
+  [
+   6000,
+   1438.0,
+   4.0
+  ],
+  [
+   3000,
+   2254.076,
+   1.0
+  ],
+  [
+   200,
+   100,
+   2
+  ],
+  [
+   200,
+   66.6,
+   3.0
+  ],
+  [
+   7.0,
+   0.1,
+   69.0
+  ],
+  [
+   1.0,
+   0.1,
+   9.0
+  ],
+  [
+   0.3,
+   0.1,
+   2.0
+  ],
+  [
+   6.0,
+   0.2,
+   29.0
+  ],
+  [
+   1438.0,
+   1441.0,
+   0.0
+  ],
+  [
+   2882.0,
+   1441.0,
+   2.0
+  ],
+  [
+   1000000.0,
+   3.3,
+   303030.0
+  ],
+  [
+   5.5,
+   1.1,
+   4.0
+  ],
+  [
+   9.0,
+   3.0,
+   3.0
+  ],
+  [
+   4.35,
+   0.01,
+   434.0
+  ],
+  [
+   100.0,
+   33.333333333333336,
+   2.0
+  ]
+ ],
+ "amostras_formato": [
+  [
+   0.25,
+   1,
+   "0.2"
+  ],
+  [
+   0.35,
+   1,
+   "0.3"
+  ],
+  [
+   1.25,
+   1,
+   "1.2"
+  ],
+  [
+   1.15,
+   1,
+   "1.1"
+  ],
+  [
+   2.675,
+   2,
+   "2.67"
+  ],
+  [
+   4.5,
+   1,
+   "4.5"
+  ],
+  [
+   4.5,
+   0,
+   "4"
+  ],
+  [
+   2250.5,
+   0,
+   "2250"
+  ],
+  [
+   2251.5,
+   0,
+   "2252"
+  ],
+  [
+   0.5,
+   0,
+   "0"
+  ],
+  [
+   1.5,
+   0,
+   "2"
+  ],
+  [
+   7.9,
+   1,
+   "7.9"
+  ],
+  [
+   7.95,
+   1,
+   "8.0"
+  ],
+  [
+   8.05,
+   1,
+   "8.1"
+  ],
+  [
+   0.05,
+   1,
+   "0.1"
+  ],
+  [
+   0.15,
+   1,
+   "0.1"
+  ],
+  [
+   66.50788393199063,
+   2,
+   "66.51"
+  ],
+  [
+   11.588329958677688,
+   0,
+   "12"
+  ],
+  [
+   8.2,
+   1,
+   "8.2"
+  ],
+  [
+   1e-07,
+   1,
+   "0.0"
+  ],
+  [
+   0.0,
+   1,
+   "0.0"
+  ],
+  [
+   999.95,
+   1,
+   "1000.0"
+  ],
+  [
+   99.5,
+   0,
+   "100"
+  ],
+  [
+   5.0,
+   1,
+   "5.0"
+  ],
+  [
+   12.345,
+   2,
+   "12.35"
+  ],
+  [
+   1.005,
+   2,
+   "1.00"
+  ],
+  [
+   83.9,
+   0,
+   "84"
+  ],
+  [
+   0.45,
+   1,
+   "0.5"
+  ]
+ ],
  "aviso": "Arquivo gerado por web/teste/gerar_referencia_calculo.py. Nao editar a mao.",
  "casos": [
   {
@@ -19229,8 +19453,4126 @@
     "z_rold": 13.8
    },
    "origem": "dirigido: parede da travessa mais grossa que o piso"
+  },
+  {
+   "avisos": [],
+   "config": {
+    "barra_inferior": {
+     "lastro_espessura": 13,
+     "lastro_kg_m": 0.12
+    },
+    "cabo": {
+     "diametro": 2,
+     "tensao_n": 500
+    },
+    "cordoes": {
+     "elevacao_diametro": 3,
+     "espacamento_diametro": 1.5
+    },
+    "fixacao": {
+     "afastamento_nominal": 8,
+     "parafuso_parede_diametro": 5,
+     "parafuso_pressao_diametro": 6,
+     "porca_altura": 5,
+     "porca_chave": 10
+    },
+    "folgas": {
+     "encaixe": 0.2,
+     "pilha": 0.3
+    },
+    "guia": {
+     "barra_comprimento": 6000,
+     "perfil_altura": 22,
+     "perfil_largura": 11,
+     "perfil_parede": 1.0,
+     "preco_barra": 54.58,
+     "suporte_fundo": 4,
+     "suporte_parede": 2.4
+    },
+    "impressora": {
+     "casca_mm": 1.2,
+     "comprimento_max_peca": 280,
+     "mesa": 300,
+     "perda_percentual": 10,
+     "preenchimento_percentual": 20
+    },
+    "lamina": {
+     "angulo_fechada_graus": 70,
+     "casca_mm": 0.5,
+     "dilatacao_mm_m_c": 0.07,
+     "espessura": 8,
+     "largura": 100,
+     "massa_kg_m2": 1.8,
+     "modulo_elasticidade_mpa": 2500,
+     "preco_caixa": 240,
+     "regua_comprimento": 3000,
+     "regua_largura": 200,
+     "reguas_por_caixa": 10,
+     "sobreposicao_min": 24,
+     "variacao_temperatura_c": 40
+    },
+    "material": {
+     "densidade_g_cm3": 1.27,
+     "preco_kg": 70
+    },
+    "nome": "dirigido_24",
+    "passador": {
+     "orelha": 5
+    },
+    "ponteira": {
+     "bolso": 12,
+     "fundo": 1.2,
+     "parede": 0.8,
+     "pino_comprimento": 14,
+     "pino_diametro": 8
+    },
+    "travessa": {
+     "altura": 46,
+     "eixo_diametro": 8,
+     "folga_topo": 2,
+     "parede": 2.4
+    },
+    "vao": {
+     "altura": 1440,
+     "cabos": 3,
+     "largura": 200,
+     "profundidade": 160
+    },
+    "vento": {
+     "pressao_pa": 300
+    }
+   },
+   "erro": "vao estreito demais para este projeto",
+   "g": {
+    "D": 160,
+    "E": 2500,
+    "H": 1440,
+    "Lf": 127.03999999999999,
+    "Lp": 130.44,
+    "Lt": 133.0,
+    "W": 200,
+    "Wm": 44.0,
+    "Y0": -45.3,
+    "Y1": 15.000000000000002,
+    "afast": 8,
+    "afast_min": 3.5,
+    "anel": 10.0,
+    "balanco": 120.0,
+    "barra_comp": 6000,
+    "boch_ext": 3.6,
+    "boch_int": 2.4,
+    "bolso": 12,
+    "bolso_larg": 11.4,
+    "boss": 16,
+    "c": 100,
+    "cabo": 2,
+    "canal": 21.0,
+    "canal_larg": 9.0,
+    "casca": 1.2,
+    "cord_elev": 3,
+    "cord_esp": 1.5,
+    "d_parede": 5,
+    "d_pressao": 6,
+    "dens": 1.27,
+    "desvio": 3.5,
+    "dilat": 0.56,
+    "dx_cabo": 10.72,
+    "dx_cord": 5.04,
+    "eixo": 8,
+    "engate_min": 11.940000000000001,
+    "entalhe": 4,
+    "espalha": 58.05,
+    "fech": 1.2217304763960306,
+    "folga": 0.2,
+    "folga_p": 1.78,
+    "folga_pino": 0.5,
+    "folga_topo": 2,
+    "forro_casca": 0.5,
+    "forro_m2": 1.8,
+    "fw": 0.3,
+    "g_alt": 16.0,
+    "g_base": 47.2,
+    "g_fundo": 4,
+    "g_larg": 16.2,
+    "g_parede": 2.4,
+    "hb_p": 13.2,
+    "infill": 0.2,
+    "lastro_esp": 13,
+    "lastro_kg_m": 0.12,
+    "lingua_larg": 8.4,
+    "lmax": 280,
+    "m": 4,
+    "meio_rold": 4.4,
+    "mesa": 300,
+    "ncabos": 3,
+    "nome": "dirigido_24",
+    "orelha": 5,
+    "pass_comp": 19.86,
+    "passo_pilha": 10.3,
+    "perda": 0.1,
+    "pf": 1.2,
+    "pino": 8,
+    "pino_comp": 14,
+    "ponta_max": 12.5,
+    "porca_alt": 5,
+    "porca_chave": 10,
+    "pp": 0.8,
+    "preco_barra": 54.58,
+    "preco_caixa": 240,
+    "preco_kg": 70,
+    "pressao_vento": 300,
+    "r_cord": 52.05,
+    "r_rold": 6.0,
+    "rasgo_cabo": 3.2800000000000002,
+    "rasgo_cord": 4.48,
+    "regua_comp": 3000,
+    "regua_larg": 200,
+    "reguas_caixa": 10,
+    "ressalto": 4.0,
+    "rold_flange": 14.0,
+    "rold_larg": 8.4,
+    "rold_sulco": 9.0,
+    "sapata_esp": 3.0,
+    "sup_bolso": 12.0,
+    "sup_comp": 44.0,
+    "t": 8,
+    "tamb_flange": 39,
+    "tamb_nucleo": 33,
+    "tensao": 500,
+    "tp": 10.0,
+    "tr_alt": 46,
+    "tr_bloco": 12.0,
+    "tr_folga_ponta": 0.5,
+    "tr_lingua": 10.0,
+    "tr_parede": 2.4,
+    "tr_piso": 4.0,
+    "u_alt": 22,
+    "u_larg": 11,
+    "u_par": 1.0,
+    "wp": 51.099999999999994,
+    "wy": 55.3,
+    "x0": 12,
+    "xd": 165.22,
+    "xe": 34.78,
+    "xtr0": 33.5,
+    "y_cabo": -3.5,
+    "y_cord": 3.5,
+    "y_eixo": -24.8,
+    "y_saida": 10.600000000000001,
+    "yf": 15.100000000000001,
+    "z_eixo": 24.5,
+    "z_janela": 41.0,
+    "z_lingua": 34.0,
+    "z_rold": 11.8
+   },
+   "origem": "dirigido: vao estreito"
+  },
+  {
+   "avisos": [],
+   "config": {
+    "barra_inferior": {
+     "lastro_espessura": 13,
+     "lastro_kg_m": 0.12
+    },
+    "cabo": {
+     "diametro": 2,
+     "tensao_n": 500
+    },
+    "cordoes": {
+     "elevacao_diametro": 3,
+     "espacamento_diametro": 1.5
+    },
+    "fixacao": {
+     "afastamento_nominal": 8,
+     "parafuso_parede_diametro": 5,
+     "parafuso_pressao_diametro": 6,
+     "porca_altura": 5,
+     "porca_chave": 10
+    },
+    "folgas": {
+     "encaixe": 0.2,
+     "pilha": 0.3
+    },
+    "guia": {
+     "barra_comprimento": 6000,
+     "perfil_altura": 22,
+     "perfil_largura": 11,
+     "perfil_parede": 1.0,
+     "preco_barra": 54.58,
+     "suporte_fundo": 4,
+     "suporte_parede": 2.4
+    },
+    "impressora": {
+     "casca_mm": 1.2,
+     "comprimento_max_peca": 280,
+     "mesa": 300,
+     "perda_percentual": 10,
+     "preenchimento_percentual": 20
+    },
+    "lamina": {
+     "angulo_fechada_graus": 70,
+     "casca_mm": 0.5,
+     "dilatacao_mm_m_c": 0.07,
+     "espessura": 8,
+     "largura": 100,
+     "massa_kg_m2": 1.8,
+     "modulo_elasticidade_mpa": 2500,
+     "preco_caixa": 240,
+     "regua_comprimento": 2000,
+     "regua_largura": 200,
+     "reguas_por_caixa": 10,
+     "sobreposicao_min": 24,
+     "variacao_temperatura_c": 40
+    },
+    "material": {
+     "densidade_g_cm3": 1.27,
+     "preco_kg": 70
+    },
+    "nome": "dirigido_25",
+    "passador": {
+     "orelha": 5
+    },
+    "ponteira": {
+     "bolso": 12,
+     "fundo": 1.2,
+     "parede": 0.8,
+     "pino_comprimento": 14,
+     "pino_diametro": 8
+    },
+    "travessa": {
+     "altura": 46,
+     "eixo_diametro": 8,
+     "folga_topo": 2,
+     "parede": 2.4
+    },
+    "vao": {
+     "altura": 1440,
+     "cabos": 3,
+     "largura": 2330,
+     "profundidade": 160
+    },
+    "vento": {
+     "pressao_pa": 300
+    }
+   },
+   "erro": "a lamina inteira (2251 mm) nao cabe na regua de forro; confira lamina.regua_comprimento",
+   "g": {
+    "D": 160,
+    "E": 2500,
+    "H": 1440,
+    "Lf": 2251.076,
+    "Lp": 2254.476,
+    "Lt": 2263.0,
+    "W": 2330,
+    "Wm": 576.5,
+    "Y0": -45.3,
+    "Y1": 15.000000000000002,
+    "afast": 8,
+    "afast_min": 3.5,
+    "anel": 10.0,
+    "balanco": 120.0,
+    "barra_comp": 6000,
+    "boch_ext": 3.6,
+    "boch_int": 2.4,
+    "bolso": 12,
+    "bolso_larg": 11.4,
+    "boss": 16,
+    "c": 100,
+    "cabo": 2,
+    "canal": 21.0,
+    "canal_larg": 9.0,
+    "casca": 1.2,
+    "cord_elev": 3,
+    "cord_esp": 1.5,
+    "d_parede": 5,
+    "d_pressao": 6,
+    "dens": 1.27,
+    "desvio": 3.5,
+    "dilat": 6.524000000000001,
+    "dx_cabo": 15.193000000000001,
+    "dx_cord": 6.531000000000001,
+    "eixo": 8,
+    "engate_min": 5.975999999999999,
+    "entalhe": 4,
+    "espalha": 58.05,
+    "fech": 1.2217304763960306,
+    "folga": 0.2,
+    "folga_p": 4.7620000000000005,
+    "folga_pino": 0.5,
+    "folga_topo": 2,
+    "forro_casca": 0.5,
+    "forro_m2": 1.8,
+    "fw": 0.3,
+    "g_alt": 16.0,
+    "g_base": 47.2,
+    "g_fundo": 4,
+    "g_larg": 16.2,
+    "g_parede": 2.4,
+    "hb_p": 13.2,
+    "infill": 0.2,
+    "lastro_esp": 13,
+    "lastro_kg_m": 0.12,
+    "lingua_larg": 8.4,
+    "lmax": 280,
+    "m": 4,
+    "meio_rold": 4.4,
+    "mesa": 300,
+    "ncabos": 3,
+    "nome": "dirigido_25",
+    "orelha": 5,
+    "pass_comp": 25.824,
+    "passo_pilha": 10.3,
+    "perda": 0.1,
+    "pf": 1.2,
+    "pino": 8,
+    "pino_comp": 14,
+    "ponta_max": 12.5,
+    "porca_alt": 5,
+    "porca_chave": 10,
+    "pp": 0.8,
+    "preco_barra": 54.58,
+    "preco_caixa": 240,
+    "preco_kg": 70,
+    "pressao_vento": 300,
+    "r_cord": 52.05,
+    "r_rold": 6.0,
+    "rasgo_cabo": 6.2620000000000005,
+    "rasgo_cord": 7.462000000000001,
+    "regua_comp": 2000,
+    "regua_larg": 200,
+    "reguas_caixa": 10,
+    "ressalto": 4.0,
+    "rold_flange": 14.0,
+    "rold_larg": 8.4,
+    "rold_sulco": 9.0,
+    "sapata_esp": 3.0,
+    "sup_bolso": 12.0,
+    "sup_comp": 44.0,
+    "t": 8,
+    "tamb_flange": 39,
+    "tamb_nucleo": 33,
+    "tensao": 500,
+    "tp": 10.0,
+    "tr_alt": 46,
+    "tr_bloco": 12.0,
+    "tr_folga_ponta": 0.5,
+    "tr_lingua": 10.0,
+    "tr_parede": 2.4,
+    "tr_piso": 4.0,
+    "u_alt": 22,
+    "u_larg": 11,
+    "u_par": 1.0,
+    "wp": 51.099999999999994,
+    "wy": 55.3,
+    "x0": 12,
+    "xd": 2292.238,
+    "xe": 37.762,
+    "xtr0": 33.5,
+    "y_cabo": -3.5,
+    "y_cord": 3.5,
+    "y_eixo": -24.8,
+    "y_saida": 10.600000000000001,
+    "yf": 15.100000000000001,
+    "z_eixo": 24.5,
+    "z_janela": 41.0,
+    "z_lingua": 34.0,
+    "z_rold": 11.8
+   },
+   "origem": "dirigido: lamina maior que a regua de forro"
+  },
+  {
+   "avisos": [
+    "com vento de 300 Pa e laminas fechadas cada cabo cede cerca de 84 mm no meio da altura: recolher a persiana antes de vento forte",
+    "puxada estimada de 12 kgf para recolher a cortina de 9.0 kg: montar um moitao 2:1 nos cordoes de elevacao (ver ferragens) para cair pela metade"
+   ],
+   "config": {
+    "barra_inferior": {
+     "lastro_espessura": 13,
+     "lastro_kg_m": 0.12
+    },
+    "cabo": {
+     "diametro": 2,
+     "tensao_n": 500
+    },
+    "cordoes": {
+     "elevacao_diametro": 3,
+     "espacamento_diametro": 1.5
+    },
+    "fixacao": {
+     "afastamento_nominal": 8,
+     "parafuso_parede_diametro": 5,
+     "parafuso_pressao_diametro": 6,
+     "porca_altura": 5,
+     "porca_chave": 10
+    },
+    "folgas": {
+     "encaixe": 0.2,
+     "pilha": 0.3
+    },
+    "guia": {
+     "barra_comprimento": 6000,
+     "perfil_altura": 22,
+     "perfil_largura": 11,
+     "perfil_parede": 1.0,
+     "preco_barra": 54.58,
+     "suporte_fundo": 4,
+     "suporte_parede": 2.4
+    },
+    "impressora": {
+     "casca_mm": 1.2,
+     "comprimento_max_peca": 280,
+     "mesa": 300,
+     "perda_percentual": 10,
+     "preenchimento_percentual": 20
+    },
+    "lamina": {
+     "angulo_fechada_graus": 70,
+     "casca_mm": 0.5,
+     "dilatacao_mm_m_c": 0.07,
+     "espessura": 8,
+     "largura": 100,
+     "massa_kg_m2": 1.8,
+     "modulo_elasticidade_mpa": 2500,
+     "preco_caixa": 240,
+     "regua_comprimento": 2254.1,
+     "regua_largura": 200,
+     "reguas_por_caixa": 10,
+     "sobreposicao_min": 24,
+     "variacao_temperatura_c": 40
+    },
+    "material": {
+     "densidade_g_cm3": 1.27,
+     "preco_kg": 70
+    },
+    "nome": "dirigido_26",
+    "passador": {
+     "orelha": 5
+    },
+    "ponteira": {
+     "bolso": 12,
+     "fundo": 1.2,
+     "parede": 0.8,
+     "pino_comprimento": 14,
+     "pino_diametro": 8
+    },
+    "travessa": {
+     "altura": 46,
+     "eixo_diametro": 8,
+     "folga_topo": 2,
+     "parede": 2.4
+    },
+    "vao": {
+     "altura": 1440,
+     "cabos": 3,
+     "largura": 2330,
+     "profundidade": 160
+    },
+    "vento": {
+     "pressao_pa": 300
+    }
+   },
+   "erro": null,
+   "g": {
+    "D": 160,
+    "E": 2500,
+    "H": 1440,
+    "Hg": 1438,
+    "Lf": 2251.076,
+    "Lp": 2254.476,
+    "Lt": 2263.0,
+    "Ltseg": 205.72727272727272,
+    "W": 2330,
+    "Wm": 576.5,
+    "Y0": -45.3,
+    "Y1": 15.000000000000002,
+    "afast": 8,
+    "afast_min": 3.5,
+    "anel": 10.0,
+    "ang_sol": 41.6883740146086,
+    "balanco": 120.0,
+    "barra_comp": 6000,
+    "barras": 1,
+    "boch_ext": 3.6,
+    "boch_int": 2.4,
+    "bolso": 12,
+    "bolso_larg": 11.4,
+    "boss": 16,
+    "c": 100,
+    "cabo": 2,
+    "caixas": 1,
+    "canal": 21.0,
+    "canal_larg": 9.0,
+    "casca": 1.2,
+    "cord_elev": 3,
+    "cord_esp": 1.5,
+    "custo_forro": 240,
+    "custo_perfil": 54.58,
+    "d_parede": 5,
+    "d_pressao": 6,
+    "dens": 1.27,
+    "desvio": 3.5,
+    "dilat": 6.524000000000001,
+    "dx_cabo": 15.193000000000001,
+    "dx_cord": 6.531000000000001,
+    "eixo": 8,
+    "engate_min": 5.975999999999999,
+    "entalhe": 4,
+    "espalha": 58.05,
+    "est": [
+     [
+      157.762,
+      false
+     ],
+     [
+      573.307,
+      true
+     ],
+     [
+      1149.807,
+      true
+     ],
+     [
+      1726.307,
+      true
+     ],
+     [
+      2172.238,
+      false
+     ]
+    ],
+    "est_local": [
+     [
+      124.262,
+      false
+     ],
+     [
+      539.807,
+      true
+     ],
+     [
+      1116.307,
+      true
+     ],
+     [
+      1692.807,
+      true
+     ],
+     [
+      2138.738,
+      false
+     ]
+    ],
+    "fech": 1.2217304763960306,
+    "flecha_cabo": 83.77974719999999,
+    "flecha_peso": 0.7223954382436086,
+    "flecha_vento": 8.162587828696132,
+    "folga": 0.2,
+    "folga_p": 4.7620000000000005,
+    "folga_pino": 0.5,
+    "folga_topo": 2,
+    "forca_puxar": 11.588329958677688,
+    "forro_casca": 0.5,
+    "forro_m2": 1.8,
+    "fresta": 56.507883931990634,
+    "fw": 0.3,
+    "g_alt": 16.0,
+    "g_base": 47.2,
+    "g_fundo": 4,
+    "g_larg": 16.2,
+    "g_parede": 2.4,
+    "hb_p": 13.2,
+    "infill": 0.2,
+    "lastro_esp": 13,
+    "lastro_kg_m": 0.12,
+    "lingua_larg": 8.4,
+    "lmax": 280,
+    "luva_comp": 40.0,
+    "m": 4,
+    "massa_cortina": 8.974002720000001,
+    "massa_lamina": 0.43519368,
+    "meia": 56.67510264608907,
+    "meio_rold": 4.4,
+    "mesa": 300,
+    "n": 19,
+    "n_lam": 20,
+    "n_sup": 4,
+    "ncabos": 3,
+    "nome": "dirigido_26",
+    "nt": 11,
+    "obstrucao": 318.37510264608886,
+    "orelha": 5,
+    "pass_comp": 25.824,
+    "passo": 66.50788393199063,
+    "passo_pilha": 10.3,
+    "pd": 22.193,
+    "pe": 15.5,
+    "pedacos": 1,
+    "perda": 0.1,
+    "pf": 1.2,
+    "pilha": 206.0,
+    "pino": 8,
+    "pino_comp": 14,
+    "ponta_max": 12.5,
+    "porca_alt": 5,
+    "porca_chave": 10,
+    "pp": 0.8,
+    "preco_barra": 54.58,
+    "preco_caixa": 240,
+    "preco_kg": 70,
+    "pressao_vento": 300,
+    "prof": 119.75,
+    "r_cord": 52.05,
+    "r_rold": 6.0,
+    "rasgo_cabo": 6.2620000000000005,
+    "rasgo_cord": 7.462000000000001,
+    "regua_comp": 2254.1,
+    "regua_larg": 200,
+    "reguas": 10,
+    "reguas_caixa": 10,
+    "ressalto": 4.0,
+    "rold_flange": 14.0,
+    "rold_larg": 8.4,
+    "rold_sulco": 9.0,
+    "sapata_esp": 3.0,
+    "sobrep": 27.461378146600197,
+    "subida": 1067.949794707822,
+    "sup_bolso": 12.0,
+    "sup_comp": 44.0,
+    "sup_z": [
+     6.0,
+     451.3333333333333,
+     896.6666666666666,
+     1342.0
+    ],
+    "t": 8,
+    "tamb_flange": 39,
+    "tamb_nucleo": 33,
+    "tensao": 500,
+    "tiras": 2,
+    "tp": 10.0,
+    "tr_alt": 46,
+    "tr_bloco": 12.0,
+    "tr_folga_ponta": 0.5,
+    "tr_lingua": 10.0,
+    "tr_parede": 2.4,
+    "tr_piso": 4.0,
+    "u_alt": 22,
+    "u_larg": 11,
+    "u_par": 1.0,
+    "vao_peso": 576.5,
+    "vao_vento": 576.5,
+    "wp": 51.099999999999994,
+    "wy": 55.3,
+    "x0": 12,
+    "xd": 2292.238,
+    "xe": 37.762,
+    "xtr0": 33.5,
+    "y_cabo": -3.5,
+    "y_cord": 3.5,
+    "y_eixo": -24.8,
+    "y_saida": 10.600000000000001,
+    "yf": 15.100000000000001,
+    "z0": 71.67510264608907,
+    "z_ancora": 15.0,
+    "z_eixo": 24.5,
+    "z_janela": 41.0,
+    "z_lingua": 34.0,
+    "z_rold": 11.8,
+    "z_tr": 1392
+   },
+   "origem": "dirigido: lamina cabe justa na regua"
+  },
+  {
+   "avisos": [],
+   "config": {
+    "barra_inferior": {
+     "lastro_espessura": 13,
+     "lastro_kg_m": 0.12
+    },
+    "cabo": {
+     "diametro": 2,
+     "tensao_n": 500
+    },
+    "cordoes": {
+     "elevacao_diametro": 3,
+     "espacamento_diametro": 1.5
+    },
+    "fixacao": {
+     "afastamento_nominal": 8,
+     "parafuso_parede_diametro": 5,
+     "parafuso_pressao_diametro": 6,
+     "porca_altura": 5,
+     "porca_chave": 10
+    },
+    "folgas": {
+     "encaixe": 0.2,
+     "pilha": 0.3
+    },
+    "guia": {
+     "barra_comprimento": 6000,
+     "perfil_altura": 22,
+     "perfil_largura": 11,
+     "perfil_parede": 1.0,
+     "preco_barra": 54.58,
+     "suporte_fundo": 4,
+     "suporte_parede": 2.4
+    },
+    "impressora": {
+     "casca_mm": 1.2,
+     "comprimento_max_peca": 280,
+     "mesa": 300,
+     "perda_percentual": 10,
+     "preenchimento_percentual": 20
+    },
+    "lamina": {
+     "angulo_fechada_graus": 70,
+     "casca_mm": 0.5,
+     "dilatacao_mm_m_c": 0.07,
+     "espessura": 8,
+     "largura": 100,
+     "massa_kg_m2": 1.8,
+     "modulo_elasticidade_mpa": 2500,
+     "preco_caixa": 240,
+     "regua_comprimento": 2254,
+     "regua_largura": 200,
+     "reguas_por_caixa": 10,
+     "sobreposicao_min": 24,
+     "variacao_temperatura_c": 40
+    },
+    "material": {
+     "densidade_g_cm3": 1.27,
+     "preco_kg": 70
+    },
+    "nome": "dirigido_27",
+    "passador": {
+     "orelha": 5
+    },
+    "ponteira": {
+     "bolso": 12,
+     "fundo": 1.2,
+     "parede": 0.8,
+     "pino_comprimento": 14,
+     "pino_diametro": 8
+    },
+    "travessa": {
+     "altura": 46,
+     "eixo_diametro": 8,
+     "folga_topo": 2,
+     "parede": 2.4
+    },
+    "vao": {
+     "altura": 1440,
+     "cabos": 3,
+     "largura": 2330,
+     "profundidade": 160
+    },
+    "vento": {
+     "pressao_pa": 300
+    }
+   },
+   "erro": "a lamina inteira (2251 mm) nao cabe na regua de forro; confira lamina.regua_comprimento",
+   "g": {
+    "D": 160,
+    "E": 2500,
+    "H": 1440,
+    "Lf": 2251.076,
+    "Lp": 2254.476,
+    "Lt": 2263.0,
+    "W": 2330,
+    "Wm": 576.5,
+    "Y0": -45.3,
+    "Y1": 15.000000000000002,
+    "afast": 8,
+    "afast_min": 3.5,
+    "anel": 10.0,
+    "balanco": 120.0,
+    "barra_comp": 6000,
+    "boch_ext": 3.6,
+    "boch_int": 2.4,
+    "bolso": 12,
+    "bolso_larg": 11.4,
+    "boss": 16,
+    "c": 100,
+    "cabo": 2,
+    "canal": 21.0,
+    "canal_larg": 9.0,
+    "casca": 1.2,
+    "cord_elev": 3,
+    "cord_esp": 1.5,
+    "d_parede": 5,
+    "d_pressao": 6,
+    "dens": 1.27,
+    "desvio": 3.5,
+    "dilat": 6.524000000000001,
+    "dx_cabo": 15.193000000000001,
+    "dx_cord": 6.531000000000001,
+    "eixo": 8,
+    "engate_min": 5.975999999999999,
+    "entalhe": 4,
+    "espalha": 58.05,
+    "fech": 1.2217304763960306,
+    "folga": 0.2,
+    "folga_p": 4.7620000000000005,
+    "folga_pino": 0.5,
+    "folga_topo": 2,
+    "forro_casca": 0.5,
+    "forro_m2": 1.8,
+    "fw": 0.3,
+    "g_alt": 16.0,
+    "g_base": 47.2,
+    "g_fundo": 4,
+    "g_larg": 16.2,
+    "g_parede": 2.4,
+    "hb_p": 13.2,
+    "infill": 0.2,
+    "lastro_esp": 13,
+    "lastro_kg_m": 0.12,
+    "lingua_larg": 8.4,
+    "lmax": 280,
+    "m": 4,
+    "meio_rold": 4.4,
+    "mesa": 300,
+    "ncabos": 3,
+    "nome": "dirigido_27",
+    "orelha": 5,
+    "pass_comp": 25.824,
+    "passo_pilha": 10.3,
+    "perda": 0.1,
+    "pf": 1.2,
+    "pino": 8,
+    "pino_comp": 14,
+    "ponta_max": 12.5,
+    "porca_alt": 5,
+    "porca_chave": 10,
+    "pp": 0.8,
+    "preco_barra": 54.58,
+    "preco_caixa": 240,
+    "preco_kg": 70,
+    "pressao_vento": 300,
+    "r_cord": 52.05,
+    "r_rold": 6.0,
+    "rasgo_cabo": 6.2620000000000005,
+    "rasgo_cord": 7.462000000000001,
+    "regua_comp": 2254,
+    "regua_larg": 200,
+    "reguas_caixa": 10,
+    "ressalto": 4.0,
+    "rold_flange": 14.0,
+    "rold_larg": 8.4,
+    "rold_sulco": 9.0,
+    "sapata_esp": 3.0,
+    "sup_bolso": 12.0,
+    "sup_comp": 44.0,
+    "t": 8,
+    "tamb_flange": 39,
+    "tamb_nucleo": 33,
+    "tensao": 500,
+    "tp": 10.0,
+    "tr_alt": 46,
+    "tr_bloco": 12.0,
+    "tr_folga_ponta": 0.5,
+    "tr_lingua": 10.0,
+    "tr_parede": 2.4,
+    "tr_piso": 4.0,
+    "u_alt": 22,
+    "u_larg": 11,
+    "u_par": 1.0,
+    "wp": 51.099999999999994,
+    "wy": 55.3,
+    "x0": 12,
+    "xd": 2292.238,
+    "xe": 37.762,
+    "xtr0": 33.5,
+    "y_cabo": -3.5,
+    "y_cord": 3.5,
+    "y_eixo": -24.8,
+    "y_saida": 10.600000000000001,
+    "yf": 15.100000000000001,
+    "z_eixo": 24.5,
+    "z_janela": 41.0,
+    "z_lingua": 34.0,
+    "z_rold": 11.8
+   },
+   "origem": "dirigido: lamina nao cabe por pouco na regua"
+  },
+  {
+   "avisos": [],
+   "config": {
+    "barra_inferior": {
+     "lastro_espessura": 13,
+     "lastro_kg_m": 0.12
+    },
+    "cabo": {
+     "diametro": 2,
+     "tensao_n": 500
+    },
+    "cordoes": {
+     "elevacao_diametro": 3,
+     "espacamento_diametro": 1.5
+    },
+    "fixacao": {
+     "afastamento_nominal": 8,
+     "parafuso_parede_diametro": 5,
+     "parafuso_pressao_diametro": 6,
+     "porca_altura": 5,
+     "porca_chave": 10
+    },
+    "folgas": {
+     "encaixe": 0.2,
+     "pilha": 0.3
+    },
+    "guia": {
+     "barra_comprimento": 6000,
+     "perfil_altura": 22,
+     "perfil_largura": 11,
+     "perfil_parede": 1.0,
+     "preco_barra": 54.58,
+     "suporte_fundo": 4,
+     "suporte_parede": 2.4
+    },
+    "impressora": {
+     "casca_mm": 1.2,
+     "comprimento_max_peca": 280,
+     "mesa": 300,
+     "perda_percentual": 10,
+     "preenchimento_percentual": 20
+    },
+    "lamina": {
+     "angulo_fechada_graus": 70,
+     "casca_mm": 0.5,
+     "dilatacao_mm_m_c": 0.07,
+     "espessura": 8,
+     "largura": 100,
+     "massa_kg_m2": 1.8,
+     "modulo_elasticidade_mpa": 2500,
+     "preco_caixa": 240,
+     "regua_comprimento": 3000,
+     "regua_largura": 200,
+     "reguas_por_caixa": 10,
+     "sobreposicao_min": 24,
+     "variacao_temperatura_c": 40
+    },
+    "material": {
+     "densidade_g_cm3": 1.27,
+     "preco_kg": 70
+    },
+    "nome": "dirigido_28",
+    "passador": {
+     "orelha": 5
+    },
+    "ponteira": {
+     "bolso": 12,
+     "fundo": 1.2,
+     "parede": 0.8,
+     "pino_comprimento": 14,
+     "pino_diametro": 8
+    },
+    "travessa": {
+     "altura": 46,
+     "eixo_diametro": 8,
+     "folga_topo": 2,
+     "parede": 2.4
+    },
+    "vao": {
+     "altura": 1440,
+     "cabos": 7,
+     "largura": 470,
+     "profundidade": 160
+    },
+    "vento": {
+     "pressao_pa": 300
+    }
+   },
+   "erro": "estacoes proximas demais; reduza vao.cabos",
+   "g": {
+    "D": 160,
+    "E": 2500,
+    "H": 1440,
+    "Lf": 396.28400000000005,
+    "Lp": 399.684,
+    "Lt": 403.0,
+    "W": 470,
+    "Wm": 55.75,
+    "Y0": -45.3,
+    "Y1": 15.000000000000002,
+    "afast": 8,
+    "afast_min": 3.5,
+    "anel": 10.0,
+    "balanco": 120.0,
+    "barra_comp": 6000,
+    "boch_ext": 3.6,
+    "boch_int": 2.4,
+    "bolso": 12,
+    "bolso_larg": 11.4,
+    "boss": 16,
+    "c": 100,
+    "cabo": 2,
+    "canal": 21.0,
+    "canal_larg": 9.0,
+    "casca": 1.2,
+    "cord_elev": 3,
+    "cord_esp": 1.5,
+    "d_parede": 5,
+    "d_pressao": 6,
+    "dens": 1.27,
+    "desvio": 3.5,
+    "dilat": 1.3160000000000003,
+    "dx_cabo": 11.287,
+    "dx_cord": 5.229,
+    "eixo": 8,
+    "engate_min": 11.184,
+    "entalhe": 4,
+    "espalha": 58.05,
+    "est": [
+     [
+      155.15800000000002,
+      false
+     ],
+     [
+      56.463,
+      true
+     ],
+     [
+      112.213,
+      true
+     ],
+     [
+      167.963,
+      true
+     ],
+     [
+      223.713,
+      true
+     ],
+     [
+      279.463,
+      true
+     ],
+     [
+      335.213,
+      true
+     ],
+     [
+      390.963,
+      true
+     ],
+     [
+      314.842,
+      false
+     ]
+    ],
+    "fech": 1.2217304763960306,
+    "folga": 0.2,
+    "folga_p": 2.1580000000000004,
+    "folga_pino": 0.5,
+    "folga_topo": 2,
+    "forro_casca": 0.5,
+    "forro_m2": 1.8,
+    "fw": 0.3,
+    "g_alt": 16.0,
+    "g_base": 47.2,
+    "g_fundo": 4,
+    "g_larg": 16.2,
+    "g_parede": 2.4,
+    "hb_p": 13.2,
+    "infill": 0.2,
+    "lastro_esp": 13,
+    "lastro_kg_m": 0.12,
+    "lingua_larg": 8.4,
+    "lmax": 280,
+    "m": 8,
+    "meio_rold": 4.4,
+    "mesa": 300,
+    "ncabos": 7,
+    "nome": "dirigido_28",
+    "orelha": 5,
+    "pass_comp": 20.616,
+    "passo_pilha": 10.3,
+    "pd": 18.287,
+    "pe": 15.5,
+    "perda": 0.1,
+    "pf": 1.2,
+    "pino": 8,
+    "pino_comp": 14,
+    "ponta_max": 12.499999999999998,
+    "porca_alt": 5,
+    "porca_chave": 10,
+    "pp": 0.8,
+    "preco_barra": 54.58,
+    "preco_caixa": 240,
+    "preco_kg": 70,
+    "pressao_vento": 300,
+    "r_cord": 52.05,
+    "r_rold": 6.0,
+    "rasgo_cabo": 3.6580000000000004,
+    "rasgo_cord": 4.8580000000000005,
+    "regua_comp": 3000,
+    "regua_larg": 200,
+    "reguas_caixa": 10,
+    "ressalto": 4.0,
+    "rold_flange": 14.0,
+    "rold_larg": 8.4,
+    "rold_sulco": 9.0,
+    "sapata_esp": 3.0,
+    "sup_bolso": 12.0,
+    "sup_comp": 44.0,
+    "t": 8,
+    "tamb_flange": 39,
+    "tamb_nucleo": 33,
+    "tensao": 500,
+    "tp": 10.0,
+    "tr_alt": 46,
+    "tr_bloco": 12.0,
+    "tr_folga_ponta": 0.5,
+    "tr_lingua": 10.0,
+    "tr_parede": 2.4,
+    "tr_piso": 4.0,
+    "u_alt": 22,
+    "u_larg": 11,
+    "u_par": 1.0,
+    "wp": 51.099999999999994,
+    "wy": 55.3,
+    "x0": 12,
+    "xd": 434.842,
+    "xe": 35.158,
+    "xtr0": 33.5,
+    "y_cabo": -3.5,
+    "y_cord": 3.5,
+    "y_eixo": -24.8,
+    "y_saida": 10.600000000000001,
+    "yf": 15.100000000000001,
+    "z_eixo": 24.5,
+    "z_janela": 41.0,
+    "z_lingua": 34.0,
+    "z_rold": 11.8
+   },
+   "origem": "dirigido: cabos demais para a largura"
+  },
+  {
+   "avisos": [],
+   "config": {
+    "barra_inferior": {
+     "lastro_espessura": 13,
+     "lastro_kg_m": 0.12
+    },
+    "cabo": {
+     "diametro": 2,
+     "tensao_n": 500
+    },
+    "cordoes": {
+     "elevacao_diametro": 3,
+     "espacamento_diametro": 1.5
+    },
+    "fixacao": {
+     "afastamento_nominal": 8,
+     "parafuso_parede_diametro": 5,
+     "parafuso_pressao_diametro": 6,
+     "porca_altura": 5,
+     "porca_chave": 10
+    },
+    "folgas": {
+     "encaixe": 0.2,
+     "pilha": 0.3
+    },
+    "guia": {
+     "barra_comprimento": 6000,
+     "perfil_altura": 22,
+     "perfil_largura": 11,
+     "perfil_parede": 1.0,
+     "preco_barra": 54.58,
+     "suporte_fundo": 4,
+     "suporte_parede": 2.4
+    },
+    "impressora": {
+     "casca_mm": 1.2,
+     "comprimento_max_peca": 280,
+     "mesa": 300,
+     "perda_percentual": 10,
+     "preenchimento_percentual": 20
+    },
+    "lamina": {
+     "angulo_fechada_graus": 70,
+     "casca_mm": 0.5,
+     "dilatacao_mm_m_c": 0.07,
+     "espessura": 8,
+     "largura": 100,
+     "massa_kg_m2": 1.8,
+     "modulo_elasticidade_mpa": 2500,
+     "preco_caixa": 240,
+     "regua_comprimento": 6000,
+     "regua_largura": 200,
+     "reguas_por_caixa": 10,
+     "sobreposicao_min": 24,
+     "variacao_temperatura_c": 10
+    },
+    "material": {
+     "densidade_g_cm3": 1.27,
+     "preco_kg": 70
+    },
+    "nome": "dirigido_29",
+    "passador": {
+     "orelha": 5
+    },
+    "ponteira": {
+     "bolso": 12,
+     "fundo": 1.2,
+     "parede": 0.8,
+     "pino_comprimento": 14,
+     "pino_diametro": 8
+    },
+    "travessa": {
+     "altura": 46,
+     "eixo_diametro": 8,
+     "folga_topo": 2,
+     "parede": 2.4
+    },
+    "vao": {
+     "altura": 1440,
+     "cabos": 7,
+     "largura": 4000,
+     "profundidade": 160
+    },
+    "vento": {
+     "pressao_pa": 300
+    }
+   },
+   "erro": "nao achei divisao da travessa com emendas longe das estacoes; mude impressora.comprimento_max_peca ou vao.cabos",
+   "g": {
+    "D": 160,
+    "E": 2500,
+    "H": 1440,
+    "Hg": 1438,
+    "Lf": 3924.7999999999997,
+    "Lp": 3928.2,
+    "Lt": 3933.0,
+    "W": 4000,
+    "Wm": 497.0,
+    "Y0": -45.3,
+    "Y1": 15.000000000000002,
+    "afast": 8,
+    "afast_min": 3.5,
+    "anel": 10.0,
+    "ang_sol": 41.6883740146086,
+    "balanco": 120.0,
+    "barra_comp": 6000,
+    "barras": 1,
+    "boch_ext": 3.6,
+    "boch_int": 2.4,
+    "bolso": 12,
+    "bolso_larg": 11.4,
+    "boss": 16,
+    "c": 100,
+    "cabo": 2,
+    "canal": 21.0,
+    "canal_larg": 9.0,
+    "casca": 1.2,
+    "cord_elev": 3,
+    "cord_esp": 1.5,
+    "custo_perfil": 54.58,
+    "d_parede": 5,
+    "d_pressao": 6,
+    "dens": 1.27,
+    "desvio": 3.5,
+    "dilat": 2.8000000000000003,
+    "dx_cabo": 12.400000000000002,
+    "dx_cord": 5.6,
+    "eixo": 8,
+    "engate_min": 9.7,
+    "entalhe": 4,
+    "espalha": 58.05,
+    "est": [
+     [
+      155.9,
+      false
+     ],
+     [
+      496.6,
+      true
+     ],
+     [
+      993.6,
+      true
+     ],
+     [
+      1490.6,
+      true
+     ],
+     [
+      1987.6,
+      true
+     ],
+     [
+      2484.6,
+      true
+     ],
+     [
+      2981.6,
+      true
+     ],
+     [
+      3478.6,
+      true
+     ],
+     [
+      3844.1,
+      false
+     ]
+    ],
+    "est_local": [
+     [
+      122.4,
+      false
+     ],
+     [
+      463.1,
+      true
+     ],
+     [
+      960.1,
+      true
+     ],
+     [
+      1457.1,
+      true
+     ],
+     [
+      1954.1,
+      true
+     ],
+     [
+      2451.1,
+      true
+     ],
+     [
+      2948.1,
+      true
+     ],
+     [
+      3445.1,
+      true
+     ],
+     [
+      3810.6,
+      false
+     ]
+    ],
+    "fech": 1.2217304763960306,
+    "folga": 0.2,
+    "folga_p": 2.9000000000000004,
+    "folga_pino": 0.5,
+    "folga_topo": 2,
+    "forro_casca": 0.5,
+    "forro_m2": 1.8,
+    "fresta": 56.507883931990634,
+    "fw": 0.3,
+    "g_alt": 16.0,
+    "g_base": 47.2,
+    "g_fundo": 4,
+    "g_larg": 16.2,
+    "g_parede": 2.4,
+    "hb_p": 13.2,
+    "infill": 0.2,
+    "lastro_esp": 13,
+    "lastro_kg_m": 0.12,
+    "lingua_larg": 8.4,
+    "lmax": 280,
+    "luva_comp": 40.0,
+    "m": 8,
+    "meia": 56.67510264608907,
+    "meio_rold": 4.4,
+    "mesa": 300,
+    "n": 19,
+    "n_lam": 20,
+    "n_sup": 4,
+    "ncabos": 7,
+    "nome": "dirigido_29",
+    "nt": null,
+    "orelha": 5,
+    "pass_comp": 22.1,
+    "passo": 66.50788393199063,
+    "passo_pilha": 10.3,
+    "pd": 19.400000000000002,
+    "pe": 15.5,
+    "perda": 0.1,
+    "pf": 1.2,
+    "pino": 8,
+    "pino_comp": 14,
+    "ponta_max": 12.5,
+    "porca_alt": 5,
+    "porca_chave": 10,
+    "pp": 0.8,
+    "preco_barra": 54.58,
+    "preco_caixa": 240,
+    "preco_kg": 70,
+    "pressao_vento": 300,
+    "r_cord": 52.05,
+    "r_rold": 6.0,
+    "rasgo_cabo": 4.4,
+    "rasgo_cord": 5.6000000000000005,
+    "regua_comp": 6000,
+    "regua_larg": 200,
+    "reguas_caixa": 10,
+    "ressalto": 4.0,
+    "rold_flange": 14.0,
+    "rold_larg": 8.4,
+    "rold_sulco": 9.0,
+    "sapata_esp": 3.0,
+    "sobrep": 27.461378146600197,
+    "sup_bolso": 12.0,
+    "sup_comp": 44.0,
+    "sup_z": [
+     6.0,
+     451.3333333333333,
+     896.6666666666666,
+     1342.0
+    ],
+    "t": 8,
+    "tamb_flange": 39,
+    "tamb_nucleo": 33,
+    "tensao": 500,
+    "tp": 10.0,
+    "tr_alt": 46,
+    "tr_bloco": 12.0,
+    "tr_folga_ponta": 0.5,
+    "tr_lingua": 10.0,
+    "tr_parede": 2.4,
+    "tr_piso": 4.0,
+    "u_alt": 22,
+    "u_larg": 11,
+    "u_par": 1.0,
+    "wp": 51.099999999999994,
+    "wy": 55.3,
+    "x0": 12,
+    "xd": 3964.1,
+    "xe": 35.9,
+    "xtr0": 33.5,
+    "y_cabo": -3.5,
+    "y_cord": 3.5,
+    "y_eixo": -24.8,
+    "y_saida": 10.600000000000001,
+    "yf": 15.100000000000001,
+    "z0": 71.67510264608907,
+    "z_ancora": 15.0,
+    "z_eixo": 24.5,
+    "z_janela": 41.0,
+    "z_lingua": 34.0,
+    "z_rold": 11.8,
+    "z_tr": 1392
+   },
+   "origem": "dirigido: sete cabos em vao largo"
+  },
+  {
+   "avisos": [],
+   "config": {
+    "barra_inferior": {
+     "lastro_espessura": 13,
+     "lastro_kg_m": 0.12
+    },
+    "cabo": {
+     "diametro": 2,
+     "tensao_n": 500
+    },
+    "cordoes": {
+     "elevacao_diametro": 3,
+     "espacamento_diametro": 1.5
+    },
+    "fixacao": {
+     "afastamento_nominal": 8,
+     "parafuso_parede_diametro": 5,
+     "parafuso_pressao_diametro": 6,
+     "porca_altura": 5,
+     "porca_chave": 10
+    },
+    "folgas": {
+     "encaixe": 0.2,
+     "pilha": 0.3
+    },
+    "guia": {
+     "barra_comprimento": 6000,
+     "perfil_altura": 22,
+     "perfil_largura": 11,
+     "perfil_parede": 1.0,
+     "preco_barra": 54.58,
+     "suporte_fundo": 4,
+     "suporte_parede": 2.4
+    },
+    "impressora": {
+     "casca_mm": 1.2,
+     "comprimento_max_peca": 280,
+     "mesa": 300,
+     "perda_percentual": 10,
+     "preenchimento_percentual": 20
+    },
+    "lamina": {
+     "angulo_fechada_graus": 70,
+     "casca_mm": 0.5,
+     "dilatacao_mm_m_c": 0.07,
+     "espessura": 8,
+     "largura": 100,
+     "massa_kg_m2": 1.8,
+     "modulo_elasticidade_mpa": 2500,
+     "preco_caixa": 240,
+     "regua_comprimento": 3000,
+     "regua_largura": 200,
+     "reguas_por_caixa": 10,
+     "sobreposicao_min": 100,
+     "variacao_temperatura_c": 40
+    },
+    "material": {
+     "densidade_g_cm3": 1.27,
+     "preco_kg": 70
+    },
+    "nome": "dirigido_30",
+    "passador": {
+     "orelha": 5
+    },
+    "ponteira": {
+     "bolso": 12,
+     "fundo": 1.2,
+     "parede": 0.8,
+     "pino_comprimento": 14,
+     "pino_diametro": 8
+    },
+    "travessa": {
+     "altura": 46,
+     "eixo_diametro": 8,
+     "folga_topo": 2,
+     "parede": 2.4
+    },
+    "vao": {
+     "altura": 1440,
+     "cabos": 3,
+     "largura": 2330,
+     "profundidade": 160
+    },
+    "vento": {
+     "pressao_pa": 300
+    }
+   },
+   "erro": "lamina.sobreposicao_min grande demais para a largura da lamina",
+   "g": {
+    "D": 160,
+    "E": 2500,
+    "H": 1440,
+    "Hg": 1438,
+    "Lf": 2251.076,
+    "Lp": 2254.476,
+    "Lt": 2263.0,
+    "W": 2330,
+    "Wm": 576.5,
+    "Y0": -45.3,
+    "Y1": 15.000000000000002,
+    "afast": 8,
+    "afast_min": 3.5,
+    "anel": 10.0,
+    "balanco": 120.0,
+    "barra_comp": 6000,
+    "boch_ext": 3.6,
+    "boch_int": 2.4,
+    "bolso": 12,
+    "bolso_larg": 11.4,
+    "boss": 16,
+    "c": 100,
+    "cabo": 2,
+    "canal": 21.0,
+    "canal_larg": 9.0,
+    "casca": 1.2,
+    "cord_elev": 3,
+    "cord_esp": 1.5,
+    "d_parede": 5,
+    "d_pressao": 6,
+    "dens": 1.27,
+    "desvio": 3.5,
+    "dilat": 6.524000000000001,
+    "dx_cabo": 15.193000000000001,
+    "dx_cord": 6.531000000000001,
+    "eixo": 8,
+    "engate_min": 5.975999999999999,
+    "entalhe": 4,
+    "espalha": 58.05,
+    "est": [
+     [
+      157.762,
+      false
+     ],
+     [
+      573.307,
+      true
+     ],
+     [
+      1149.807,
+      true
+     ],
+     [
+      1726.307,
+      true
+     ],
+     [
+      2172.238,
+      false
+     ]
+    ],
+    "est_local": [
+     [
+      124.262,
+      false
+     ],
+     [
+      539.807,
+      true
+     ],
+     [
+      1116.307,
+      true
+     ],
+     [
+      1692.807,
+      true
+     ],
+     [
+      2138.738,
+      false
+     ]
+    ],
+    "fech": 1.2217304763960306,
+    "folga": 0.2,
+    "folga_p": 4.7620000000000005,
+    "folga_pino": 0.5,
+    "folga_topo": 2,
+    "forro_casca": 0.5,
+    "forro_m2": 1.8,
+    "fw": 0.3,
+    "g_alt": 16.0,
+    "g_base": 47.2,
+    "g_fundo": 4,
+    "g_larg": 16.2,
+    "g_parede": 2.4,
+    "hb_p": 13.2,
+    "infill": 0.2,
+    "lastro_esp": 13,
+    "lastro_kg_m": 0.12,
+    "lingua_larg": 8.4,
+    "lmax": 280,
+    "m": 4,
+    "meia": 56.67510264608907,
+    "meio_rold": 4.4,
+    "mesa": 300,
+    "ncabos": 3,
+    "nome": "dirigido_30",
+    "orelha": 5,
+    "pass_comp": 25.824,
+    "passo_pilha": 10.3,
+    "pd": 22.193,
+    "pe": 15.5,
+    "perda": 0.1,
+    "pf": 1.2,
+    "pino": 8,
+    "pino_comp": 14,
+    "ponta_max": 12.5,
+    "porca_alt": 5,
+    "porca_chave": 10,
+    "pp": 0.8,
+    "preco_barra": 54.58,
+    "preco_caixa": 240,
+    "preco_kg": 70,
+    "pressao_vento": 300,
+    "r_cord": 52.05,
+    "r_rold": 6.0,
+    "rasgo_cabo": 6.2620000000000005,
+    "rasgo_cord": 7.462000000000001,
+    "regua_comp": 3000,
+    "regua_larg": 200,
+    "reguas_caixa": 10,
+    "ressalto": 4.0,
+    "rold_flange": 14.0,
+    "rold_larg": 8.4,
+    "rold_sulco": 9.0,
+    "sapata_esp": 3.0,
+    "sup_bolso": 12.0,
+    "sup_comp": 44.0,
+    "t": 8,
+    "tamb_flange": 39,
+    "tamb_nucleo": 33,
+    "tensao": 500,
+    "tp": 10.0,
+    "tr_alt": 46,
+    "tr_bloco": 12.0,
+    "tr_folga_ponta": 0.5,
+    "tr_lingua": 10.0,
+    "tr_parede": 2.4,
+    "tr_piso": 4.0,
+    "u_alt": 22,
+    "u_larg": 11,
+    "u_par": 1.0,
+    "wp": 51.099999999999994,
+    "wy": 55.3,
+    "x0": 12,
+    "xd": 2292.238,
+    "xe": 37.762,
+    "xtr0": 33.5,
+    "y_cabo": -3.5,
+    "y_cord": 3.5,
+    "y_eixo": -24.8,
+    "y_saida": 10.600000000000001,
+    "yf": 15.100000000000001,
+    "z0": 71.67510264608907,
+    "z_ancora": 15.0,
+    "z_eixo": 24.5,
+    "z_janela": 41.0,
+    "z_lingua": 34.0,
+    "z_rold": 11.8,
+    "z_tr": 1392
+   },
+   "origem": "dirigido: sobreposicao maior que a lamina fechada"
+  },
+  {
+   "avisos": [
+    "passagem de ar de apenas 5.0 mm com laminas abertas",
+    "com vento de 300 Pa e laminas fechadas cada cabo cede cerca de 84 mm no meio da altura: recolher a persiana antes de vento forte",
+    "puxada estimada de 48 kgf para recolher a cortina de 37.3 kg: montar um moitao 2:1 nos cordoes de elevacao (ver ferragens) para cair pela metade"
+   ],
+   "config": {
+    "barra_inferior": {
+     "lastro_espessura": 13,
+     "lastro_kg_m": 0.12
+    },
+    "cabo": {
+     "diametro": 2,
+     "tensao_n": 500
+    },
+    "cordoes": {
+     "elevacao_diametro": 3,
+     "espacamento_diametro": 1.5
+    },
+    "fixacao": {
+     "afastamento_nominal": 8,
+     "parafuso_parede_diametro": 5,
+     "parafuso_pressao_diametro": 6,
+     "porca_altura": 5,
+     "porca_chave": 10
+    },
+    "folgas": {
+     "encaixe": 0.2,
+     "pilha": 0.3
+    },
+    "guia": {
+     "barra_comprimento": 6000,
+     "perfil_altura": 22,
+     "perfil_largura": 11,
+     "perfil_parede": 1.0,
+     "preco_barra": 54.58,
+     "suporte_fundo": 4,
+     "suporte_parede": 2.4
+    },
+    "impressora": {
+     "casca_mm": 1.2,
+     "comprimento_max_peca": 280,
+     "mesa": 300,
+     "perda_percentual": 10,
+     "preenchimento_percentual": 20
+    },
+    "lamina": {
+     "angulo_fechada_graus": 70,
+     "casca_mm": 0.5,
+     "dilatacao_mm_m_c": 0.07,
+     "espessura": 8,
+     "largura": 100,
+     "massa_kg_m2": 1.8,
+     "modulo_elasticidade_mpa": 2500,
+     "preco_caixa": 240,
+     "regua_comprimento": 3000,
+     "regua_largura": 200,
+     "reguas_por_caixa": 10,
+     "sobreposicao_min": 78.9,
+     "variacao_temperatura_c": 40
+    },
+    "material": {
+     "densidade_g_cm3": 1.27,
+     "preco_kg": 70
+    },
+    "nome": "dirigido_31",
+    "passador": {
+     "orelha": 5
+    },
+    "ponteira": {
+     "bolso": 12,
+     "fundo": 1.2,
+     "parede": 0.8,
+     "pino_comprimento": 14,
+     "pino_diametro": 8
+    },
+    "travessa": {
+     "altura": 46,
+     "eixo_diametro": 8,
+     "folga_topo": 2,
+     "parede": 2.4
+    },
+    "vao": {
+     "altura": 1440,
+     "cabos": 3,
+     "largura": 2330,
+     "profundidade": 160
+    },
+    "vento": {
+     "pressao_pa": 300
+    }
+   },
+   "erro": null,
+   "g": {
+    "D": 160,
+    "E": 2500,
+    "H": 1440,
+    "Hg": 1438,
+    "Lf": 2251.076,
+    "Lp": 2254.476,
+    "Lt": 2263.0,
+    "Ltseg": 205.72727272727272,
+    "W": 2330,
+    "Wm": 576.5,
+    "Y0": -45.3,
+    "Y1": 15.000000000000002,
+    "afast": 8,
+    "afast_min": 3.5,
+    "anel": 10.0,
+    "ang_sol": 8.652107264159719,
+    "balanco": 120.0,
+    "barra_comp": 6000,
+    "barras": 1,
+    "boch_ext": 3.6,
+    "boch_int": 2.4,
+    "bolso": 12,
+    "bolso_larg": 11.4,
+    "boss": 16,
+    "c": 100,
+    "cabo": 2,
+    "caixas": 5,
+    "canal": 21.0,
+    "canal_larg": 9.0,
+    "casca": 1.2,
+    "cord_elev": 3,
+    "cord_esp": 1.5,
+    "custo_forro": 1200,
+    "custo_perfil": 54.58,
+    "d_parede": 5,
+    "d_pressao": 6,
+    "dens": 1.27,
+    "desvio": 3.5,
+    "dilat": 6.524000000000001,
+    "dx_cabo": 15.193000000000001,
+    "dx_cord": 6.531000000000001,
+    "eixo": 8,
+    "engate_min": 5.975999999999999,
+    "entalhe": 4,
+    "espalha": 58.05,
+    "est": [
+     [
+      157.762,
+      false
+     ],
+     [
+      573.307,
+      true
+     ],
+     [
+      1149.807,
+      true
+     ],
+     [
+      1726.307,
+      true
+     ],
+     [
+      2172.238,
+      false
+     ]
+    ],
+    "est_local": [
+     [
+      124.262,
+      false
+     ],
+     [
+      539.807,
+      true
+     ],
+     [
+      1116.307,
+      true
+     ],
+     [
+      1692.807,
+      true
+     ],
+     [
+      2138.738,
+      false
+     ]
+    ],
+    "fech": 1.2217304763960306,
+    "flecha_cabo": 83.77974719999999,
+    "flecha_peso": 0.7223954382436086,
+    "flecha_vento": 1.8462996279193626,
+    "folga": 0.2,
+    "folga_p": 4.7620000000000005,
+    "folga_pino": 0.5,
+    "folga_topo": 2,
+    "forca_puxar": 48.11672510330579,
+    "forro_casca": 0.5,
+    "forro_m2": 1.8,
+    "fresta": 5.043449936997879,
+    "fw": 0.3,
+    "g_alt": 16.0,
+    "g_base": 47.2,
+    "g_fundo": 4,
+    "g_larg": 16.2,
+    "g_parede": 2.4,
+    "hb_p": 13.2,
+    "infill": 0.2,
+    "lastro_esp": 13,
+    "lastro_kg_m": 0.12,
+    "lingua_larg": 8.4,
+    "lmax": 280,
+    "luva_comp": 40.0,
+    "m": 4,
+    "massa_cortina": 37.26159192,
+    "massa_lamina": 0.43519368,
+    "meia": 56.67510264608907,
+    "meio_rold": 4.4,
+    "mesa": 300,
+    "n": 84,
+    "n_lam": 85,
+    "n_sup": 4,
+    "ncabos": 3,
+    "nome": "dirigido_31",
+    "nt": 11,
+    "obstrucao": 987.8751026460891,
+    "orelha": 5,
+    "pass_comp": 25.824,
+    "passo": 15.04344993699788,
+    "passo_pilha": 10.3,
+    "pd": 22.193,
+    "pe": 15.5,
+    "pedacos": 1,
+    "perda": 0.1,
+    "pf": 1.2,
+    "pilha": 875.5000000000001,
+    "pino": 8,
+    "pino_comp": 14,
+    "ponta_max": 12.5,
+    "porca_alt": 5,
+    "porca_chave": 10,
+    "pp": 0.8,
+    "preco_barra": 54.58,
+    "preco_caixa": 240,
+    "preco_kg": 70,
+    "pressao_vento": 300,
+    "prof": 119.75,
+    "r_cord": 52.05,
+    "r_rold": 6.0,
+    "rasgo_cabo": 6.2620000000000005,
+    "rasgo_cord": 7.462000000000001,
+    "regua_comp": 3000,
+    "regua_larg": 200,
+    "reguas": 43,
+    "reguas_caixa": 10,
+    "ressalto": 4.0,
+    "rold_flange": 14.0,
+    "rold_larg": 8.4,
+    "rold_sulco": 9.0,
+    "sapata_esp": 3.0,
+    "sobrep": 78.92581214159296,
+    "subida": 398.4497947078218,
+    "sup_bolso": 12.0,
+    "sup_comp": 44.0,
+    "sup_z": [
+     6.0,
+     451.3333333333333,
+     896.6666666666666,
+     1342.0
+    ],
+    "t": 8,
+    "tamb_flange": 39,
+    "tamb_nucleo": 33,
+    "tensao": 500,
+    "tiras": 2,
+    "tp": 10.0,
+    "tr_alt": 46,
+    "tr_bloco": 12.0,
+    "tr_folga_ponta": 0.5,
+    "tr_lingua": 10.0,
+    "tr_parede": 2.4,
+    "tr_piso": 4.0,
+    "u_alt": 22,
+    "u_larg": 11,
+    "u_par": 1.0,
+    "vao_peso": 576.5,
+    "vao_vento": 576.5,
+    "wp": 51.099999999999994,
+    "wy": 55.3,
+    "x0": 12,
+    "xd": 2292.238,
+    "xe": 37.762,
+    "xtr0": 33.5,
+    "y_cabo": -3.5,
+    "y_cord": 3.5,
+    "y_eixo": -24.8,
+    "y_saida": 10.600000000000001,
+    "yf": 15.100000000000001,
+    "z0": 71.67510264608907,
+    "z_ancora": 15.0,
+    "z_eixo": 24.5,
+    "z_janela": 41.0,
+    "z_lingua": 34.0,
+    "z_rold": 11.8,
+    "z_tr": 1392
+   },
+   "origem": "dirigido: sobreposicao no limite"
+  },
+  {
+   "avisos": [],
+   "config": {
+    "barra_inferior": {
+     "lastro_espessura": 13,
+     "lastro_kg_m": 0.12
+    },
+    "cabo": {
+     "diametro": 2,
+     "tensao_n": 500
+    },
+    "cordoes": {
+     "elevacao_diametro": 3,
+     "espacamento_diametro": 1.5
+    },
+    "fixacao": {
+     "afastamento_nominal": 8,
+     "parafuso_parede_diametro": 5,
+     "parafuso_pressao_diametro": 6,
+     "porca_altura": 5,
+     "porca_chave": 10
+    },
+    "folgas": {
+     "encaixe": 0.2,
+     "pilha": 0.3
+    },
+    "guia": {
+     "barra_comprimento": 6000,
+     "perfil_altura": 22,
+     "perfil_largura": 11,
+     "perfil_parede": 1.0,
+     "preco_barra": 54.58,
+     "suporte_fundo": 4,
+     "suporte_parede": 2.4
+    },
+    "impressora": {
+     "casca_mm": 1.2,
+     "comprimento_max_peca": 280,
+     "mesa": 300,
+     "perda_percentual": 10,
+     "preenchimento_percentual": 20
+    },
+    "lamina": {
+     "angulo_fechada_graus": 70,
+     "casca_mm": 0.5,
+     "dilatacao_mm_m_c": 0.07,
+     "espessura": 8,
+     "largura": 100,
+     "massa_kg_m2": 1.8,
+     "modulo_elasticidade_mpa": 2500,
+     "preco_caixa": 240,
+     "regua_comprimento": 3000,
+     "regua_largura": 200,
+     "reguas_por_caixa": 10,
+     "sobreposicao_min": 24,
+     "variacao_temperatura_c": 40
+    },
+    "material": {
+     "densidade_g_cm3": 1.27,
+     "preco_kg": 70
+    },
+    "nome": "dirigido_32",
+    "passador": {
+     "orelha": 5
+    },
+    "ponteira": {
+     "bolso": 12,
+     "fundo": 1.2,
+     "parede": 0.8,
+     "pino_comprimento": 14,
+     "pino_diametro": 8
+    },
+    "travessa": {
+     "altura": 46,
+     "eixo_diametro": 8,
+     "folga_topo": 2,
+     "parede": 2.4
+    },
+    "vao": {
+     "altura": 300,
+     "cabos": 3,
+     "largura": 2330,
+     "profundidade": 160
+    },
+    "vento": {
+     "pressao_pa": 300
+    }
+   },
+   "erro": "vao baixo demais para este projeto",
+   "g": {
+    "D": 160,
+    "E": 2500,
+    "H": 300,
+    "Hg": 298,
+    "Lf": 2251.076,
+    "Lp": 2254.476,
+    "Lt": 2263.0,
+    "W": 2330,
+    "Wm": 576.5,
+    "Y0": -45.3,
+    "Y1": 15.000000000000002,
+    "afast": 8,
+    "afast_min": 3.5,
+    "anel": 10.0,
+    "balanco": 120.0,
+    "barra_comp": 6000,
+    "boch_ext": 3.6,
+    "boch_int": 2.4,
+    "bolso": 12,
+    "bolso_larg": 11.4,
+    "boss": 16,
+    "c": 100,
+    "cabo": 2,
+    "canal": 21.0,
+    "canal_larg": 9.0,
+    "casca": 1.2,
+    "cord_elev": 3,
+    "cord_esp": 1.5,
+    "d_parede": 5,
+    "d_pressao": 6,
+    "dens": 1.27,
+    "desvio": 3.5,
+    "dilat": 6.524000000000001,
+    "dx_cabo": 15.193000000000001,
+    "dx_cord": 6.531000000000001,
+    "eixo": 8,
+    "engate_min": 5.975999999999999,
+    "entalhe": 4,
+    "espalha": 58.05,
+    "est": [
+     [
+      157.762,
+      false
+     ],
+     [
+      573.307,
+      true
+     ],
+     [
+      1149.807,
+      true
+     ],
+     [
+      1726.307,
+      true
+     ],
+     [
+      2172.238,
+      false
+     ]
+    ],
+    "est_local": [
+     [
+      124.262,
+      false
+     ],
+     [
+      539.807,
+      true
+     ],
+     [
+      1116.307,
+      true
+     ],
+     [
+      1692.807,
+      true
+     ],
+     [
+      2138.738,
+      false
+     ]
+    ],
+    "fech": 1.2217304763960306,
+    "folga": 0.2,
+    "folga_p": 4.7620000000000005,
+    "folga_pino": 0.5,
+    "folga_topo": 2,
+    "forro_casca": 0.5,
+    "forro_m2": 1.8,
+    "fw": 0.3,
+    "g_alt": 16.0,
+    "g_base": 47.2,
+    "g_fundo": 4,
+    "g_larg": 16.2,
+    "g_parede": 2.4,
+    "hb_p": 13.2,
+    "infill": 0.2,
+    "lastro_esp": 13,
+    "lastro_kg_m": 0.12,
+    "lingua_larg": 8.4,
+    "lmax": 280,
+    "m": 4,
+    "meia": 56.67510264608907,
+    "meio_rold": 4.4,
+    "mesa": 300,
+    "ncabos": 3,
+    "nome": "dirigido_32",
+    "orelha": 5,
+    "pass_comp": 25.824,
+    "passo_pilha": 10.3,
+    "pd": 22.193,
+    "pe": 15.5,
+    "perda": 0.1,
+    "pf": 1.2,
+    "pino": 8,
+    "pino_comp": 14,
+    "ponta_max": 12.5,
+    "porca_alt": 5,
+    "porca_chave": 10,
+    "pp": 0.8,
+    "preco_barra": 54.58,
+    "preco_caixa": 240,
+    "preco_kg": 70,
+    "pressao_vento": 300,
+    "r_cord": 52.05,
+    "r_rold": 6.0,
+    "rasgo_cabo": 6.2620000000000005,
+    "rasgo_cord": 7.462000000000001,
+    "regua_comp": 3000,
+    "regua_larg": 200,
+    "reguas_caixa": 10,
+    "ressalto": 4.0,
+    "rold_flange": 14.0,
+    "rold_larg": 8.4,
+    "rold_sulco": 9.0,
+    "sapata_esp": 3.0,
+    "sup_bolso": 12.0,
+    "sup_comp": 44.0,
+    "t": 8,
+    "tamb_flange": 39,
+    "tamb_nucleo": 33,
+    "tensao": 500,
+    "tp": 10.0,
+    "tr_alt": 46,
+    "tr_bloco": 12.0,
+    "tr_folga_ponta": 0.5,
+    "tr_lingua": 10.0,
+    "tr_parede": 2.4,
+    "tr_piso": 4.0,
+    "u_alt": 22,
+    "u_larg": 11,
+    "u_par": 1.0,
+    "wp": 51.099999999999994,
+    "wy": 55.3,
+    "x0": 12,
+    "xd": 2292.238,
+    "xe": 37.762,
+    "xtr0": 33.5,
+    "y_cabo": -3.5,
+    "y_cord": 3.5,
+    "y_eixo": -24.8,
+    "y_saida": 10.600000000000001,
+    "yf": 15.100000000000001,
+    "z0": 71.67510264608907,
+    "z_ancora": 15.0,
+    "z_eixo": 24.5,
+    "z_janela": 41.0,
+    "z_lingua": 34.0,
+    "z_rold": 11.8,
+    "z_tr": 252
+   },
+   "origem": "dirigido: vao baixo"
+  },
+  {
+   "avisos": [
+    "com vento de 300 Pa e laminas fechadas cada cabo cede cerca de 675 mm no meio da altura: recolher a persiana antes de vento forte",
+    "puxada estimada de 32 kgf para recolher a cortina de 24.6 kg: montar um moitao 2:1 nos cordoes de elevacao (ver ferragens) para cair pela metade"
+   ],
+   "config": {
+    "barra_inferior": {
+     "lastro_espessura": 13,
+     "lastro_kg_m": 0.12
+    },
+    "cabo": {
+     "diametro": 2,
+     "tensao_n": 500
+    },
+    "cordoes": {
+     "elevacao_diametro": 3,
+     "espacamento_diametro": 1.5
+    },
+    "fixacao": {
+     "afastamento_nominal": 8,
+     "parafuso_parede_diametro": 5,
+     "parafuso_pressao_diametro": 6,
+     "porca_altura": 5,
+     "porca_chave": 10
+    },
+    "folgas": {
+     "encaixe": 0.2,
+     "pilha": 0.3
+    },
+    "guia": {
+     "barra_comprimento": 6000,
+     "perfil_altura": 22,
+     "perfil_largura": 11,
+     "perfil_parede": 1.0,
+     "preco_barra": 54.58,
+     "suporte_fundo": 4,
+     "suporte_parede": 2.4
+    },
+    "impressora": {
+     "casca_mm": 1.2,
+     "comprimento_max_peca": 280,
+     "mesa": 300,
+     "perda_percentual": 10,
+     "preenchimento_percentual": 20
+    },
+    "lamina": {
+     "angulo_fechada_graus": 70,
+     "casca_mm": 0.5,
+     "dilatacao_mm_m_c": 0.07,
+     "espessura": 8,
+     "largura": 100,
+     "massa_kg_m2": 1.8,
+     "modulo_elasticidade_mpa": 2500,
+     "preco_caixa": 240,
+     "regua_comprimento": 3000,
+     "regua_largura": 200,
+     "reguas_por_caixa": 10,
+     "sobreposicao_min": 24,
+     "variacao_temperatura_c": 40
+    },
+    "material": {
+     "densidade_g_cm3": 1.27,
+     "preco_kg": 70
+    },
+    "nome": "dirigido_33",
+    "passador": {
+     "orelha": 5
+    },
+    "ponteira": {
+     "bolso": 12,
+     "fundo": 1.2,
+     "parede": 0.8,
+     "pino_comprimento": 14,
+     "pino_diametro": 8
+    },
+    "travessa": {
+     "altura": 46,
+     "eixo_diametro": 8,
+     "folga_topo": 2,
+     "parede": 2.4
+    },
+    "vao": {
+     "altura": 4000,
+     "cabos": 3,
+     "largura": 2330,
+     "profundidade": 160
+    },
+    "vento": {
+     "pressao_pa": 300
+    }
+   },
+   "erro": null,
+   "g": {
+    "D": 160,
+    "E": 2500,
+    "H": 4000,
+    "Hg": 3998,
+    "Lf": 2251.076,
+    "Lp": 2254.476,
+    "Lt": 2263.0,
+    "Ltseg": 205.72727272727272,
+    "W": 2330,
+    "Wm": 576.5,
+    "Y0": -45.3,
+    "Y1": 15.000000000000002,
+    "afast": 8,
+    "afast_min": 3.5,
+    "anel": 10.0,
+    "ang_sol": 44.043878419176195,
+    "balanco": 120.0,
+    "barra_comp": 6000,
+    "barras": 2,
+    "boch_ext": 3.6,
+    "boch_int": 2.4,
+    "bolso": 12,
+    "bolso_larg": 11.4,
+    "boss": 16,
+    "c": 100,
+    "cabo": 2,
+    "caixas": 3,
+    "canal": 21.0,
+    "canal_larg": 9.0,
+    "casca": 1.2,
+    "cord_elev": 3,
+    "cord_esp": 1.5,
+    "custo_forro": 720,
+    "custo_perfil": 109.16,
+    "d_parede": 5,
+    "d_pressao": 6,
+    "dens": 1.27,
+    "desvio": 3.5,
+    "dilat": 6.524000000000001,
+    "dx_cabo": 15.193000000000001,
+    "dx_cord": 6.531000000000001,
+    "eixo": 8,
+    "engate_min": 5.975999999999999,
+    "entalhe": 4,
+    "espalha": 58.05,
+    "est": [
+     [
+      157.762,
+      false
+     ],
+     [
+      573.307,
+      true
+     ],
+     [
+      1149.807,
+      true
+     ],
+     [
+      1726.307,
+      true
+     ],
+     [
+      2172.238,
+      false
+     ]
+    ],
+    "est_local": [
+     [
+      124.262,
+      false
+     ],
+     [
+      539.807,
+      true
+     ],
+     [
+      1116.307,
+      true
+     ],
+     [
+      1692.807,
+      true
+     ],
+     [
+      2138.738,
+      false
+     ]
+    ],
+    "fech": 1.2217304763960306,
+    "flecha_cabo": 675.2964192,
+    "flecha_peso": 0.7223954382436086,
+    "flecha_vento": 8.532379356680076,
+    "folga": 0.2,
+    "folga_p": 4.7620000000000005,
+    "folga_pino": 0.5,
+    "folga_topo": 2,
+    "forca_puxar": 31.81944111570248,
+    "forro_casca": 0.5,
+    "forro_m2": 1.8,
+    "fresta": 59.52090535832403,
+    "fw": 0.3,
+    "g_alt": 16.0,
+    "g_base": 47.2,
+    "g_fundo": 4,
+    "g_larg": 16.2,
+    "g_parede": 2.4,
+    "hb_p": 13.2,
+    "infill": 0.2,
+    "lastro_esp": 13,
+    "lastro_kg_m": 0.12,
+    "lingua_larg": 8.4,
+    "lmax": 280,
+    "luva_comp": 40.0,
+    "m": 4,
+    "massa_cortina": 24.6409752,
+    "massa_lamina": 0.43519368,
+    "meia": 56.67510264608907,
+    "meio_rold": 4.4,
+    "mesa": 300,
+    "n": 55,
+    "n_lam": 56,
+    "n_sup": 10,
+    "ncabos": 3,
+    "nome": "dirigido_33",
+    "nt": 11,
+    "obstrucao": 689.1751026460888,
+    "orelha": 5,
+    "pass_comp": 25.824,
+    "passo": 69.52090535832403,
+    "passo_pilha": 10.3,
+    "pd": 22.193,
+    "pe": 15.5,
+    "pedacos": 1,
+    "perda": 0.1,
+    "pf": 1.2,
+    "pilha": 576.8000000000001,
+    "pino": 8,
+    "pino_comp": 14,
+    "ponta_max": 12.5,
+    "porca_alt": 5,
+    "porca_chave": 10,
+    "pp": 0.8,
+    "preco_barra": 54.58,
+    "preco_caixa": 240,
+    "preco_kg": 70,
+    "pressao_vento": 300,
+    "prof": 119.75,
+    "r_cord": 52.05,
+    "r_rold": 6.0,
+    "rasgo_cabo": 6.2620000000000005,
+    "rasgo_cord": 7.462000000000001,
+    "regua_comp": 3000,
+    "regua_larg": 200,
+    "reguas": 28,
+    "reguas_caixa": 10,
+    "ressalto": 4.0,
+    "rold_flange": 14.0,
+    "rold_larg": 8.4,
+    "rold_sulco": 9.0,
+    "sapata_esp": 3.0,
+    "sobrep": 24.4483567202668,
+    "subida": 3257.149794707822,
+    "sup_bolso": 12.0,
+    "sup_comp": 44.0,
+    "sup_z": [
+     6.0,
+     438.8888888888889,
+     871.7777777777778,
+     1304.6666666666667,
+     1737.5555555555557,
+     2170.4444444444443,
+     2603.3333333333335,
+     3036.222222222222,
+     3469.1111111111113,
+     3902.0
+    ],
+    "t": 8,
+    "tamb_flange": 39,
+    "tamb_nucleo": 33,
+    "tensao": 500,
+    "tiras": 2,
+    "tp": 10.0,
+    "tr_alt": 46,
+    "tr_bloco": 12.0,
+    "tr_folga_ponta": 0.5,
+    "tr_lingua": 10.0,
+    "tr_parede": 2.4,
+    "tr_piso": 4.0,
+    "u_alt": 22,
+    "u_larg": 11,
+    "u_par": 1.0,
+    "vao_peso": 576.5,
+    "vao_vento": 576.5,
+    "wp": 51.099999999999994,
+    "wy": 55.3,
+    "x0": 12,
+    "xd": 2292.238,
+    "xe": 37.762,
+    "xtr0": 33.5,
+    "y_cabo": -3.5,
+    "y_cord": 3.5,
+    "y_eixo": -24.8,
+    "y_saida": 10.600000000000001,
+    "yf": 15.100000000000001,
+    "z0": 71.67510264608907,
+    "z_ancora": 15.0,
+    "z_eixo": 24.5,
+    "z_janela": 41.0,
+    "z_lingua": 34.0,
+    "z_rold": 11.8,
+    "z_tr": 3952
+   },
+   "origem": "dirigido: vao alto"
+  },
+  {
+   "avisos": [],
+   "config": {
+    "barra_inferior": {
+     "lastro_espessura": 13,
+     "lastro_kg_m": 0.12
+    },
+    "cabo": {
+     "diametro": 2,
+     "tensao_n": 500
+    },
+    "cordoes": {
+     "elevacao_diametro": 3,
+     "espacamento_diametro": 1.5
+    },
+    "fixacao": {
+     "afastamento_nominal": 8,
+     "parafuso_parede_diametro": 5,
+     "parafuso_pressao_diametro": 6,
+     "porca_altura": 5,
+     "porca_chave": 10
+    },
+    "folgas": {
+     "encaixe": 0.2,
+     "pilha": 0.3
+    },
+    "guia": {
+     "barra_comprimento": 1400,
+     "perfil_altura": 22,
+     "perfil_largura": 11,
+     "perfil_parede": 1.0,
+     "preco_barra": 54.58,
+     "suporte_fundo": 4,
+     "suporte_parede": 2.4
+    },
+    "impressora": {
+     "casca_mm": 1.2,
+     "comprimento_max_peca": 280,
+     "mesa": 300,
+     "perda_percentual": 10,
+     "preenchimento_percentual": 20
+    },
+    "lamina": {
+     "angulo_fechada_graus": 70,
+     "casca_mm": 0.5,
+     "dilatacao_mm_m_c": 0.07,
+     "espessura": 8,
+     "largura": 100,
+     "massa_kg_m2": 1.8,
+     "modulo_elasticidade_mpa": 2500,
+     "preco_caixa": 240,
+     "regua_comprimento": 3000,
+     "regua_largura": 200,
+     "reguas_por_caixa": 10,
+     "sobreposicao_min": 24,
+     "variacao_temperatura_c": 40
+    },
+    "material": {
+     "densidade_g_cm3": 1.27,
+     "preco_kg": 70
+    },
+    "nome": "dirigido_34",
+    "passador": {
+     "orelha": 5
+    },
+    "ponteira": {
+     "bolso": 12,
+     "fundo": 1.2,
+     "parede": 0.8,
+     "pino_comprimento": 14,
+     "pino_diametro": 8
+    },
+    "travessa": {
+     "altura": 46,
+     "eixo_diametro": 8,
+     "folga_topo": 2,
+     "parede": 2.4
+    },
+    "vao": {
+     "altura": 1440,
+     "cabos": 3,
+     "largura": 2330,
+     "profundidade": 160
+    },
+    "vento": {
+     "pressao_pa": 300
+    }
+   },
+   "erro": "guia.barra_comprimento menor que a altura da guia",
+   "g": {
+    "D": 160,
+    "E": 2500,
+    "H": 1440,
+    "Hg": 1438,
+    "Lf": 2251.076,
+    "Lp": 2254.476,
+    "Lt": 2263.0,
+    "W": 2330,
+    "Wm": 576.5,
+    "Y0": -45.3,
+    "Y1": 15.000000000000002,
+    "afast": 8,
+    "afast_min": 3.5,
+    "anel": 10.0,
+    "ang_sol": 41.6883740146086,
+    "balanco": 120.0,
+    "barra_comp": 1400,
+    "barras": 2,
+    "boch_ext": 3.6,
+    "boch_int": 2.4,
+    "bolso": 12,
+    "bolso_larg": 11.4,
+    "boss": 16,
+    "c": 100,
+    "cabo": 2,
+    "canal": 21.0,
+    "canal_larg": 9.0,
+    "casca": 1.2,
+    "cord_elev": 3,
+    "cord_esp": 1.5,
+    "d_parede": 5,
+    "d_pressao": 6,
+    "dens": 1.27,
+    "desvio": 3.5,
+    "dilat": 6.524000000000001,
+    "dx_cabo": 15.193000000000001,
+    "dx_cord": 6.531000000000001,
+    "eixo": 8,
+    "engate_min": 5.975999999999999,
+    "entalhe": 4,
+    "espalha": 58.05,
+    "est": [
+     [
+      157.762,
+      false
+     ],
+     [
+      573.307,
+      true
+     ],
+     [
+      1149.807,
+      true
+     ],
+     [
+      1726.307,
+      true
+     ],
+     [
+      2172.238,
+      false
+     ]
+    ],
+    "est_local": [
+     [
+      124.262,
+      false
+     ],
+     [
+      539.807,
+      true
+     ],
+     [
+      1116.307,
+      true
+     ],
+     [
+      1692.807,
+      true
+     ],
+     [
+      2138.738,
+      false
+     ]
+    ],
+    "fech": 1.2217304763960306,
+    "folga": 0.2,
+    "folga_p": 4.7620000000000005,
+    "folga_pino": 0.5,
+    "folga_topo": 2,
+    "forro_casca": 0.5,
+    "forro_m2": 1.8,
+    "fresta": 56.507883931990634,
+    "fw": 0.3,
+    "g_alt": 16.0,
+    "g_base": 47.2,
+    "g_fundo": 4,
+    "g_larg": 16.2,
+    "g_parede": 2.4,
+    "hb_p": 13.2,
+    "infill": 0.2,
+    "lastro_esp": 13,
+    "lastro_kg_m": 0.12,
+    "lingua_larg": 8.4,
+    "lmax": 280,
+    "m": 4,
+    "meia": 56.67510264608907,
+    "meio_rold": 4.4,
+    "mesa": 300,
+    "n": 19,
+    "n_lam": 20,
+    "n_sup": 4,
+    "ncabos": 3,
+    "nome": "dirigido_34",
+    "orelha": 5,
+    "pass_comp": 25.824,
+    "passo": 66.50788393199063,
+    "passo_pilha": 10.3,
+    "pd": 22.193,
+    "pe": 15.5,
+    "perda": 0.1,
+    "pf": 1.2,
+    "pino": 8,
+    "pino_comp": 14,
+    "ponta_max": 12.5,
+    "porca_alt": 5,
+    "porca_chave": 10,
+    "pp": 0.8,
+    "preco_barra": 54.58,
+    "preco_caixa": 240,
+    "preco_kg": 70,
+    "pressao_vento": 300,
+    "r_cord": 52.05,
+    "r_rold": 6.0,
+    "rasgo_cabo": 6.2620000000000005,
+    "rasgo_cord": 7.462000000000001,
+    "regua_comp": 3000,
+    "regua_larg": 200,
+    "reguas_caixa": 10,
+    "ressalto": 4.0,
+    "rold_flange": 14.0,
+    "rold_larg": 8.4,
+    "rold_sulco": 9.0,
+    "sapata_esp": 3.0,
+    "sobrep": 27.461378146600197,
+    "sup_bolso": 12.0,
+    "sup_comp": 44.0,
+    "sup_z": [
+     6.0,
+     451.3333333333333,
+     896.6666666666666,
+     1342.0
+    ],
+    "t": 8,
+    "tamb_flange": 39,
+    "tamb_nucleo": 33,
+    "tensao": 500,
+    "tp": 10.0,
+    "tr_alt": 46,
+    "tr_bloco": 12.0,
+    "tr_folga_ponta": 0.5,
+    "tr_lingua": 10.0,
+    "tr_parede": 2.4,
+    "tr_piso": 4.0,
+    "u_alt": 22,
+    "u_larg": 11,
+    "u_par": 1.0,
+    "wp": 51.099999999999994,
+    "wy": 55.3,
+    "x0": 12,
+    "xd": 2292.238,
+    "xe": 37.762,
+    "xtr0": 33.5,
+    "y_cabo": -3.5,
+    "y_cord": 3.5,
+    "y_eixo": -24.8,
+    "y_saida": 10.600000000000001,
+    "yf": 15.100000000000001,
+    "z0": 71.67510264608907,
+    "z_ancora": 15.0,
+    "z_eixo": 24.5,
+    "z_janela": 41.0,
+    "z_lingua": 34.0,
+    "z_rold": 11.8,
+    "z_tr": 1392
+   },
+   "origem": "dirigido: barra de perfil curta"
+  },
+  {
+   "avisos": [
+    "com vento de 300 Pa e laminas fechadas cada cabo cede cerca de 84 mm no meio da altura: recolher a persiana antes de vento forte",
+    "puxada estimada de 12 kgf para recolher a cortina de 9.0 kg: montar um moitao 2:1 nos cordoes de elevacao (ver ferragens) para cair pela metade"
+   ],
+   "config": {
+    "barra_inferior": {
+     "lastro_espessura": 13,
+     "lastro_kg_m": 0.12
+    },
+    "cabo": {
+     "diametro": 2,
+     "tensao_n": 500
+    },
+    "cordoes": {
+     "elevacao_diametro": 3,
+     "espacamento_diametro": 1.5
+    },
+    "fixacao": {
+     "afastamento_nominal": 8,
+     "parafuso_parede_diametro": 5,
+     "parafuso_pressao_diametro": 6,
+     "porca_altura": 5,
+     "porca_chave": 10
+    },
+    "folgas": {
+     "encaixe": 0.2,
+     "pilha": 0.3
+    },
+    "guia": {
+     "barra_comprimento": 1438,
+     "perfil_altura": 22,
+     "perfil_largura": 11,
+     "perfil_parede": 1.0,
+     "preco_barra": 54.58,
+     "suporte_fundo": 4,
+     "suporte_parede": 2.4
+    },
+    "impressora": {
+     "casca_mm": 1.2,
+     "comprimento_max_peca": 280,
+     "mesa": 300,
+     "perda_percentual": 10,
+     "preenchimento_percentual": 20
+    },
+    "lamina": {
+     "angulo_fechada_graus": 70,
+     "casca_mm": 0.5,
+     "dilatacao_mm_m_c": 0.07,
+     "espessura": 8,
+     "largura": 100,
+     "massa_kg_m2": 1.8,
+     "modulo_elasticidade_mpa": 2500,
+     "preco_caixa": 240,
+     "regua_comprimento": 3000,
+     "regua_largura": 200,
+     "reguas_por_caixa": 10,
+     "sobreposicao_min": 24,
+     "variacao_temperatura_c": 40
+    },
+    "material": {
+     "densidade_g_cm3": 1.27,
+     "preco_kg": 70
+    },
+    "nome": "dirigido_35",
+    "passador": {
+     "orelha": 5
+    },
+    "ponteira": {
+     "bolso": 12,
+     "fundo": 1.2,
+     "parede": 0.8,
+     "pino_comprimento": 14,
+     "pino_diametro": 8
+    },
+    "travessa": {
+     "altura": 46,
+     "eixo_diametro": 8,
+     "folga_topo": 2,
+     "parede": 2.4
+    },
+    "vao": {
+     "altura": 1440,
+     "cabos": 3,
+     "largura": 2330,
+     "profundidade": 160
+    },
+    "vento": {
+     "pressao_pa": 300
+    }
+   },
+   "erro": null,
+   "g": {
+    "D": 160,
+    "E": 2500,
+    "H": 1440,
+    "Hg": 1438,
+    "Lf": 2251.076,
+    "Lp": 2254.476,
+    "Lt": 2263.0,
+    "Ltseg": 205.72727272727272,
+    "W": 2330,
+    "Wm": 576.5,
+    "Y0": -45.3,
+    "Y1": 15.000000000000002,
+    "afast": 8,
+    "afast_min": 3.5,
+    "anel": 10.0,
+    "ang_sol": 41.6883740146086,
+    "balanco": 120.0,
+    "barra_comp": 1438,
+    "barras": 2,
+    "boch_ext": 3.6,
+    "boch_int": 2.4,
+    "bolso": 12,
+    "bolso_larg": 11.4,
+    "boss": 16,
+    "c": 100,
+    "cabo": 2,
+    "caixas": 1,
+    "canal": 21.0,
+    "canal_larg": 9.0,
+    "casca": 1.2,
+    "cord_elev": 3,
+    "cord_esp": 1.5,
+    "custo_forro": 240,
+    "custo_perfil": 109.16,
+    "d_parede": 5,
+    "d_pressao": 6,
+    "dens": 1.27,
+    "desvio": 3.5,
+    "dilat": 6.524000000000001,
+    "dx_cabo": 15.193000000000001,
+    "dx_cord": 6.531000000000001,
+    "eixo": 8,
+    "engate_min": 5.975999999999999,
+    "entalhe": 4,
+    "espalha": 58.05,
+    "est": [
+     [
+      157.762,
+      false
+     ],
+     [
+      573.307,
+      true
+     ],
+     [
+      1149.807,
+      true
+     ],
+     [
+      1726.307,
+      true
+     ],
+     [
+      2172.238,
+      false
+     ]
+    ],
+    "est_local": [
+     [
+      124.262,
+      false
+     ],
+     [
+      539.807,
+      true
+     ],
+     [
+      1116.307,
+      true
+     ],
+     [
+      1692.807,
+      true
+     ],
+     [
+      2138.738,
+      false
+     ]
+    ],
+    "fech": 1.2217304763960306,
+    "flecha_cabo": 83.77974719999999,
+    "flecha_peso": 0.7223954382436086,
+    "flecha_vento": 8.162587828696132,
+    "folga": 0.2,
+    "folga_p": 4.7620000000000005,
+    "folga_pino": 0.5,
+    "folga_topo": 2,
+    "forca_puxar": 11.588329958677688,
+    "forro_casca": 0.5,
+    "forro_m2": 1.8,
+    "fresta": 56.507883931990634,
+    "fw": 0.3,
+    "g_alt": 16.0,
+    "g_base": 47.2,
+    "g_fundo": 4,
+    "g_larg": 16.2,
+    "g_parede": 2.4,
+    "hb_p": 13.2,
+    "infill": 0.2,
+    "lastro_esp": 13,
+    "lastro_kg_m": 0.12,
+    "lingua_larg": 8.4,
+    "lmax": 280,
+    "luva_comp": 40.0,
+    "m": 4,
+    "massa_cortina": 8.974002720000001,
+    "massa_lamina": 0.43519368,
+    "meia": 56.67510264608907,
+    "meio_rold": 4.4,
+    "mesa": 300,
+    "n": 19,
+    "n_lam": 20,
+    "n_sup": 4,
+    "ncabos": 3,
+    "nome": "dirigido_35",
+    "nt": 11,
+    "obstrucao": 318.37510264608886,
+    "orelha": 5,
+    "pass_comp": 25.824,
+    "passo": 66.50788393199063,
+    "passo_pilha": 10.3,
+    "pd": 22.193,
+    "pe": 15.5,
+    "pedacos": 1,
+    "perda": 0.1,
+    "pf": 1.2,
+    "pilha": 206.0,
+    "pino": 8,
+    "pino_comp": 14,
+    "ponta_max": 12.5,
+    "porca_alt": 5,
+    "porca_chave": 10,
+    "pp": 0.8,
+    "preco_barra": 54.58,
+    "preco_caixa": 240,
+    "preco_kg": 70,
+    "pressao_vento": 300,
+    "prof": 119.75,
+    "r_cord": 52.05,
+    "r_rold": 6.0,
+    "rasgo_cabo": 6.2620000000000005,
+    "rasgo_cord": 7.462000000000001,
+    "regua_comp": 3000,
+    "regua_larg": 200,
+    "reguas": 10,
+    "reguas_caixa": 10,
+    "ressalto": 4.0,
+    "rold_flange": 14.0,
+    "rold_larg": 8.4,
+    "rold_sulco": 9.0,
+    "sapata_esp": 3.0,
+    "sobrep": 27.461378146600197,
+    "subida": 1067.949794707822,
+    "sup_bolso": 12.0,
+    "sup_comp": 44.0,
+    "sup_z": [
+     6.0,
+     451.3333333333333,
+     896.6666666666666,
+     1342.0
+    ],
+    "t": 8,
+    "tamb_flange": 39,
+    "tamb_nucleo": 33,
+    "tensao": 500,
+    "tiras": 2,
+    "tp": 10.0,
+    "tr_alt": 46,
+    "tr_bloco": 12.0,
+    "tr_folga_ponta": 0.5,
+    "tr_lingua": 10.0,
+    "tr_parede": 2.4,
+    "tr_piso": 4.0,
+    "u_alt": 22,
+    "u_larg": 11,
+    "u_par": 1.0,
+    "vao_peso": 576.5,
+    "vao_vento": 576.5,
+    "wp": 51.099999999999994,
+    "wy": 55.3,
+    "x0": 12,
+    "xd": 2292.238,
+    "xe": 37.762,
+    "xtr0": 33.5,
+    "y_cabo": -3.5,
+    "y_cord": 3.5,
+    "y_eixo": -24.8,
+    "y_saida": 10.600000000000001,
+    "yf": 15.100000000000001,
+    "z0": 71.67510264608907,
+    "z_ancora": 15.0,
+    "z_eixo": 24.5,
+    "z_janela": 41.0,
+    "z_lingua": 34.0,
+    "z_rold": 11.8,
+    "z_tr": 1392
+   },
+   "origem": "dirigido: barra de perfil do tamanho da guia"
+  },
+  {
+   "avisos": [
+    "com vento de 300 Pa e laminas fechadas cada cabo cede cerca de 84 mm no meio da altura: recolher a persiana antes de vento forte",
+    "puxada estimada de 12 kgf para recolher a cortina de 9.0 kg: montar um moitao 2:1 nos cordoes de elevacao (ver ferragens) para cair pela metade"
+   ],
+   "config": {
+    "barra_inferior": {
+     "lastro_espessura": 13,
+     "lastro_kg_m": 0.12
+    },
+    "cabo": {
+     "diametro": 2,
+     "tensao_n": 500
+    },
+    "cordoes": {
+     "elevacao_diametro": 3,
+     "espacamento_diametro": 1.5
+    },
+    "fixacao": {
+     "afastamento_nominal": 8,
+     "parafuso_parede_diametro": 5,
+     "parafuso_pressao_diametro": 6,
+     "porca_altura": 5,
+     "porca_chave": 10
+    },
+    "folgas": {
+     "encaixe": 0.2,
+     "pilha": 0.3
+    },
+    "guia": {
+     "barra_comprimento": 2000,
+     "perfil_altura": 22,
+     "perfil_largura": 11,
+     "perfil_parede": 1.0,
+     "preco_barra": 54.58,
+     "suporte_fundo": 4,
+     "suporte_parede": 2.4
+    },
+    "impressora": {
+     "casca_mm": 1.2,
+     "comprimento_max_peca": 280,
+     "mesa": 300,
+     "perda_percentual": 10,
+     "preenchimento_percentual": 20
+    },
+    "lamina": {
+     "angulo_fechada_graus": 70,
+     "casca_mm": 0.5,
+     "dilatacao_mm_m_c": 0.07,
+     "espessura": 8,
+     "largura": 100,
+     "massa_kg_m2": 1.8,
+     "modulo_elasticidade_mpa": 2500,
+     "preco_caixa": 240,
+     "regua_comprimento": 3000,
+     "regua_largura": 200,
+     "reguas_por_caixa": 10,
+     "sobreposicao_min": 24,
+     "variacao_temperatura_c": 40
+    },
+    "material": {
+     "densidade_g_cm3": 1.27,
+     "preco_kg": 70
+    },
+    "nome": "dirigido_36",
+    "passador": {
+     "orelha": 5
+    },
+    "ponteira": {
+     "bolso": 12,
+     "fundo": 1.2,
+     "parede": 0.8,
+     "pino_comprimento": 14,
+     "pino_diametro": 8
+    },
+    "travessa": {
+     "altura": 46,
+     "eixo_diametro": 8,
+     "folga_topo": 2,
+     "parede": 2.4
+    },
+    "vao": {
+     "altura": 1440,
+     "cabos": 3,
+     "largura": 2330,
+     "profundidade": 160
+    },
+    "vento": {
+     "pressao_pa": 300
+    }
+   },
+   "erro": null,
+   "g": {
+    "D": 160,
+    "E": 2500,
+    "H": 1440,
+    "Hg": 1438,
+    "Lf": 2251.076,
+    "Lp": 2254.476,
+    "Lt": 2263.0,
+    "Ltseg": 205.72727272727272,
+    "W": 2330,
+    "Wm": 576.5,
+    "Y0": -45.3,
+    "Y1": 15.000000000000002,
+    "afast": 8,
+    "afast_min": 3.5,
+    "anel": 10.0,
+    "ang_sol": 41.6883740146086,
+    "balanco": 120.0,
+    "barra_comp": 2000,
+    "barras": 2,
+    "boch_ext": 3.6,
+    "boch_int": 2.4,
+    "bolso": 12,
+    "bolso_larg": 11.4,
+    "boss": 16,
+    "c": 100,
+    "cabo": 2,
+    "caixas": 1,
+    "canal": 21.0,
+    "canal_larg": 9.0,
+    "casca": 1.2,
+    "cord_elev": 3,
+    "cord_esp": 1.5,
+    "custo_forro": 240,
+    "custo_perfil": 109.16,
+    "d_parede": 5,
+    "d_pressao": 6,
+    "dens": 1.27,
+    "desvio": 3.5,
+    "dilat": 6.524000000000001,
+    "dx_cabo": 15.193000000000001,
+    "dx_cord": 6.531000000000001,
+    "eixo": 8,
+    "engate_min": 5.975999999999999,
+    "entalhe": 4,
+    "espalha": 58.05,
+    "est": [
+     [
+      157.762,
+      false
+     ],
+     [
+      573.307,
+      true
+     ],
+     [
+      1149.807,
+      true
+     ],
+     [
+      1726.307,
+      true
+     ],
+     [
+      2172.238,
+      false
+     ]
+    ],
+    "est_local": [
+     [
+      124.262,
+      false
+     ],
+     [
+      539.807,
+      true
+     ],
+     [
+      1116.307,
+      true
+     ],
+     [
+      1692.807,
+      true
+     ],
+     [
+      2138.738,
+      false
+     ]
+    ],
+    "fech": 1.2217304763960306,
+    "flecha_cabo": 83.77974719999999,
+    "flecha_peso": 0.7223954382436086,
+    "flecha_vento": 8.162587828696132,
+    "folga": 0.2,
+    "folga_p": 4.7620000000000005,
+    "folga_pino": 0.5,
+    "folga_topo": 2,
+    "forca_puxar": 11.588329958677688,
+    "forro_casca": 0.5,
+    "forro_m2": 1.8,
+    "fresta": 56.507883931990634,
+    "fw": 0.3,
+    "g_alt": 16.0,
+    "g_base": 47.2,
+    "g_fundo": 4,
+    "g_larg": 16.2,
+    "g_parede": 2.4,
+    "hb_p": 13.2,
+    "infill": 0.2,
+    "lastro_esp": 13,
+    "lastro_kg_m": 0.12,
+    "lingua_larg": 8.4,
+    "lmax": 280,
+    "luva_comp": 40.0,
+    "m": 4,
+    "massa_cortina": 8.974002720000001,
+    "massa_lamina": 0.43519368,
+    "meia": 56.67510264608907,
+    "meio_rold": 4.4,
+    "mesa": 300,
+    "n": 19,
+    "n_lam": 20,
+    "n_sup": 4,
+    "ncabos": 3,
+    "nome": "dirigido_36",
+    "nt": 11,
+    "obstrucao": 318.37510264608886,
+    "orelha": 5,
+    "pass_comp": 25.824,
+    "passo": 66.50788393199063,
+    "passo_pilha": 10.3,
+    "pd": 22.193,
+    "pe": 15.5,
+    "pedacos": 1,
+    "perda": 0.1,
+    "pf": 1.2,
+    "pilha": 206.0,
+    "pino": 8,
+    "pino_comp": 14,
+    "ponta_max": 12.5,
+    "porca_alt": 5,
+    "porca_chave": 10,
+    "pp": 0.8,
+    "preco_barra": 54.58,
+    "preco_caixa": 240,
+    "preco_kg": 70,
+    "pressao_vento": 300,
+    "prof": 119.75,
+    "r_cord": 52.05,
+    "r_rold": 6.0,
+    "rasgo_cabo": 6.2620000000000005,
+    "rasgo_cord": 7.462000000000001,
+    "regua_comp": 3000,
+    "regua_larg": 200,
+    "reguas": 10,
+    "reguas_caixa": 10,
+    "ressalto": 4.0,
+    "rold_flange": 14.0,
+    "rold_larg": 8.4,
+    "rold_sulco": 9.0,
+    "sapata_esp": 3.0,
+    "sobrep": 27.461378146600197,
+    "subida": 1067.949794707822,
+    "sup_bolso": 12.0,
+    "sup_comp": 44.0,
+    "sup_z": [
+     6.0,
+     451.3333333333333,
+     896.6666666666666,
+     1342.0
+    ],
+    "t": 8,
+    "tamb_flange": 39,
+    "tamb_nucleo": 33,
+    "tensao": 500,
+    "tiras": 2,
+    "tp": 10.0,
+    "tr_alt": 46,
+    "tr_bloco": 12.0,
+    "tr_folga_ponta": 0.5,
+    "tr_lingua": 10.0,
+    "tr_parede": 2.4,
+    "tr_piso": 4.0,
+    "u_alt": 22,
+    "u_larg": 11,
+    "u_par": 1.0,
+    "vao_peso": 576.5,
+    "vao_vento": 576.5,
+    "wp": 51.099999999999994,
+    "wy": 55.3,
+    "x0": 12,
+    "xd": 2292.238,
+    "xe": 37.762,
+    "xtr0": 33.5,
+    "y_cabo": -3.5,
+    "y_cord": 3.5,
+    "y_eixo": -24.8,
+    "y_saida": 10.600000000000001,
+    "yf": 15.100000000000001,
+    "z0": 71.67510264608907,
+    "z_ancora": 15.0,
+    "z_eixo": 24.5,
+    "z_janela": 41.0,
+    "z_lingua": 34.0,
+    "z_rold": 11.8,
+    "z_tr": 1392
+   },
+   "origem": "dirigido: uma barra por guia"
+  },
+  {
+   "avisos": [],
+   "config": {
+    "barra_inferior": {
+     "lastro_espessura": 13,
+     "lastro_kg_m": 0.12
+    },
+    "cabo": {
+     "diametro": 2,
+     "tensao_n": 500
+    },
+    "cordoes": {
+     "elevacao_diametro": 3,
+     "espacamento_diametro": 1.5
+    },
+    "fixacao": {
+     "afastamento_nominal": 8,
+     "parafuso_parede_diametro": 5,
+     "parafuso_pressao_diametro": 6,
+     "porca_altura": 5,
+     "porca_chave": 10
+    },
+    "folgas": {
+     "encaixe": 0.2,
+     "pilha": 0.3
+    },
+    "guia": {
+     "barra_comprimento": 6000,
+     "perfil_altura": 22,
+     "perfil_largura": 11,
+     "perfil_parede": 1.0,
+     "preco_barra": 54.58,
+     "suporte_fundo": 4,
+     "suporte_parede": 2.4
+    },
+    "impressora": {
+     "casca_mm": 1.2,
+     "comprimento_max_peca": 100,
+     "mesa": 110,
+     "perda_percentual": 10,
+     "preenchimento_percentual": 20
+    },
+    "lamina": {
+     "angulo_fechada_graus": 70,
+     "casca_mm": 0.5,
+     "dilatacao_mm_m_c": 0.07,
+     "espessura": 8,
+     "largura": 100,
+     "massa_kg_m2": 1.8,
+     "modulo_elasticidade_mpa": 2500,
+     "preco_caixa": 240,
+     "regua_comprimento": 3000,
+     "regua_largura": 200,
+     "reguas_por_caixa": 10,
+     "sobreposicao_min": 24,
+     "variacao_temperatura_c": 40
+    },
+    "material": {
+     "densidade_g_cm3": 1.27,
+     "preco_kg": 70
+    },
+    "nome": "dirigido_37",
+    "passador": {
+     "orelha": 5
+    },
+    "ponteira": {
+     "bolso": 12,
+     "fundo": 1.2,
+     "parede": 0.8,
+     "pino_comprimento": 14,
+     "pino_diametro": 8
+    },
+    "travessa": {
+     "altura": 46,
+     "eixo_diametro": 8,
+     "folga_topo": 2,
+     "parede": 2.4
+    },
+    "vao": {
+     "altura": 1440,
+     "cabos": 3,
+     "largura": 2330,
+     "profundidade": 160
+    },
+    "vento": {
+     "pressao_pa": 300
+    }
+   },
+   "erro": "nao achei divisao da travessa com emendas longe das estacoes; mude impressora.comprimento_max_peca ou vao.cabos",
+   "g": {
+    "D": 160,
+    "E": 2500,
+    "H": 1440,
+    "Hg": 1438,
+    "Lf": 2251.076,
+    "Lp": 2254.476,
+    "Lt": 2263.0,
+    "W": 2330,
+    "Wm": 576.5,
+    "Y0": -45.3,
+    "Y1": 15.000000000000002,
+    "afast": 8,
+    "afast_min": 3.5,
+    "anel": 10.0,
+    "ang_sol": 41.6883740146086,
+    "balanco": 120.0,
+    "barra_comp": 6000,
+    "barras": 1,
+    "boch_ext": 3.6,
+    "boch_int": 2.4,
+    "bolso": 12,
+    "bolso_larg": 11.4,
+    "boss": 16,
+    "c": 100,
+    "cabo": 2,
+    "canal": 21.0,
+    "canal_larg": 9.0,
+    "casca": 1.2,
+    "cord_elev": 3,
+    "cord_esp": 1.5,
+    "custo_perfil": 54.58,
+    "d_parede": 5,
+    "d_pressao": 6,
+    "dens": 1.27,
+    "desvio": 3.5,
+    "dilat": 6.524000000000001,
+    "dx_cabo": 15.193000000000001,
+    "dx_cord": 6.531000000000001,
+    "eixo": 8,
+    "engate_min": 5.975999999999999,
+    "entalhe": 4,
+    "espalha": 58.05,
+    "est": [
+     [
+      157.762,
+      false
+     ],
+     [
+      573.307,
+      true
+     ],
+     [
+      1149.807,
+      true
+     ],
+     [
+      1726.307,
+      true
+     ],
+     [
+      2172.238,
+      false
+     ]
+    ],
+    "est_local": [
+     [
+      124.262,
+      false
+     ],
+     [
+      539.807,
+      true
+     ],
+     [
+      1116.307,
+      true
+     ],
+     [
+      1692.807,
+      true
+     ],
+     [
+      2138.738,
+      false
+     ]
+    ],
+    "fech": 1.2217304763960306,
+    "folga": 0.2,
+    "folga_p": 4.7620000000000005,
+    "folga_pino": 0.5,
+    "folga_topo": 2,
+    "forro_casca": 0.5,
+    "forro_m2": 1.8,
+    "fresta": 56.507883931990634,
+    "fw": 0.3,
+    "g_alt": 16.0,
+    "g_base": 47.2,
+    "g_fundo": 4,
+    "g_larg": 16.2,
+    "g_parede": 2.4,
+    "hb_p": 13.2,
+    "infill": 0.2,
+    "lastro_esp": 13,
+    "lastro_kg_m": 0.12,
+    "lingua_larg": 8.4,
+    "lmax": 100,
+    "luva_comp": 40.0,
+    "m": 4,
+    "meia": 56.67510264608907,
+    "meio_rold": 4.4,
+    "mesa": 110,
+    "n": 19,
+    "n_lam": 20,
+    "n_sup": 4,
+    "ncabos": 3,
+    "nome": "dirigido_37",
+    "nt": null,
+    "orelha": 5,
+    "pass_comp": 25.824,
+    "passo": 66.50788393199063,
+    "passo_pilha": 10.3,
+    "pd": 22.193,
+    "pe": 15.5,
+    "perda": 0.1,
+    "pf": 1.2,
+    "pino": 8,
+    "pino_comp": 14,
+    "ponta_max": 12.5,
+    "porca_alt": 5,
+    "porca_chave": 10,
+    "pp": 0.8,
+    "preco_barra": 54.58,
+    "preco_caixa": 240,
+    "preco_kg": 70,
+    "pressao_vento": 300,
+    "r_cord": 52.05,
+    "r_rold": 6.0,
+    "rasgo_cabo": 6.2620000000000005,
+    "rasgo_cord": 7.462000000000001,
+    "regua_comp": 3000,
+    "regua_larg": 200,
+    "reguas_caixa": 10,
+    "ressalto": 4.0,
+    "rold_flange": 14.0,
+    "rold_larg": 8.4,
+    "rold_sulco": 9.0,
+    "sapata_esp": 3.0,
+    "sobrep": 27.461378146600197,
+    "sup_bolso": 12.0,
+    "sup_comp": 44.0,
+    "sup_z": [
+     6.0,
+     451.3333333333333,
+     896.6666666666666,
+     1342.0
+    ],
+    "t": 8,
+    "tamb_flange": 39,
+    "tamb_nucleo": 33,
+    "tensao": 500,
+    "tp": 10.0,
+    "tr_alt": 46,
+    "tr_bloco": 12.0,
+    "tr_folga_ponta": 0.5,
+    "tr_lingua": 10.0,
+    "tr_parede": 2.4,
+    "tr_piso": 4.0,
+    "u_alt": 22,
+    "u_larg": 11,
+    "u_par": 1.0,
+    "wp": 51.099999999999994,
+    "wy": 55.3,
+    "x0": 12,
+    "xd": 2292.238,
+    "xe": 37.762,
+    "xtr0": 33.5,
+    "y_cabo": -3.5,
+    "y_cord": 3.5,
+    "y_eixo": -24.8,
+    "y_saida": 10.600000000000001,
+    "yf": 15.100000000000001,
+    "z0": 71.67510264608907,
+    "z_ancora": 15.0,
+    "z_eixo": 24.5,
+    "z_janela": 41.0,
+    "z_lingua": 34.0,
+    "z_rold": 11.8,
+    "z_tr": 1392
+   },
+   "origem": "dirigido: segmento de travessa curto"
+  },
+  {
+   "avisos": [
+    "com vento de 300 Pa e laminas fechadas cada cabo cede cerca de 84 mm no meio da altura: recolher a persiana antes de vento forte",
+    "puxada estimada de 11 kgf para recolher a cortina de 8.5 kg: montar um moitao 2:1 nos cordoes de elevacao (ver ferragens) para cair pela metade"
+   ],
+   "config": {
+    "barra_inferior": {
+     "lastro_espessura": 30,
+     "lastro_kg_m": 0.12
+    },
+    "cabo": {
+     "diametro": 2,
+     "tensao_n": 500
+    },
+    "cordoes": {
+     "elevacao_diametro": 3,
+     "espacamento_diametro": 1.5
+    },
+    "fixacao": {
+     "afastamento_nominal": 8,
+     "parafuso_parede_diametro": 5,
+     "parafuso_pressao_diametro": 6,
+     "porca_altura": 5,
+     "porca_chave": 10
+    },
+    "folgas": {
+     "encaixe": 0.2,
+     "pilha": 0.3
+    },
+    "guia": {
+     "barra_comprimento": 6000,
+     "perfil_altura": 22,
+     "perfil_largura": 11,
+     "perfil_parede": 1.0,
+     "preco_barra": 54.58,
+     "suporte_fundo": 4,
+     "suporte_parede": 2.4
+    },
+    "impressora": {
+     "casca_mm": 1.2,
+     "comprimento_max_peca": 280,
+     "mesa": 300,
+     "perda_percentual": 10,
+     "preenchimento_percentual": 20
+    },
+    "lamina": {
+     "angulo_fechada_graus": 70,
+     "casca_mm": 0.5,
+     "dilatacao_mm_m_c": 0.07,
+     "espessura": 8,
+     "largura": 100,
+     "massa_kg_m2": 1.8,
+     "modulo_elasticidade_mpa": 2500,
+     "preco_caixa": 240,
+     "regua_comprimento": 3000,
+     "regua_largura": 200,
+     "reguas_por_caixa": 10,
+     "sobreposicao_min": 24,
+     "variacao_temperatura_c": 40
+    },
+    "material": {
+     "densidade_g_cm3": 1.27,
+     "preco_kg": 70
+    },
+    "nome": "dirigido_38",
+    "passador": {
+     "orelha": 5
+    },
+    "ponteira": {
+     "bolso": 12,
+     "fundo": 1.2,
+     "parede": 0.8,
+     "pino_comprimento": 14,
+     "pino_diametro": 8
+    },
+    "travessa": {
+     "altura": 46,
+     "eixo_diametro": 8,
+     "folga_topo": 2,
+     "parede": 2.4
+    },
+    "vao": {
+     "altura": 1440,
+     "cabos": 3,
+     "largura": 2330,
+     "profundidade": 160
+    },
+    "vento": {
+     "pressao_pa": 300
+    }
+   },
+   "erro": null,
+   "g": {
+    "D": 160,
+    "E": 2500,
+    "H": 1440,
+    "Hg": 1438,
+    "Lf": 2251.076,
+    "Lp": 2254.476,
+    "Lt": 2263.0,
+    "Ltseg": 205.72727272727272,
+    "W": 2330,
+    "Wm": 576.5,
+    "Y0": -45.3,
+    "Y1": 15.000000000000002,
+    "afast": 8,
+    "afast_min": 3.5,
+    "anel": 10.0,
+    "ang_sol": 43.92326332129378,
+    "balanco": 120.0,
+    "barra_comp": 6000,
+    "barras": 1,
+    "boch_ext": 3.6,
+    "boch_int": 2.4,
+    "bolso": 12,
+    "bolso_larg": 11.4,
+    "boss": 16,
+    "c": 100,
+    "cabo": 2,
+    "caixas": 1,
+    "canal": 21.0,
+    "canal_larg": 9.0,
+    "casca": 1.2,
+    "cord_elev": 3,
+    "cord_esp": 1.5,
+    "custo_forro": 240,
+    "custo_perfil": 54.58,
+    "d_parede": 5,
+    "d_pressao": 6,
+    "dens": 1.27,
+    "desvio": 3.5,
+    "dilat": 6.524000000000001,
+    "dx_cabo": 15.193000000000001,
+    "dx_cord": 6.531000000000001,
+    "eixo": 8,
+    "engate_min": 5.975999999999999,
+    "entalhe": 4,
+    "espalha": 58.05,
+    "est": [
+     [
+      157.762,
+      false
+     ],
+     [
+      573.307,
+      true
+     ],
+     [
+      1149.807,
+      true
+     ],
+     [
+      1726.307,
+      true
+     ],
+     [
+      2172.238,
+      false
+     ]
+    ],
+    "est_local": [
+     [
+      124.262,
+      false
+     ],
+     [
+      539.807,
+      true
+     ],
+     [
+      1116.307,
+      true
+     ],
+     [
+      1692.807,
+      true
+     ],
+     [
+      2138.738,
+      false
+     ]
+    ],
+    "fech": 1.2217304763960306,
+    "flecha_cabo": 83.77974719999999,
+    "flecha_peso": 0.7223954382436086,
+    "flecha_vento": 8.513788987623636,
+    "folga": 0.2,
+    "folga_p": 4.7620000000000005,
+    "folga_pino": 0.5,
+    "folga_topo": 2,
+    "forca_puxar": 11.026354648760332,
+    "forro_casca": 0.5,
+    "forro_m2": 1.8,
+    "fresta": 59.36943303932344,
+    "fw": 0.3,
+    "g_alt": 16.0,
+    "g_base": 47.2,
+    "g_fundo": 4,
+    "g_larg": 16.2,
+    "g_parede": 2.4,
+    "hb_p": 13.2,
+    "infill": 0.2,
+    "lastro_esp": 30,
+    "lastro_kg_m": 0.12,
+    "lingua_larg": 8.4,
+    "lmax": 280,
+    "luva_comp": 40.0,
+    "m": 4,
+    "massa_cortina": 8.53880904,
+    "massa_lamina": 0.43519368,
+    "meia": 56.67510264608907,
+    "meio_rold": 4.4,
+    "mesa": 300,
+    "n": 18,
+    "n_lam": 19,
+    "n_sup": 4,
+    "ncabos": 3,
+    "nome": "dirigido_38",
+    "nt": 11,
+    "obstrucao": 325.0751026460889,
+    "orelha": 5,
+    "pass_comp": 25.824,
+    "passo": 69.36943303932344,
+    "passo_pilha": 10.3,
+    "pd": 22.193,
+    "pe": 15.5,
+    "pedacos": 1,
+    "perda": 0.1,
+    "pf": 1.2,
+    "pilha": 195.70000000000002,
+    "pino": 8,
+    "pino_comp": 14,
+    "ponta_max": 12.5,
+    "porca_alt": 5,
+    "porca_chave": 10,
+    "pp": 0.8,
+    "preco_barra": 54.58,
+    "preco_caixa": 240,
+    "preco_kg": 70,
+    "pressao_vento": 300,
+    "prof": 119.75,
+    "r_cord": 52.05,
+    "r_rold": 6.0,
+    "rasgo_cabo": 6.2620000000000005,
+    "rasgo_cord": 7.462000000000001,
+    "regua_comp": 3000,
+    "regua_larg": 200,
+    "reguas": 10,
+    "reguas_caixa": 10,
+    "ressalto": 4.0,
+    "rold_flange": 14.0,
+    "rold_larg": 8.4,
+    "rold_sulco": 9.0,
+    "sapata_esp": 3.0,
+    "sobrep": 24.59982903926739,
+    "subida": 1063.249794707822,
+    "sup_bolso": 12.0,
+    "sup_comp": 44.0,
+    "sup_z": [
+     6.0,
+     451.3333333333333,
+     896.6666666666666,
+     1342.0
+    ],
+    "t": 8,
+    "tamb_flange": 39,
+    "tamb_nucleo": 33,
+    "tensao": 500,
+    "tiras": 2,
+    "tp": 10.0,
+    "tr_alt": 46,
+    "tr_bloco": 12.0,
+    "tr_folga_ponta": 0.5,
+    "tr_lingua": 10.0,
+    "tr_parede": 2.4,
+    "tr_piso": 4.0,
+    "u_alt": 22,
+    "u_larg": 11,
+    "u_par": 1.0,
+    "vao_peso": 576.5,
+    "vao_vento": 576.5,
+    "wp": 51.099999999999994,
+    "wy": 55.3,
+    "x0": 12,
+    "xd": 2292.238,
+    "xe": 37.762,
+    "xtr0": 33.5,
+    "y_cabo": -3.5,
+    "y_cord": 3.5,
+    "y_eixo": -24.8,
+    "y_saida": 10.600000000000001,
+    "yf": 15.100000000000001,
+    "z0": 86.67510264608907,
+    "z_ancora": 15.0,
+    "z_eixo": 24.5,
+    "z_janela": 41.0,
+    "z_lingua": 34.0,
+    "z_rold": 11.8,
+    "z_tr": 1392
+   },
+   "origem": "dirigido: lastro mais alto que a ancora do cabo"
   }
  ],
+ "erros_nao_atingidos": {
+  "mensagens": [
+   "vao estreito demais para as estacoes das pontas",
+   "vao baixo demais para os suportes da guia"
+  ],
+  "tentativas": 150000
+ },
  "python": "valores produzidos pelo calcular() do gerar.py",
  "sha256_trecho_gerar_py": "7ba2af6a2e4de93738cbb0a3ed22ce09199b8e8ac1266e7ed41ff53112906482"
 }

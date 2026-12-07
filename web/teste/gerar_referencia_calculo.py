@@ -63,6 +63,47 @@ DIRIGIDOS = [
     ("cordao de elevacao grosso sem cruzar", {("cordoes", "elevacao_diametro"): 4}),
     ("lamina estreita para a travessa", {("lamina", "largura"): 40}),
     ("parede da travessa mais grossa que o piso", {("travessa", "parede"): 6, ("travessa", "altura"): 60}),
+    # Parte 3: largura, estacoes, altura, suportes, segmentos.
+    ("vao estreito", {("vao", "largura"): 200}),
+    ("lamina maior que a regua de forro", {("lamina", "regua_comprimento"): 2000}),
+    ("lamina cabe justa na regua", {("lamina", "regua_comprimento"): 2254.1}),
+    ("lamina nao cabe por pouco na regua", {("lamina", "regua_comprimento"): 2254}),
+    ("cabos demais para a largura", {("vao", "cabos"): 7, ("vao", "largura"): 470}),
+    ("sete cabos em vao largo", {("vao", "cabos"): 7, ("vao", "largura"): 4000, ("lamina", "regua_comprimento"): 6000,
+                                 ("lamina", "variacao_temperatura_c"): 10}),
+    ("sobreposicao maior que a lamina fechada", {("lamina", "sobreposicao_min"): 100}),
+    ("sobreposicao no limite", {("lamina", "sobreposicao_min"): 78.9}),
+    ("vao baixo", {("vao", "altura"): 300}),
+    ("vao alto", {("vao", "altura"): 4000}),
+    ("barra de perfil curta", {("guia", "barra_comprimento"): 1400}),
+    ("barra de perfil do tamanho da guia", {("guia", "barra_comprimento"): 1438}),
+    ("uma barra por guia", {("guia", "barra_comprimento"): 2000}),
+    ("segmento de travessa curto", {("impressora", "comprimento_max_peca"): 100, ("impressora", "mesa"): 110}),
+    ("lastro mais alto que a ancora do cabo", {("barra_inferior", "lastro_espessura"): 30}),
+]
+
+# Erros que nenhuma troca simples atinge: busca com semente, sorteando todos
+# os campos dentro dos limites, ate TENTATIVAS_DE_BUSCA. O primeiro achado
+# vira caso; se nada for achado, fica registrado como nao atingido.
+PROCURADOS = [
+    "vao estreito demais para as estacoes das pontas",
+    "vao baixo demais para os suportes da guia",
+]
+TENTATIVAS_DE_BUSCA = 150000
+
+# Amostras para conferir, na aplicacao, as contas que o Python faz do jeito
+# dele: formato "%.Nf" (arredonda o valor binario exato, empate para o par) e
+# divisao inteira de float (//).
+AMOSTRAS_FORMATO = [
+    (0.25, 1), (0.35, 1), (1.25, 1), (1.15, 1), (2.675, 2), (4.5, 1), (4.5, 0), (2250.5, 0),
+    (2251.5, 0), (0.5, 0), (1.5, 0), (7.9, 1), (7.95, 1), (8.05, 1), (0.05, 1), (0.15, 1),
+    (66.50788393199063, 2), (11.588329958677688, 0), (8.2, 1), (1e-7, 1), (0.0, 1),
+    (999.95, 1), (99.5, 0), (5.0, 1), (12.345, 2), (1.005, 2), (83.9, 0), (0.45, 1),
+]
+AMOSTRAS_DIVISAO = [
+    (6000, 1441.0), (6000, 1438.0), (3000, 2254.076), (200, 100), (200, 66.6), (7.0, 0.1),
+    (1.0, 0.1), (0.3, 0.1), (6.0, 0.2), (1438.0, 1441.0), (2882.0, 1441.0), (1e6, 3.3),
+    (5.5, 1.1), (9.0, 3.0), (4.35, 0.01), (100.0, 33.333333333333336),
 ]
 
 
@@ -146,6 +187,31 @@ def variar(rng, base, limites, inteiros):
     return c
 
 
+def procurar(ns, limites, inteiros, base):
+    """Sorteia configuracoes ate cair em cada erro de PROCURADOS (ou desistir)."""
+    rng = random.Random(SEMENTE + 1)
+    achados = {p: None for p in PROCURADOS}
+    campos = sorted(limites)
+    for _ in range(TENTATIVAS_DE_BUSCA):
+        if all(v is not None for v in achados.values()):
+            break
+        c = copy.deepcopy(base)
+        for secao, chave in campos:
+            minimo, maximo = limites[(secao, chave)]
+            if (secao, chave) in inteiros:
+                c[secao][chave] = rng.randint(int(minimo), int(maximo))
+            else:
+                c[secao][chave] = arredondar(rng.uniform(minimo, maximo), minimo, maximo)
+        ns["AVISOS"].clear()
+        try:
+            ns["calcular"](c)
+        except ErroDeCalculo as e:
+            for p in PROCURADOS:
+                if achados[p] is None and str(e).startswith(p):
+                    achados[p] = c
+    return achados
+
+
 def principal():
     ns, hash_fonte = carregar_nucleo()
     limites = ns["LIMITES"]
@@ -175,11 +241,25 @@ def principal():
         caso = rodar(ns, config)
         caso["origem"] = "dirigido: " + rotulo
         casos.append(caso)
+    achados = procurar(ns, limites, inteiros, bases[1])
+    for prefixo in PROCURADOS:
+        if achados.get(prefixo) is not None:
+            config = achados[prefixo]
+            config["nome"] = "procurado_%02d" % PROCURADOS.index(prefixo)
+            caso = rodar(ns, config)
+            caso["origem"] = "procurado: " + prefixo
+            casos.append(caso)
     dados = {
         "aviso": "Arquivo gerado por web/teste/gerar_referencia_calculo.py. Nao editar a mao.",
         "sha256_trecho_gerar_py": hash_fonte,
         "python": "valores produzidos pelo calcular() do gerar.py",
         "casos": casos,
+        "erros_nao_atingidos": {
+            "tentativas": TENTATIVAS_DE_BUSCA,
+            "mensagens": [p for p in PROCURADOS if achados.get(p) is None],
+        },
+        "amostras_formato": [[v, n, "%.*f" % (n, v)] for v, n in AMOSTRAS_FORMATO],
+        "amostras_divisao": [[a, b, a // b] for a, b in AMOSTRAS_DIVISAO],
     }
     with io.open(SAIDA, "w", encoding="utf-8", newline="\n") as arquivo:
         json.dump(dados, arquivo, ensure_ascii=False, indent=1, sort_keys=True, allow_nan=False)
@@ -193,6 +273,8 @@ def principal():
             por_erro[chave] = por_erro.get(chave, 0) + 1
     for chave, n in sorted(por_erro.items(), key=lambda kv: -kv[1]):
         print("  %2d  %s" % (n, chave))
+    for p in PROCURADOS:
+        print("procurado:", "ACHADO " if achados.get(p) is not None else "nao atingido", "-", p)
     print("gravado:", SAIDA)
 
 
