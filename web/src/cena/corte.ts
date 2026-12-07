@@ -4,7 +4,7 @@
  */
 import type { Geometria } from "../nucleo/calcular";
 import type { Caixa } from "./enquadramento";
-import { caixasDaMontagem, poseAberta, poseFechada, poseRecolhida } from "./montagem";
+import { caixasDaMontagem, ehCordao, poseAberta, poseFechada, poseRecolhida } from "./montagem";
 import type { CaixaDaMontagem, TipoDeCaixa } from "./montagem";
 
 /** Ponto no plano do corte: profundidade (Y, + = interior) e altura (Z). */
@@ -28,36 +28,71 @@ export function corteDaMontagem(caixas: readonly CaixaDaMontagem[], x: number): 
   if (!Number.isFinite(x)) return [];
   const faces: FaceDoCorte[] = [];
   for (const caixa of caixas) {
-    const [sx, sy, sz] = caixa.tamanho;
-    const [cx, cy, cz] = caixa.centro;
-    if (!(Math.abs(x - cx) <= sx / 2)) continue;
-    const cos = Math.cos(caixa.giroX);
-    const sen = Math.sin(caixa.giroX);
-    const canto = (y: number, z: number): Ponto => [cy + y * cos - z * sen, cz + y * sen + z * cos];
-    faces.push({
-      tipo: caixa.tipo,
-      objeto: caixa.objeto,
-      cantos: [
-        canto(-sy / 2, -sz / 2),
-        canto(sy / 2, -sz / 2),
-        canto(sy / 2, sz / 2),
-        canto(-sy / 2, sz / 2),
-      ],
-    });
+    if (!(Math.abs(x - caixa.centro[0]) <= caixa.tamanho[0] / 2)) continue;
+    faces.push(secao(caixa));
   }
   return faces;
 }
 
+/** Retângulo largura × espessura da caixa, com o giro e o centro dela, visto de +X. */
+function secao(caixa: CaixaDaMontagem): FaceDoCorte {
+  const [, sy, sz] = caixa.tamanho;
+  const [, cy, cz] = caixa.centro;
+  const cos = Math.cos(caixa.giroX);
+  const sen = Math.sin(caixa.giroX);
+  const canto = (y: number, z: number): Ponto => [cy + y * cos - z * sen, cz + y * sen + z * cos];
+  return {
+    tipo: caixa.tipo,
+    objeto: caixa.objeto,
+    cantos: [
+      canto(-sy / 2, -sz / 2),
+      canto(sy / 2, -sz / 2),
+      canto(sy / 2, sz / 2),
+      canto(-sy / 2, sz / 2),
+    ],
+  };
+}
+
 /**
- * Posição X do plano: o centro do cabo guia da primeira estação que tem cabo;
- * sem cabo, o centro da primeira estação; sem estação, o meio do vão.
+ * Estação cortada: a primeira que tem cabo guia; sem cabo, a primeira;
+ * `undefined` se não há estação.
+ */
+export function estacaoDoCorte(g: Geometria): readonly [number, boolean] | undefined {
+  return g.est.find(([, temCabo]) => temCabo) ?? g.est[0];
+}
+
+/**
+ * Posição X do plano: o centro do cabo guia da estação cortada; sem cabo, o
+ * centro da estação; sem estação, o meio do vão.
  */
 export function planoDoCorte(g: Geometria): number {
-  const comCabo = g.est.find(([, temCabo]) => temCabo);
-  if (comCabo !== undefined) return comCabo[0] + g.dx_cabo;
-  const primeira = g.est[0];
-  if (primeira !== undefined) return primeira[0];
-  return g.W / 2;
+  const estacao = estacaoDoCorte(g);
+  if (estacao === undefined) return g.W / 2;
+  return estacao[1] ? estacao[0] + g.dx_cabo : estacao[0];
+}
+
+/**
+ * Corte da estação (D41): a seção exata das peças pelo plano do corte, mais os
+ * cordões da mesma estação projetados nele. Os cordões passam a poucos
+ * milímetros do plano, ao longo do passador; sem a projeção ficariam de fora.
+ * `caixas` são as de `caixasDaMontagem(g, pose)`.
+ */
+export function corteDaEstacao(g: Geometria, caixas: readonly CaixaDaMontagem[]): FaceDoCorte[] {
+  const faces = corteDaMontagem(
+    caixas.filter((c) => !ehCordao(c.tipo)),
+    planoDoCorte(g),
+  );
+  const estacao = estacaoDoCorte(g);
+  if (estacao === undefined) return faces;
+  // Trecho da lâmina que o passador da estação ocupa.
+  const de = estacao[0] - g.anel / 2;
+  const ate = de + g.pass_comp;
+  for (const caixa of caixas) {
+    if (!ehCordao(caixa.tipo)) continue;
+    const x = caixa.centro[0];
+    if (x >= de && x <= ate) faces.push(secao(caixa));
+  }
+  return faces;
 }
 
 /**
@@ -71,7 +106,7 @@ export function volumeDoCorte(g: Geometria): Caixa {
   let z0 = Infinity;
   let z1 = -Infinity;
   for (const pose of [poseFechada(g), poseAberta(), poseRecolhida(g)]) {
-    for (const face of corteDaMontagem(caixasDaMontagem(g, pose), x)) {
+    for (const face of corteDaEstacao(g, caixasDaMontagem(g, pose))) {
       for (const [y, z] of face.cantos) {
         y0 = Math.min(y0, y);
         y1 = Math.max(y1, y);

@@ -33,7 +33,7 @@ import {
 } from "./enquadramento";
 import type { Caixa, NomeDaVista, Vetor, Vista } from "./enquadramento";
 import type { FaceDoCorte } from "./corte";
-import { CORES, envolvente } from "./montagem";
+import { CORES, ehCordao, envolvente } from "./montagem";
 import type { CaixaDaMontagem, TipoDeCaixa } from "./montagem";
 
 /** Vista com nome, ou "enquadrar": mesma direção, conteúdo inteiro no visor. */
@@ -87,7 +87,21 @@ const CAMADA: Readonly<Record<TipoDeCaixa, number>> = {
   passador: 2,
   forro: 3,
   cabo: 4,
+  elevacao: 4,
+  espacamento: 4,
 };
+
+/** Legenda das cores, na ordem em que aparece. Ponteira e passador têm a mesma cor. */
+const LEGENDA: readonly (readonly [TipoDeCaixa, string])[] = [
+  ["forro", "Lâmina"],
+  ["passador", "Ponteira e passador"],
+  ["travessa", "Travessa"],
+  ["perfil", "Perfil U"],
+  ["suporte", "Suporte"],
+  ["cabo", "Cabo guia (fixo)"],
+  ["elevacao", "Cordão de elevação"],
+  ["espacamento", "Cordão de espaçamento"],
+];
 
 /** Teto de caixas desenhadas: muito acima de qualquer configuração dentro dos limites. */
 const MAX_CAIXAS = 50_000;
@@ -184,6 +198,22 @@ export function criarCena(recipiente: HTMLElement, controleDaMontagem?: HTMLElem
     barra.append(controleDaMontagem);
   }
 
+  const legenda = document.createElement("ul");
+  legenda.className = "legenda";
+  legenda.setAttribute("aria-label", "Legenda das cores");
+  legenda.hidden = true;
+  for (const [tipo, nome] of LEGENDA) {
+    const item = document.createElement("li");
+    const amostra = document.createElement("span");
+    amostra.className = "amostra";
+    amostra.setAttribute("aria-hidden", "true");
+    // Cor pela propriedade do elemento (CSSOM), não por atributo `style`: a CSP permite.
+    const [r, g, b] = CORES[tipo].map((v) => Math.round(v * 255));
+    amostra.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+    item.append(amostra, nome);
+    legenda.append(item);
+  }
+
   const aviso = document.createElement("p");
   aviso.className = "vazio";
   aviso.setAttribute("role", "status");
@@ -193,7 +223,7 @@ export function criarCena(recipiente: HTMLElement, controleDaMontagem?: HTMLElem
   const area = document.createElement("div");
   area.className = "tela";
   area.append(tela, aviso);
-  recipiente.replaceChildren(barra, area);
+  recipiente.replaceChildren(barra, legenda, area);
 
   const cena = new Scene();
   cena.background = new Color(COR_FUNDO);
@@ -329,6 +359,7 @@ export function criarCena(recipiente: HTMLElement, controleDaMontagem?: HTMLElem
       // A pose vale para a montagem e para o corte dela.
       controleDaMontagem.hidden = modo === "peca" || caixa === undefined;
     }
+    legenda.hidden = modo === "peca" || caixa === undefined;
     if (caixa !== undefined) {
       const anterior = visao[modo];
       if (modoDaCamera !== modo) {
@@ -558,22 +589,27 @@ export function criarCena(recipiente: HTMLElement, controleDaMontagem?: HTMLElem
       const cores = corte.faces.geometry.getAttribute("color") as BufferAttribute;
       const linhas = corte.contornos.geometry.getAttribute("position") as BufferAttribute;
       const emOrdem = [...faces].sort((a, b) => CAMADA[a.tipo] - CAMADA[b.tipo]);
+      let contornadas = 0;
       emOrdem.forEach((face, i) => {
         // Cores do gerar.py são valores de tela (sRGB).
         cor.setRGB(...CORES[face.tipo], SRGBColorSpace);
+        // Cabo e cordões são finos: o contorno escuro taparia a cor deles.
+        const comContorno = face.tipo !== "cabo" && !ehCordao(face.tipo);
         face.cantos.forEach(([y, z], k) => {
           posicoes.setXYZ(4 * i + k, x, y, z);
           cores.setXYZ(4 * i + k, cor.r, cor.g, cor.b);
+          if (!comContorno) return;
           const [y2, z2] = face.cantos[(k + 1) % 4]!;
-          linhas.setXYZ(8 * i + 2 * k, x, y, z);
-          linhas.setXYZ(8 * i + 2 * k + 1, x, y2, z2);
+          linhas.setXYZ(8 * contornadas + 2 * k, x, y, z);
+          linhas.setXYZ(8 * contornadas + 2 * k + 1, x, y2, z2);
         });
+        if (comContorno) contornadas += 1;
       });
       posicoes.needsUpdate = true;
       cores.needsUpdate = true;
       linhas.needsUpdate = true;
       corte.faces.geometry.setDrawRange(0, faces.length * 6);
-      corte.contornos.geometry.setDrawRange(0, faces.length * 8);
+      corte.contornos.geometry.setDrawRange(0, contornadas * 8);
       corte.caixa = { min: [...volumeDoCorte.min], max: [...volumeDoCorte.max] };
       esconderAviso();
       atualizar();
@@ -622,6 +658,7 @@ export function criarCena(recipiente: HTMLElement, controleDaMontagem?: HTMLElem
       tela.removeEventListener("webglcontextrestored", desenhar);
       barra.removeEventListener("click", aoClicarNaBarra);
       barra.remove();
+      legenda.remove();
       area.remove();
       tirarPeca();
       tirarMontagem();

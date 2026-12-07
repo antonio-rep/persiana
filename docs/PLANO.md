@@ -46,6 +46,7 @@ Pronto quando: dá para configurar uma janela e ler resumo, avisos e custo sem 3
 - [x] F3.2 Lâminas, guias, travessa e cabos como caixas instanciadas (2026-12-06)
 - [x] F3.3 Animação fechada / aberta / recolhida (2026-12-06)
 - [x] F3.4 Corte transversal (2026-12-06)
+- [x] F3.5 Cordões de elevação e de espaçamento na montagem e no corte, com legenda (2026-12-06)
 
 Pronto quando: mexer num campo atualiza a montagem sem travar a tela.
 

@@ -1,7 +1,7 @@
 import "./estilo.css";
 import { criarCena } from "./cena/cena";
 import type { Cena } from "./cena/cena";
-import { corteDaMontagem, planoDoCorte, volumeDoCorte } from "./cena/corte";
+import { corteDaEstacao, planoDoCorte, volumeDoCorte } from "./cena/corte";
 import { T_DA_POSE, avancar, limitarT, poseEm } from "./cena/animacao";
 import type { NomeDaPose } from "./cena/animacao";
 import type { Caixa } from "./cena/enquadramento";
@@ -147,7 +147,7 @@ function desenharMontagem(): boolean {
     const caixas = caixasDaMontagem(montagemAtual.g, poseEm(montagemAtual.g, tDaPose));
     cena?.mostrarMontagem(caixas, montagemAtual.volume);
     cena?.mostrarCorte(
-      corteDaMontagem(caixas, montagemAtual.planoDoCorte),
+      corteDaEstacao(montagemAtual.g, caixas),
       montagemAtual.planoDoCorte,
       montagemAtual.volumeDoCorte,
     );

@@ -196,8 +196,8 @@ describe("corte das janelas de referência", () => {
 
   it("sem faces no plano, o volume acusa em vez de devolver caixa inválida", () => {
     const g = geometriaDe("config.json");
-    // Plano fora de tudo: estação inventada muito além do vão, e nenhuma lâmina.
-    const vazio: Geometria = { ...g, est: [[1e9, false]], n_lam: 0 };
+    // Nada no plano: sem estação (nem cabo, nem cordão), sem lâmina e sem travessa.
+    const vazio: Geometria = { ...g, est: [], n_lam: 0, nt: 0 };
     expect(() => volumeDoCorte(vazio)).toThrow("corte sem faces");
   });
 });

@@ -14,7 +14,19 @@ export type TipoDeCaixa =
   | "suporte"
   | "travessa"
   | "perfil"
-  | "cabo";
+  | "cabo"
+  | "elevacao"
+  | "espacamento";
+
+/**
+ * Cordões de elevação e de espaçamento (D41). Não existem no `montagem.blend`:
+ * saem das medidas de `g`, as mesmas que furam passador e travessa.
+ */
+export const TIPOS_DE_CORDAO: readonly TipoDeCaixa[] = ["elevacao", "espacamento"];
+
+export function ehCordao(tipo: TipoDeCaixa): boolean {
+  return TIPOS_DE_CORDAO.includes(tipo);
+}
 
 export interface CaixaDaMontagem {
   readonly tipo: TipoDeCaixa;
@@ -36,7 +48,7 @@ export interface Pose {
   readonly subida: number;
 }
 
-/** Cores de `montar()` do gerar.py (RGB de 0 a 1). */
+/** Cores de `montar()` do gerar.py (RGB de 0 a 1); as dos cordões são daqui (D41). */
 export const CORES: Readonly<Record<TipoDeCaixa, Vetor>> = {
   forro: [0.93, 0.93, 0.9],
   ponteira: [0.25, 0.45, 0.7],
@@ -45,6 +57,8 @@ export const CORES: Readonly<Record<TipoDeCaixa, Vetor>> = {
   travessa: [0.8, 0.5, 0.2],
   perfil: [0.7, 0.72, 0.75],
   cabo: [0.8, 0.2, 0.2],
+  elevacao: [0.0, 0.5, 0.45],
+  espacamento: [0.5, 0.25, 0.65],
 };
 
 export function poseFechada(g: Geometria): Pose {
@@ -113,6 +127,92 @@ function naLamina(
     centro: [(x0 + x1) / 2, 0, z],
     giroX: angulo,
   };
+}
+
+/**
+ * Trecho reto de cordão no plano `x`, do ponto `a` ao ponto `b` (cada um
+ * [y, z]): caixa fina de seção `diametro`, girada em torno de X.
+ */
+function trecho(
+  tipo: TipoDeCaixa,
+  objeto: number,
+  x: number,
+  diametro: number,
+  a: readonly [number, number],
+  b: readonly [number, number],
+): CaixaDaMontagem {
+  const dy = b[0] - a[0];
+  const dz = b[1] - a[1];
+  return {
+    tipo,
+    objeto,
+    tamanho: [diametro, diametro, Math.hypot(dy, dz)],
+    centro: [x, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
+    // O eixo Z da caixa, girado, aponta de `a` para `b`.
+    giroX: Math.atan2(-dy, dz),
+  };
+}
+
+/** Roldana de saída dos cordões de elevação: distância do início da travessa (gerar.py). */
+const X_DA_SAIDA = 4;
+
+/**
+ * Cordões (D41). Elevação: um por estação, vertical, do nó sob a lâmina de
+ * baixo ao fundo da travessa, mais a descida junto ao batente. Espaçamento:
+ * dois por estação, de fenda em fenda nas orelhas dos passadores e daí ao
+ * olhal da travessa.
+ */
+function cordoes(g: Geometria, angulo: number, subida: number): CaixaDaMontagem[] {
+  const caixas: CaixaDaMontagem[] = [];
+  if (g.est.length === 0) return caixas;
+  const re = g.cord_elev / 2;
+  const zNo = alturaDaLamina(g, 0, subida) - g.tp / 2;
+  g.est.forEach(([x], k) => {
+    const xc = x + g.dx_cord;
+    caixas.push(
+      fixa("elevacao", k, xc - re, xc + re, g.y_cord - re, g.y_cord + re, zNo, g.z_tr),
+    );
+  });
+  const xs = g.xtr0 + X_DA_SAIDA;
+  caixas.push(
+    fixa("elevacao", g.est.length, xs - re, xs + re, g.y_saida - re, g.y_saida + re, 0, g.z_tr),
+  );
+
+  const cos = Math.cos(angulo);
+  const sen = Math.sin(angulo);
+  g.est.forEach(([x], k) => {
+    [1, -1].forEach((lado, j) => {
+      const objeto = 2 * k + j;
+      // Fenda da orelha: a `r_cord` do eixo da lâmina, girando com ela.
+      const y = lado * g.r_cord * cos;
+      const dz = lado * g.r_cord * sen;
+      for (let i = 0; i + 1 < g.n_lam; i++) {
+        caixas.push(
+          trecho(
+            "espacamento",
+            objeto,
+            x,
+            g.cord_esp,
+            [y, alturaDaLamina(g, i, subida) + dz],
+            [y, alturaDaLamina(g, i + 1, subida) + dz],
+          ),
+        );
+      }
+      if (g.n_lam > 0) {
+        caixas.push(
+          trecho(
+            "espacamento",
+            objeto,
+            x,
+            g.cord_esp,
+            [y, alturaDaLamina(g, g.n_lam - 1, subida) + dz],
+            [lado * g.r_cord, g.z_tr],
+          ),
+        );
+      }
+    });
+  });
+  return caixas;
 }
 
 /** Todas as caixas da persiana montada, na pose dada. */
@@ -205,6 +305,7 @@ export function caixasDaMontagem(g: Geometria, pose: Pose): CaixaDaMontagem[] {
       passador += 1;
     }
   }
+  caixas.push(...cordoes(g, angulo, subida));
   return caixas;
 }
 

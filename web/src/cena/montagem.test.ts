@@ -13,6 +13,7 @@ import {
   CORES,
   alturaDaLamina,
   caixasDaMontagem,
+  ehCordao,
   envolvente,
   envolventeDaCaixa,
   poseAberta,
@@ -118,7 +119,12 @@ describe.each(CASOS)("%s contra saida/%s/montagem.blend", (arquivo, janela) => {
     const semTipo = new Set(objetos.filter((o) => tipoDaPeca(o.peca) === undefined).map((o) => o.peca));
     expect([...semTipo]).toEqual(["eixo"]);
     const daReferencia = new Set(objetos.map((o) => tipoDaPeca(o.peca)).filter((t) => t !== undefined));
-    const daAplicacao = new Set(caixasDaMontagem(g, poseFechada(g)).map((c) => c.tipo));
+    // Os cordões são da aplicação: o montagem.blend não os tem (D41).
+    const daAplicacao = new Set(
+      caixasDaMontagem(g, poseFechada(g))
+        .map((c) => c.tipo)
+        .filter((t) => !ehCordao(t)),
+    );
     expect([...daAplicacao].sort()).toEqual([...daReferencia].sort());
   });
 
@@ -243,7 +249,9 @@ describe("caixasDaMontagem", () => {
 
   it("só o que está na lâmina gira; o resto fica parado em qualquer pose", () => {
     const fixos = (pose: Pose) =>
-      caixasDaMontagem(g, pose).filter((c) => !["forro", "ponteira", "passador"].includes(c.tipo));
+      caixasDaMontagem(g, pose).filter(
+        (c) => !["forro", "ponteira", "passador"].includes(c.tipo) && !ehCordao(c.tipo),
+      );
     expect(fixos(poseFechada(g))).toEqual(fixos(poseRecolhida(g)));
     for (const c of fixos(poseFechada(g))) expect(c.giroX).toBe(0);
     for (const c of caixasDaMontagem(g, poseFechada(g))) {
