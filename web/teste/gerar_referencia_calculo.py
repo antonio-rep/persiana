@@ -43,6 +43,26 @@ DIRIGIDOS = [
     ("pino acima de tp - 1", {("ponteira", "pino_diametro"): 9.01}),
     ("sem cabos", {("vao", "cabos"): 0}),
     ("sem dilatacao", {("lamina", "variacao_temperatura_c"): 0}),
+    # Parte 2: guia, suporte, fixacao, travessa.
+    ("pino folgado no perfil U (aviso)", {("guia", "perfil_largura"): 13}),
+    ("folga do pino no limite de 1.0 (sem aviso)", {("guia", "perfil_largura"): 12}),
+    ("pino justo demais no perfil U", {("guia", "perfil_largura"): 10.4}),
+    ("folga do pino no limite de 0.25", {("guia", "perfil_largura"): 10.5}),
+    ("pino curto para a dilatacao", {("ponteira", "pino_comprimento"): 12}),
+    ("pino encosta no fundo do canal", {("guia", "perfil_altura"): 14}),
+    ("afastamento abaixo do minimo", {("fixacao", "afastamento_nominal"): 4}),
+    ("afastamento no minimo", {("fixacao", "afastamento_nominal"): 4.5}),
+    ("porca alta para o fundo do suporte", {("fixacao", "porca_altura"): 8, ("guia", "suporte_fundo"): 3}),
+    ("perfil raso para a lingua da travessa", {
+        ("guia", "perfil_altura"): 14, ("guia", "perfil_parede"): 3, ("guia", "perfil_largura"): 15.5,
+        ("ponteira", "pino_diametro"): 9, ("ponteira", "pino_comprimento"): 8,
+        ("lamina", "variacao_temperatura_c"): 0}),
+    ("travessa baixa para o tambor", {("travessa", "altura"): 44}),
+    ("travessa na altura minima do tambor", {("travessa", "altura"): 45}),
+    ("cordoes de elevacao cruzam o de inclinacao", {("cordoes", "elevacao_diametro"): 4, ("lamina", "largura"): 80}),
+    ("cordao de elevacao grosso sem cruzar", {("cordoes", "elevacao_diametro"): 4}),
+    ("lamina estreita para a travessa", {("lamina", "largura"): 40}),
+    ("parede da travessa mais grossa que o piso", {("travessa", "parede"): 6, ("travessa", "altura"): 60}),
 ]
 
 

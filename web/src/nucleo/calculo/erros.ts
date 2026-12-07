@@ -8,7 +8,21 @@
 export type CodigoErroCalculo =
   | "lmax_maior_que_mesa"
   | "casca_do_forro_grossa"
-  | "pino_grosso_para_ponteira";
+  | "pino_grosso_para_ponteira"
+  // parte 2: guia, suporte, fixação
+  | "pino_justo_no_perfil"
+  | "pino_curto_para_dilatacao"
+  | "pino_encosta_no_fundo"
+  | "afastamento_pequeno"
+  | "porca_alta_para_suporte"
+  // parte 2: travessa
+  | "perfil_raso_para_lingua"
+  | "travessa_baixa_para_tambor"
+  | "cordoes_se_cruzam"
+  | "lamina_estreita_para_travessa";
+
+/** Um código por `aviso()` do gerar.py. */
+export type CodigoAviso = "pino_folgado_no_perfil";
 
 export class ErroDeCalculo extends Error {
   readonly codigo: CodigoErroCalculo;
@@ -21,7 +35,7 @@ export class ErroDeCalculo extends Error {
 }
 
 export interface Aviso {
-  codigo: string;
+  codigo: CodigoAviso;
   mensagem: string;
 }
 

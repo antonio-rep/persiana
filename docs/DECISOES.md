@@ -207,4 +207,5 @@ Uma entrada por decisão. Não apagar: decisão revista ganha entrada nova que c
 - **`math.radians`** portado como `graus * (Math.PI / 180)`, mesma conta do CPython.
 - **Fluxo ligado de ponta a ponta:** a página envia a configuração no pedido; o worker valida (`validarConfig`), calcula e gera a ponteira com `medidasDaPonteira(g)`. Configuração inválida ou incoerente volta como mensagem de erro. `CONFIG_PADRAO` (`config-padrao.ts`) é cópia de `config_janela_233x144.json`, conferida por teste.
 - **Divisão do resto, conferida lendo a função inteira:** F1.4 = linhas 207-287, F1.5 = 289-363, F1.6 = 365-421. Cada parte só usa o que as anteriores calculam. Faltam 106 dos 159 campos de `g`.
-
+- **F1.4 fechada (2026-12-06):** partes 2a (`calculo/guia.ts`, linhas 207-249) e 2b (`calculo/travessa.ts`, linhas 251-287). 111 dos 159 campos de `g` iguais ao Python em 86 casos (38 completos); 12 verificações de erro e 1 aviso com código, cada um coberto por pelo menos um caso; avisos comparados em código e ordem; números das mensagens conferidos em 5 casos. Referência ganhou 16 casos dirigidos (limites exatos: aceita no limite, recusa um passo depois).
+- **Mensagens da aplicação** trocam ">=" por "pelo menos" e levam acento; o número é o mesmo do Python (`toFixed(1)` no lugar de `:.1f`, `Math.ceil` no lugar de `math.ceil`).
