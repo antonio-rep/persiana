@@ -74,6 +74,26 @@ VARIACOES = [
     ("impressora grande", BASE, {"impressora": {"mesa": 400, "comprimento_max_peca": 380}}),
 ]
 
+# Configuracoes que o calcular() aceita e o passador() recusa (a placa dos
+# rasgos nao cabe na lamina). Achadas por varredura; ver D45.
+_BASE_DA_RECUSA = {
+    "ponteira": {"pino_diametro": 5},
+    "guia": {"perfil_largura": 8, "perfil_altura": 30},
+}
+RECUSAS = [
+    ("rasgos nao cabem: lamina de 100 x 11 a 75 graus, cabo de 4", BASE,
+     {**_BASE_DA_RECUSA,
+      "lamina": {"largura": 100, "espessura": 11, "angulo_fechada_graus": 75, "casca_mm": 0.2,
+                 "sobreposicao_min": 1, "regua_largura": 500, "variacao_temperatura_c": 0},
+      "cordoes": {"elevacao_diametro": 1.5}, "cabo": {"diametro": 4}, "folgas": {"encaixe": 0.05}}),
+    ("rasgos nao cabem: lamina de 105 x 15 a 80 graus, cabo de 4", BASE,
+     {**_BASE_DA_RECUSA,
+      "lamina": {"largura": 105, "espessura": 15, "angulo_fechada_graus": 80, "casca_mm": 0.2,
+                 "sobreposicao_min": 1, "regua_largura": 500, "variacao_temperatura_c": 0},
+      "cordoes": {"elevacao_diametro": 1.5}, "cabo": {"diametro": 4}, "folgas": {"encaixe": 0.6},
+      "travessa": {"altura": 60}}),
+]
+
 
 def sha256(caminho):
     """sha256 do texto com fim de linha LF: o git pode entregar CRLF ou LF."""
@@ -162,6 +182,39 @@ def principal():
         limpar(trabalho)
         print(f"VARIACAO: {nome}: {len(registro)} pecas")
 
+    # Recusas: o calcular() passa e o passador() chama erro().
+    recusas = []
+    mensagens = []
+    erro_original = gerar["erro"]
+
+    def erro_registrado(mensagem):
+        mensagens.append(mensagem)
+        raise SystemExit(1)
+
+    for nome, arquivo, trocas in RECUSAS:
+        c = config_de(gerar, arquivo, trocas, nome)
+        gerar["AVISOS"].clear()
+        try:
+            g = gerar["calcular"](c)
+        except SystemExit:
+            raise SystemExit(f"{nome}: o calcular() recusou; esta lista e so para recusas do passador()")
+        mensagens.clear()
+        gerar["erro"] = erro_registrado
+        try:
+            gerar["passador"](g)
+        except SystemExit:
+            pass
+        else:
+            raise SystemExit(f"{nome}: o passador() aceitou esta configuracao")
+        finally:
+            gerar["erro"] = erro_original
+        if len(mensagens) != 1:
+            raise SystemExit(f"{nome}: o passador() parou sem mensagem de erro")
+        recusas.append({"nome": nome, "partida": arquivo, "config": c, "peca": "passador",
+                        "mensagem": mensagens[0]})
+        limpar(trabalho)
+        print(f"RECUSA: {nome}: {mensagens[0]}")
+
     if sha256(GERAR) != hash_antes:
         raise SystemExit("gerar.py mudou durante a execucao")
     saida = {
@@ -170,6 +223,7 @@ def principal():
         "segmentos": gerar["SEGMENTOS"],
         "casas": CASAS,
         "variacoes": variacoes,
+        "recusas": recusas,
     }
     with open(SAIDA, "w", encoding="utf-8", newline="\n") as arquivo:
         json.dump(saida, arquivo, ensure_ascii=False, separators=(",", ":"))

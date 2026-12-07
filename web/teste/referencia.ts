@@ -211,12 +211,23 @@ export interface VariacaoDePecas {
   pecas: Record<string, PecaDeReferencia>;
 }
 
+export interface RecusaDePeca {
+  nome: string;
+  partida: string;
+  config: unknown;
+  peca: string;
+  /** Mensagem do `erro()` do gerar.py (sem acentos, como ele escreve). */
+  mensagem: string;
+}
+
 export interface ReferenciaDePecas {
   sha256_gerar_py: string;
   blender: string;
   segmentos: number;
   casas: number;
   variacoes: VariacaoDePecas[];
+  /** Configurações que o `calcular()` aceita e a função da peça recusa com `erro()`. */
+  recusas: RecusaDePeca[];
 }
 
 /**

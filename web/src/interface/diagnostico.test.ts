@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { lerConfigDeReferencia, lerReferenciaDeCalculo } from "../../teste/referencia";
+import {
+  lerConfigDeReferencia,
+  lerReferenciaDeCalculo,
+  lerReferenciaDePecas,
+} from "../../teste/referencia";
 import { calcular } from "../nucleo/calcular";
 import { CONFIG_PADRAO } from "../nucleo/config-padrao";
 import { validarConfig } from "../nucleo/validacao";
 import {
+  CAMPOS_DOS_RASGOS_SEM_ESPACO,
   CAMPOS_DO_AVISO,
   CAMPOS_DO_ERRO,
+  TEXTO_DOS_RASGOS_SEM_ESPACO,
   contagemDeErros,
   diagnosticar,
   errosPorSecao,
@@ -201,5 +207,55 @@ describe("apoio à interface", () => {
     const calculo = diagnosticar(entradaCom({ "ponteira.pino_diametro": "9,5" }));
     expect(Object.fromEntries(errosPorSecao(calculo))).toEqual({ ponteira: 2, lamina: 1 });
     expect(errosPorSecao(diagnosticar(entradaCom({}))).size).toBe(0);
+  });
+});
+
+describe("recusa dos rasgos do passador (D45)", () => {
+  const referencia = lerReferenciaDePecas();
+
+  it("aponta só campos que existem no formulário, sem repetir", () => {
+    expect(new Set(CAMPOS_DOS_RASGOS_SEM_ESPACO).size).toBe(CAMPOS_DOS_RASGOS_SEM_ESPACO.length);
+    for (const campo of CAMPOS_DOS_RASGOS_SEM_ESPACO) {
+      expect(nomesDosCampos.has(campo), campo).toBe(true);
+    }
+  });
+
+  it.each(referencia.recusas.map((r) => [r.nome, r] as const))(
+    "%s: o cálculo passa, mas o diagnóstico acusa erro e não entrega g",
+    (_nome, recusa) => {
+      const validada = validarConfig(recusa.config);
+      if (!validada.ok) throw new Error("config da recusa inválida");
+      expect(calcular(validada.config).ok).toBe(true);
+
+      const d = diagnosticar(recusa.config);
+      expect(d.config).toEqual(validada.config);
+      expect(d.g).toBeUndefined();
+      expect(d.problemas[0]).toEqual({
+        tipo: "erro",
+        texto: TEXTO_DOS_RASGOS_SEM_ESPACO,
+        campos: CAMPOS_DOS_RASGOS_SEM_ESPACO,
+      });
+      expect(d.problemas.filter((p) => p.tipo === "erro")).toHaveLength(1);
+      expect([...d.envolvidos].sort()).toEqual([...CAMPOS_DOS_RASGOS_SEM_ESPACO].sort());
+      expect(d.porCampo.size).toBe(0);
+      // Os avisos do cálculo continuam na lista, depois do erro.
+      const avisos = calcular(validada.config).avisos.length;
+      expect(d.problemas).toHaveLength(1 + avisos);
+    },
+  );
+
+  it.each(referencia.variacoes.map((v) => [v.nome, v] as const))(
+    "%s: configuração que o gerar.py gera inteira não é acusada",
+    (_nome, variacao) => {
+      const d = diagnosticar(variacao.config);
+      expect(d.g).toBeDefined();
+      expect(d.problemas.every((p) => p.tipo === "aviso")).toBe(true);
+    },
+  );
+
+  it("o texto diz o que fazer e cita os dois rasgos", () => {
+    expect(TEXTO_DOS_RASGOS_SEM_ESPACO).toMatch(/cordão de elevação/);
+    expect(TEXTO_DOS_RASGOS_SEM_ESPACO).toMatch(/cabo guia/);
+    expect(TEXTO_DOS_RASGOS_SEM_ESPACO).toMatch(/aumente a largura/);
   });
 });

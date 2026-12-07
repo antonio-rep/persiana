@@ -19,6 +19,12 @@ import {
 } from "./interface/avisos-de-projeto";
 import { criarControleDePose } from "./interface/controle-de-pose";
 import { diagnosticar } from "./interface/diagnostico";
+import {
+  PECA_INICIAL,
+  ROTULO_DA_PECA,
+  criarEscolhaDePeca,
+  textoDeGerando,
+} from "./interface/escolha-de-peca";
 import type { Diagnostico } from "./interface/diagnostico";
 import { criarFormulario } from "./interface/formulario";
 import { guardar, lerGuardado } from "./interface/guarda";
@@ -49,7 +55,7 @@ titulo.textContent = `Persiana 3D — esquema ${VERSAO_ESQUEMA}`;
 const estado = document.createElement("p");
 estado.id = "estado-geometria";
 estado.setAttribute("role", "status");
-estado.textContent = "Gerando ponteira…";
+estado.textContent = textoDeGerando(PECA_INICIAL);
 const estadoDoProjeto = document.createElement("p");
 estadoDoProjeto.id = "estado-projeto";
 estadoDoProjeto.setAttribute("role", "status");
@@ -75,9 +81,14 @@ seletor.accept = ".json,application/json";
 seletor.hidden = true;
 seletor.tabIndex = -1;
 seletor.setAttribute("aria-hidden", "true");
+/** Configuração válida da tela, para pedir outra peça sem mexer no formulário. */
+let configDaPeca: Config | undefined;
+const escolhaDePeca = criarEscolhaDePeca(() => {
+  if (configDaPeca !== undefined) pedirPeca(configDaPeca);
+});
 const acoes = document.createElement("div");
 acoes.className = "acoes";
-acoes.append(botaoAbrir, botaoSalvar, botaoStl, seletor);
+acoes.append(botaoAbrir, botaoSalvar, escolhaDePeca.elemento, botaoStl, seletor);
 barra.append(titulo, estado, estadoDoProjeto, acoes);
 
 const painel = document.createElement("aside");
@@ -261,7 +272,7 @@ worker.addEventListener("message", (evento: MessageEvent<unknown>) => {
   pecaAtual = { nome: resposta.peca, malha };
   botaoStl.disabled = false;
   avisar(
-    `${resposta.peca}: ${(resposta.volume / 1000).toFixed(2).replace(".", ",")} cm³, ` +
+    `${ROTULO_DA_PECA[resposta.peca]}: ${(resposta.volume / 1000).toFixed(2).replace(".", ",")} cm³, ` +
       `${resposta.indices.length / 3} triângulos, ` +
       `${resposta.milissegundos.toFixed(0)} ms`,
   );
@@ -274,11 +285,12 @@ worker.addEventListener("error", (evento) => {
 function pedirPeca(config: Config): void {
   idDoPedido += 1;
   invalidarPeca();
-  avisar("Gerando ponteira…");
+  const peca = escolhaDePeca.valor();
+  avisar(textoDeGerando(peca));
   const pedido: Pedido = {
     tipo: "peca",
     id: idDoPedido,
-    peca: "ponteira",
+    peca,
     config: { ...config },
   };
   worker.postMessage(pedido);
@@ -294,6 +306,7 @@ function aplicar(entrada: Record<string, unknown>): Diagnostico {
     // Pedido em curso deixa de interessar: a configuração na tela não é mais a dele.
     idDoPedido += 1;
     invalidarPeca();
+    configDaPeca = undefined;
     pararAnimacao();
     montagemAtual = undefined;
     // Montagem ou peça de outra configuração ao lado do formulário induz a erro (D38).
@@ -321,6 +334,7 @@ function aplicar(entrada: Record<string, unknown>): Diagnostico {
     );
   }
   desenharMontagem();
+  configDaPeca = diagnostico.config;
   pedirPeca(diagnostico.config);
   return diagnostico;
 }

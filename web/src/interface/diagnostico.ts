@@ -3,6 +3,7 @@
  * que a interface mostra (texto por campo, lista de problemas, campos
  * envolvidos). Sem DOM. Ver D33.
  */
+import { rasgosDoPassador } from "../geometria/rasgos";
 import { calcular } from "../nucleo/calcular";
 import type { Geometria } from "../nucleo/calcular";
 import type { CodigoAviso, CodigoErroCalculo } from "../nucleo/calculo/erros";
@@ -50,6 +51,23 @@ export const CAMPOS_DO_AVISO: Readonly<Record<CodigoAviso, readonly string[]>> =
   mais_fundo_que_o_vao: ["vao.profundidade"],
 };
 
+/**
+ * Recusa que no gerar.py nasce em `passador()`, depois do cálculo, e derruba a
+ * geração inteira: a placa dos rasgos do cordão de elevação e do cabo não cabe
+ * na largura da lâmina (D45).
+ */
+export const TEXTO_DOS_RASGOS_SEM_ESPACO =
+  "Lâmina estreita demais para os rasgos do cordão de elevação e do cabo guia no passador: " +
+  "aumente a largura da lâmina, ou reduza o ângulo de fechamento, a espessura da lâmina, " +
+  "o cordão de elevação ou o cabo.";
+export const CAMPOS_DOS_RASGOS_SEM_ESPACO: readonly string[] = [
+  "lamina.largura",
+  "lamina.angulo_fechada_graus",
+  "lamina.espessura",
+  "cordoes.elevacao_diametro",
+  "cabo.diametro",
+];
+
 /** Nome do campo de texto `nome` nos mapas deste módulo. */
 export const CAMPO_NOME = "nome";
 
@@ -69,7 +87,7 @@ export interface Diagnostico {
   readonly envolvidos: ReadonlySet<string>;
   /** Presente quando todos os campos são válidos. */
   readonly config: Config | undefined;
-  /** Presente quando o cálculo terminou: há persiana para mostrar. */
+  /** Presente quando o cálculo terminou e as peças saem: há persiana para mostrar. */
   readonly g: Geometria | undefined;
 }
 
@@ -174,6 +192,23 @@ export function diagnosticar(entrada: unknown): Diagnostico {
       ],
       porCampo: new Map(),
       envolvidos: new Set(envolvidos),
+      config,
+      g: undefined,
+    };
+  }
+  // O cálculo fechou, mas uma peça pode não sair: conferir antes de mostrar a persiana.
+  if (!rasgosDoPassador(calculo.g).ok) {
+    return {
+      problemas: [
+        {
+          tipo: "erro",
+          texto: TEXTO_DOS_RASGOS_SEM_ESPACO,
+          campos: CAMPOS_DOS_RASGOS_SEM_ESPACO,
+        },
+        ...avisos,
+      ],
+      porCampo: new Map(),
+      envolvidos: new Set(CAMPOS_DOS_RASGOS_SEM_ESPACO),
       config,
       g: undefined,
     };
