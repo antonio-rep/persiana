@@ -6,7 +6,16 @@
  */
 
 /** Peças que o worker sabe gerar. Cresce na fase 4. */
-export const PECAS = ["ponteira", "passador", "tambor", "roldana", "sapata", "cunho"] as const;
+export const PECAS = [
+  "ponteira",
+  "passador",
+  "suporte_guia",
+  "tambor",
+  "roldana",
+  "sapata",
+  "cunho",
+  "teste_suporte",
+] as const;
 export type NomePeca = (typeof PECAS)[number];
 
 export interface PedidoPeca {

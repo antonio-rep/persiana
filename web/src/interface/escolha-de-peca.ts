@@ -14,6 +14,8 @@ export const ROTULO_DA_PECA: Readonly<Record<NomePeca, string>> = {
   roldana: "Roldana",
   sapata: "Sapata",
   cunho: "Cunho",
+  suporte_guia: "Suporte da guia",
+  teste_suporte: "Teste do suporte",
 };
 
 /** Peça com que a página abre. */

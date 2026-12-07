@@ -59,7 +59,7 @@ Depende do protótipo físico (ver `PENDENCIAS.md`, P3).
 - [x] F4.2 Ponteira (2026-12-07)
 - [x] F4.3 Passador (inclui `faixa_rasgo`) (2026-12-07)
 - [x] F4.4 Roldana, tambor, sapata, cunho (2026-12-07)
-- [ ] F4.5 Suporte da guia
+- [x] F4.5 Suporte da guia (2026-12-07)
 - [ ] F4.6 Travessa (pontas, estações, orelhas) e emenda
 - [ ] F4.7 Teste por peça: estanque; volume e caixa envolvente dentro de tolerância do STL do Blender
 - [ ] F4.8 Gabarito de corte do forro (peça nova, não existe no `gerar.py`): bloco de uns 150 mm que desliza pela régua, com batente na borda e fenda de estilete (cerca de 0,7 mm) a `lamina.largura` do batente. Antes do código, decidir e registrar em `docs/DECISOES.md`: corte das duas cascas do forro oco (virar a régua ou lâmina passante), linha de corte sobre nervura, segunda tira quando a régua não tem o dobro da largura, e a sequência de cortes: a lista de peças manda tirar o macho e a aba de pregar, então são três cortes por régua e a borda de fábrica não serve de referência final para as duas tiras. Sem STL do Blender para comparar: teste próprio (estanque, cabe na mesa, distância batente-fenda igual a `lamina.largura`)

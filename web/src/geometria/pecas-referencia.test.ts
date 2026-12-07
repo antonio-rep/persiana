@@ -25,6 +25,8 @@ const FORMAS_MINIMAS: Readonly<Record<NomePeca, number>> = {
   roldana: 1,
   sapata: 2,
   cunho: 1,
+  suporte_guia: 5,
+  teste_suporte: 5,
 };
 
 describe("referência de peças", () => {

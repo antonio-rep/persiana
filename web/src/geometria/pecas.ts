@@ -8,6 +8,7 @@ import { medidasDaPonteira, ponteira } from "./ponteira";
 import type { NomePeca } from "./protocolo";
 import { camposDaRoldana, roldana } from "./roldana";
 import { camposDaSapata, sapata } from "./sapata";
+import { camposDoSuporte, suporteGuia, testeDoSuporte } from "./suporte-guia";
 import { camposDoTambor, tambor } from "./tambor";
 
 export interface PecaGerada extends MalhaIndexada {
@@ -30,6 +31,10 @@ function construirPeca(m: ManifoldToplevel, peca: NomePeca, g: Geometria): Manif
       return sapata(m, camposDaSapata(g));
     case "cunho":
       return cunho(m);
+    case "suporte_guia":
+      return suporteGuia(m, camposDoSuporte(g));
+    case "teste_suporte":
+      return testeDoSuporte(m, camposDoSuporte(g));
   }
 }
 
