@@ -121,9 +121,24 @@ export const CAMPOS_DO_GABARITO_DE_PASSO: readonly string[] = [
   "folgas.encaixe",
 ];
 
+/** Campos que decidem se o batente de ponta da tira sai (D52). */
+export const CAMPOS_DO_BATENTE: readonly string[] = [
+  "lamina.largura",
+  "impressora.comprimento_max_peca",
+];
+
+/** Campos que decidem se o berço do passador sai (D52). */
+export const CAMPOS_DO_BERCO: readonly string[] = [
+  "lamina.largura",
+  "passador.orelha",
+  "impressora.comprimento_max_peca",
+];
+
 const GABARITO_NO_TEXTO: Readonly<Record<NomeGabarito, { nome: string; campos: readonly string[] }>> = {
   gabarito_corte: { nome: "gabarito de corte do forro", campos: CAMPOS_DO_GABARITO_DE_CORTE },
   gabarito_passo: { nome: "gabarito de passo dos cordões", campos: CAMPOS_DO_GABARITO_DE_PASSO },
+  gabarito_batente: { nome: "batente de ponta da tira", campos: CAMPOS_DO_BATENTE },
+  gabarito_berco: { nome: "berço do passador", campos: CAMPOS_DO_BERCO },
 };
 
 export function textoDoGabaritoRecusado(gabarito: NomeGabarito, motivo: string): string {
@@ -144,17 +159,60 @@ export function textoDoPente(g: Pick<Geometria, "n" | "passo">): string {
   );
 }
 
+/** Milímetros com uma casa, sem zero à direita, com vírgula. */
+function mm(valor: number): string {
+  return escreverNumero(Number(valor.toFixed(1)));
+}
+
+/**
+ * Lembrete mostrado com o batente de ponta: quantos imprimir e a que distância
+ * um do outro (D52).
+ */
+export function textoDoBatente(g: Pick<Geometria, "Lf">): string {
+  return (
+    "Imprima 2 e parafuse numa tábua reta, um em cada ponta da tira. A face onde a ponta encosta, " +
+    "no da esquerda, é a origem das posições dos berços. O outro fica com a face a " +
+    `${mm(g.Lf)} mm da primeira: a tira cortada certa entra justa entre os dois.`
+  );
+}
+
+/**
+ * Posição de cada passador na tira: da ponta esquerda até a fenda dos cordões,
+ * a mesma conta da lista de corte do gerar.py.
+ */
+export function posicoesDosPassadores(g: Pick<Geometria, "est" | "xe" | "pf">): number[] {
+  return g.est.map(([x]) => x - g.xe - g.pf - 0.5);
+}
+
+/**
+ * Lembrete mostrado com o berço: quantos imprimir, a posição de cada um na
+ * tábua e o sentido do passador (D52).
+ */
+export function textoDoBerco(g: Pick<Geometria, "est" | "xe" | "pf">): string {
+  const posicoes = posicoesDosPassadores(g);
+  return (
+    `Imprima ${posicoes.length}, um por estação. Parafuse na tábua com a fenda do topo a ` +
+    `${posicoes.map(mm).join(", ")} mm da face do batente da esquerda. Encaixe as orelhas do ` +
+    "passador nos bolsos com as placas dos rasgos para o lado oposto a esse batente, cole e " +
+    "tire a tira para cima."
+  );
+}
+
 /** Lembrete de uso da peça mostrada; vazio para as peças que não têm. */
 export function lembreteDaPeca(
   peca: NomePeca,
   config: Config,
-  g: Pick<Geometria, "n" | "passo">,
+  g: Pick<Geometria, "n" | "passo" | "Lf" | "est" | "xe" | "pf">,
 ): string {
   switch (peca) {
     case "gabarito_corte":
       return textoDasNervuras(config.gabaritos.apara_forro, config.lamina.largura);
     case "gabarito_passo":
       return textoDoPente(g);
+    case "gabarito_batente":
+      return textoDoBatente(g);
+    case "gabarito_berco":
+      return textoDoBerco(g);
     default:
       return "";
   }

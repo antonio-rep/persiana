@@ -23,7 +23,12 @@ export const PECAS_DO_GERAR_PY = [
 ] as const;
 
 /** Gabaritos: peças só da aplicação web, sem referência no gerar.py (D50). */
-export const GABARITOS = ["gabarito_corte", "gabarito_passo"] as const;
+export const GABARITOS = [
+  "gabarito_corte",
+  "gabarito_passo",
+  "gabarito_batente",
+  "gabarito_berco",
+] as const;
 export type NomeGabarito = (typeof GABARITOS)[number];
 
 /** Tudo que o worker sabe gerar: primeiro as peças da persiana, depois os gabaritos. */

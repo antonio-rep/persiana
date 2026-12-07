@@ -4,7 +4,13 @@ import type { Config } from "../nucleo/config";
 import { cunho } from "./cunho";
 import { gabaritoDeCorte } from "./gabarito-corte";
 import { gabaritoDePasso } from "./gabarito-passo";
-import { camposDoGabaritoDeCorte, camposDoGabaritoDePasso } from "./gabaritos";
+import { batenteDePonta, bercoDoPassador } from "./gabarito-posicao";
+import {
+  camposDoBatente,
+  camposDoBerco,
+  camposDoGabaritoDeCorte,
+  camposDoGabaritoDePasso,
+} from "./gabaritos";
 import { malhaParaImprimir } from "./malha";
 import type { MalhaIndexada } from "./malha";
 import { camposDoPassador, passador } from "./passador";
@@ -39,6 +45,10 @@ function construirPeca(
       return gabaritoDeCorte(m, camposDoGabaritoDeCorte(g, gabaritos));
     case "gabarito_passo":
       return gabaritoDePasso(m, camposDoGabaritoDePasso(g));
+    case "gabarito_batente":
+      return batenteDePonta(m, camposDoBatente(g));
+    case "gabarito_berco":
+      return bercoDoPassador(m, camposDoBerco(g));
     case "travessa": {
       // O número vem de fora: só vale o de um grupo que esta configuração tem.
       const grupo = segmentosDaTravessa(g).grupos.find((x) => x.segmento === pedida.segmento);

@@ -297,13 +297,10 @@ describe("gabaritosDaConfiguracao", () => {
 
   it("um gabarito de corte quando dá para fazer; peça que o protocolo aceita", () => {
     const r = gabaritosDaConfiguracao(g, { apara_forro: 15 });
-    expect(r).toEqual({
-      pecas: [
-        { arquivo: "gabarito_corte", quantidade: 1 },
-        { arquivo: "gabarito_passo", quantidade: 2 },
-      ],
-      recusados: [],
-    });
+    // Os outros gabaritos têm teste próprio; aqui, só o de corte, que vem primeiro.
+    expect(r.recusados).toEqual([]);
+    expect(r.pecas[0]).toEqual({ arquivo: "gabarito_corte", quantidade: 1 });
+    expect(r.pecas.filter((p) => p.arquivo === "gabarito_corte")).toHaveLength(1);
     const pedida = pedidaDaLista(r.pecas[0]!);
     expect(pedida).toEqual({ peca: "gabarito_corte" });
     expect(arquivoDaPedida(pedida)).toBe("gabarito_corte");
@@ -312,8 +309,8 @@ describe("gabaritosDaConfiguracao", () => {
 
   it("recusado com motivo quando não dá, sem peça na lista", () => {
     const r = gabaritosDaConfiguracao({ ...g, c: 40 }, { apara_forro: 42 });
-    // O outro gabarito não depende do que recusou este: continua na lista.
-    expect(r.pecas).toEqual([{ arquivo: "gabarito_passo", quantidade: 2 }]);
+    // Os outros gabaritos não dependem do que recusou este: continuam na lista.
+    expect(r.pecas.map((p) => p.arquivo)).toEqual(GABARITOS.filter((x) => x !== "gabarito_corte"));
     expect(r.recusados).toHaveLength(1);
     expect(r.recusados[0]!.arquivo).toBe("gabarito_corte");
     expect(r.recusados[0]!.motivo).toMatch(/fendas/);

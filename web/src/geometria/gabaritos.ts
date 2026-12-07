@@ -203,8 +203,169 @@ export function medidasDoGabaritoDePasso(
   };
 }
 
+/** Base dos gabaritos de posição (batente e berço), mm. */
+export const BASE_DA_POSICAO = 3;
+/** Paredes dos bolsos do berço e guias laterais do batente, mm. */
+export const PAREDE_DA_POSICAO = 4;
+/** Parede do batente, onde a ponta da tira encosta, mm. */
+export const PAREDE_DO_BATENTE = 5;
+/** Quanto da tira o batente apoia e guia, mm. */
+export const APOIO_DO_BATENTE = 25;
+/** Aba de fixação de cada lado, para fora da tira, mm. */
+export const ABA_DA_POSICAO = 16;
+/** Furo oblongo da aba: largura (parafuso de madeira de 4 mm), mm. */
+export const FURO_DA_ABA = 4.5;
+/** Furo oblongo da aba: comprimento ao longo da tira (3 mm de ajuste para cada lado), mm. */
+export const OBLONGO_DA_ABA = 10.5;
+/** Base do berço antes e depois das paredes dos bolsos, mm. */
+export const BASE_ALEM_DO_BERCO = 5;
+/** As paredes do berço começam esta distância além da raiz da orelha, mm. */
+export const RAIZ_LIVRE_DA_ORELHA = 1;
+/** Menor trecho de orelha que o bolso do berço precisa pegar, mm. */
+export const ORELHA_MINIMA_NO_BERCO = 1.5;
+/** Largura da fenda que marca o meio do anel no topo do berço, mm. */
+export const MARCA_DO_BERCO = 1;
+
+function exigirPositivos<T extends string>(
+  peca: string,
+  campos: Readonly<Record<T, number>>,
+  nomes: readonly T[],
+): void {
+  for (const nome of nomes) {
+    const valor = campos[nome];
+    if (typeof valor !== "number" || !Number.isFinite(valor) || valor <= 0) {
+      throw new Error(`${peca}: ${nome} deve ser um número positivo`);
+    }
+  }
+}
+
+/** Campos de `g` que o batente de ponta usa, com os nomes do gerar.py. */
+export type CamposDoBatente = Pick<Geometria, "c" | "t" | "tp" | "folga" | "lmax">;
+
+export function camposDoBatente(g: CamposDoBatente): CamposDoBatente {
+  return { c: g.c, t: g.t, tp: g.tp, folga: g.folga, lmax: g.lmax };
+}
+
+export interface MedidasDoBatente {
+  /** Ao longo da tira (X): parede mais apoio, mm. */
+  readonly comprimento: number;
+  /** Através da tira (Y), abas incluídas, mm. */
+  readonly largura: number;
+  /** Do tampo da tábua ao topo da parede (Z), mm. */
+  readonly altura: number;
+  /** Vão entre as guias: largura da tira mais folga dos dois lados, mm. */
+  readonly canal: number;
+  /** Altura do apoio: a face de baixo da tira fica aqui, como dentro do passador, mm. */
+  readonly apoio: number;
+  /** Distância do eixo da tira ao centro do furo oblongo de cada aba, mm. */
+  readonly furo: number;
+}
+
+export type ResultadoDoBatente =
+  | { readonly ok: true; readonly medidas: MedidasDoBatente }
+  | { readonly ok: false; readonly motivo: string };
+
+/**
+ * Medidas do batente de ponta da tira (D52), ou o motivo de não dar para
+ * fazê-lo. Lança se algum campo não for número finito e positivo, ou se o
+ * passador não for mais grosso que a tira com folga.
+ */
+export function medidasDoBatente(campos: CamposDoBatente): ResultadoDoBatente {
+  exigirPositivos("batente de ponta", campos, ["c", "t", "tp", "folga", "lmax"]);
+  const { c, t, tp, folga, lmax } = campos;
+  const degrau = (tp - t) / 2 - folga;
+  if (!(degrau > 0)) {
+    throw new Error("batente de ponta: tp deve ser maior que a espessura da tira com folga");
+  }
+  const canal = c + 2 * folga;
+  const largura = canal + 2 * PAREDE_DA_POSICAO + 2 * ABA_DA_POSICAO;
+  if (largura > lmax) {
+    return {
+      ok: false,
+      motivo: "o batente de ponta não cabe no comprimento máximo de peça da impressora",
+    };
+  }
+  const apoio = BASE_DA_POSICAO + degrau;
+  return {
+    ok: true,
+    medidas: {
+      comprimento: PAREDE_DO_BATENTE + APOIO_DO_BATENTE,
+      largura,
+      altura: apoio + t,
+      canal,
+      apoio,
+      furo: canal / 2 + PAREDE_DA_POSICAO + ABA_DA_POSICAO / 2,
+    },
+  };
+}
+
+/** Campos de `g` que o berço do passador usa, com os nomes do gerar.py. */
+export type CamposDoBerco = Pick<Geometria, "c" | "fw" | "wy" | "tp" | "folga" | "anel" | "lmax">;
+
+export function camposDoBerco(g: CamposDoBerco): CamposDoBerco {
+  return { c: g.c, fw: g.fw, wy: g.wy, tp: g.tp, folga: g.folga, anel: g.anel, lmax: g.lmax };
+}
+
+export interface MedidasDoBerco {
+  /** Ao longo da tira (X), mm. */
+  readonly comprimento: number;
+  /** Através da tira (Y), abas incluídas, mm. */
+  readonly largura: number;
+  /** Do tampo da tábua ao topo das paredes (Z), mm. */
+  readonly altura: number;
+  /** Bolso ao longo da tira: anel do passador mais folga dos dois lados, mm. */
+  readonly bolso: number;
+  /** Do eixo da tira ao começo das paredes: raiz da orelha mais 1 mm, mm. */
+  readonly raiz: number;
+  /** Do eixo da tira ao fundo do bolso: ponta da orelha mais folga, mm. */
+  readonly fundo: number;
+  /** Distância do eixo da tira ao centro do furo oblongo de cada aba, mm. */
+  readonly furo: number;
+}
+
+export type ResultadoDoBerco =
+  | { readonly ok: true; readonly medidas: MedidasDoBerco }
+  | { readonly ok: false; readonly motivo: string };
+
+/**
+ * Medidas do berço do passador (D52), ou o motivo de não dar para fazê-lo.
+ * Lança se algum campo não for número finito e positivo.
+ */
+export function medidasDoBerco(campos: CamposDoBerco): ResultadoDoBerco {
+  exigirPositivos("berço do passador", campos, ["c", "fw", "wy", "tp", "folga", "anel", "lmax"]);
+  const { c, fw, wy, tp, folga, anel, lmax } = campos;
+  const raiz = c / 2 + fw + RAIZ_LIVRE_DA_ORELHA;
+  if (wy - raiz < ORELHA_MINIMA_NO_BERCO) {
+    return { ok: false, motivo: "a orelha do passador é curta demais para o berço segurar" };
+  }
+  const fundo = wy + folga;
+  const largura = 2 * (fundo + PAREDE_DA_POSICAO + ABA_DA_POSICAO);
+  if (largura > lmax) {
+    return {
+      ok: false,
+      motivo: "o berço do passador não cabe no comprimento máximo de peça da impressora",
+    };
+  }
+  const bolso = anel + 2 * folga;
+  return {
+    ok: true,
+    medidas: {
+      comprimento: bolso + 2 * PAREDE_DA_POSICAO + 2 * BASE_ALEM_DO_BERCO,
+      largura,
+      altura: BASE_DA_POSICAO + tp,
+      bolso,
+      raiz,
+      fundo,
+      furo: fundo + PAREDE_DA_POSICAO + ABA_DA_POSICAO / 2,
+    },
+  };
+}
+
 /** Campos de `g` que os gabaritos usam. */
-export type CamposDosGabaritos = Pick<Geometria, "c" | "t" | "lmax"> & CamposDoGabaritoDePasso;
+export type CamposDosGabaritos = Pick<Geometria, "c" | "t" | "lmax" | "est"> &
+  CamposDoGabaritoDePasso &
+  CamposDoBatente &
+  CamposDoBerco;
 
 /** Gabarito que a configuração não permite fazer, e por quê. */
 export interface GabaritoRecusado {
@@ -234,6 +395,20 @@ export function gabaritosDaConfiguracao(
     pecas.push({ arquivo: "gabarito_passo", quantidade: 2 });
   } else {
     recusados.push({ arquivo: "gabarito_passo", motivo: passo.motivo });
+  }
+  const batente = medidasDoBatente(camposDoBatente(g));
+  if (batente.ok) {
+    // Um em cada ponta da tira: o segundo confere o comprimento do corte (D52).
+    pecas.push({ arquivo: "gabarito_batente", quantidade: 2 });
+  } else {
+    recusados.push({ arquivo: "gabarito_batente", motivo: batente.motivo });
+  }
+  const berco = medidasDoBerco(camposDoBerco(g));
+  if (berco.ok) {
+    // Um por estação da lâmina (D52).
+    pecas.push({ arquivo: "gabarito_berco", quantidade: g.est.length });
+  } else {
+    recusados.push({ arquivo: "gabarito_berco", motivo: berco.motivo });
   }
   return { pecas, recusados };
 }

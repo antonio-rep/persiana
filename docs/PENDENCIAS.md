@@ -116,3 +116,11 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 - O pente não tem batente ao longo da lâmina: depende de o montador encostá-lo ao lado da fenda do cordão sem cobri-la.
 - Não se sabe se o anel do passador aguenta o pente encaixado enquanto a cola do cordão cura, nem se a folga do assento deixa a lâmina cair de lado.
 - Para fechar: imprimir dois pentes e montar três ou quatro lâminas; medir o passo real e a soma.
+
+### P22 — Gabarito de posição dos passadores: medidas estimadas, sem teste físico (F4.10, 2026-12-07)
+- Estimativas da D52: base de 3 mm, paredes de 4 mm, abas de 16 mm com oblongo de 4,5 x 10,5 mm, folga dos bolsos e das guias igual a `folgas.encaixe`. Decididas sem consulta ao usuário (ele pediu para seguir sem perguntas); rever se ele preferir outra forma.
+- O berço segura o passador só pelas orelhas (`passador.orelha`, 3,5 a 12 mm; a parede pega 1 mm a menos). Não se sabe se isso basta para o esquadro com a orelha no mínimo.
+- O berço não impede passador ao contrário (placas dos rasgos para o lado do batente): depende do lembrete.
+- A altura do apoio do batente supõe a tira centrada na luva do passador; com a tira encostada embaixo a diferença é `folgas.encaixe`.
+- A posição de cada berço depende de quem mede na tábua; a aplicação só dá as cotas.
+- Para fechar: imprimir dois batentes e os berços de uma janela, montar na tábua, colar uma tira e conferir as posições contra as estações da travessa.

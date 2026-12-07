@@ -50,6 +50,17 @@ describe("escolha de peça", () => {
     expect(textoDeGerando({ peca: "gabarito_passo" })).toBe("Gerando gabarito de passo dos cordões…");
   });
 
+  it("batente e berço têm rótulo e valor próprios; todo gabarito tem rótulo", () => {
+    expect(rotuloDaPedida({ peca: "gabarito_batente" })).toBe("Batente de ponta da tira");
+    expect(rotuloDaPedida({ peca: "gabarito_berco" })).toBe("Berço do passador");
+    expect(pedidaComValor("gabarito_batente")).toEqual({ peca: "gabarito_batente" });
+    expect(pedidaComValor("gabarito_berco")).toEqual({ peca: "gabarito_berco" });
+    expect(textoDeGerando({ peca: "gabarito_berco" })).toBe("Gerando berço do passador…");
+    const rotulos = GABARITOS.map((peca) => rotuloDaPedida({ peca }));
+    expect(new Set(rotulos).size).toBe(GABARITOS.length);
+    for (const rotulo of rotulos) expect(rotulo.length).toBeGreaterThan(5);
+  });
+
   it("rótulo e valor da travessa levam o número do segmento", () => {
     expect(rotuloDaPedida({ peca: "travessa", segmento: 3 })).toBe("Travessa 3");
     expect(valorDaPedida({ peca: "travessa", segmento: 3 })).toBe("travessa:3");

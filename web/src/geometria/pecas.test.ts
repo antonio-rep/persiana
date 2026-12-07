@@ -191,6 +191,18 @@ describe("travessa e emenda pelo pedido", () => {
     expect(() => gerarPeca(m, "gabarito_passo", { ...g, passo: g.lmax })).toThrow(/dois assentos/);
   });
 
+  it("batente e berço: saem só da geometria, sem segmento, e seguem a largura da tira", async () => {
+    const m = await carregarManifold();
+    const g = geometriaPadrao();
+    for (const peca of ["gabarito_batente", "gabarito_berco"] as const) {
+      expect(() => gerarPeca(m, peca, g, 1)).toThrow(/não tem segmento/);
+      const a = gerarPeca(m, peca, g);
+      const b = gerarPeca(m, peca, { ...g, c: g.c - 10, wy: g.wy - 5 });
+      expect(b.volume).toBeLessThan(a.volume);
+      expect(() => gerarPeca(m, peca, { ...g, lmax: 100 })).toThrow(/não cabe/);
+    }
+  });
+
   it("recusa a emenda em travessa de um segmento só", async () => {
     const m = await carregarManifold();
     const umSo: Geometria = { ...geometriaPadrao(), nt: 1 };

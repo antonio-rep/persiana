@@ -4,6 +4,7 @@ import {
   lerReferenciaDeCalculo,
   lerReferenciaDePecas,
 } from "../../teste/referencia";
+import { GABARITOS } from "../geometria/protocolo";
 import { calcular } from "../nucleo/calcular";
 import type { Estacao } from "../nucleo/calculo/largura";
 import { CONFIG_PADRAO } from "../nucleo/config-padrao";
@@ -11,6 +12,8 @@ import { validarConfig } from "../nucleo/validacao";
 import {
   CAMPOS_DA_ORELHA_SEM_ESPACO,
   CAMPOS_DOS_RASGOS_SEM_ESPACO,
+  CAMPOS_DO_BATENTE,
+  CAMPOS_DO_BERCO,
   CAMPOS_DO_GABARITO_DE_CORTE,
   CAMPOS_DO_GABARITO_DE_PASSO,
   avisosDosGabaritos,
@@ -24,7 +27,10 @@ import {
   recusaDePeca,
   textoDaOrelhaSemEspaco,
   lembreteDaPeca,
+  posicoesDosPassadores,
   textoDasNervuras,
+  textoDoBatente,
+  textoDoBerco,
   textoDoPente,
   textoDoGabaritoRecusado,
 } from "./diagnostico";
@@ -315,10 +321,11 @@ describe("gabarito de passo dos cordões (D51)", () => {
   it("pente que não dá para fazer vira aviso (geometria forçada: a varredura não chega lá)", () => {
     const d = diagnosticar(entradaCom({}));
     if (d.g === undefined) throw new Error("configuração padrão não calculou");
-    // Passo de 95 mm com peça máxima de 100 mm: não cabem dois assentos. O
-    // gabarito de corte (120 mm de largura) também não cabe: dois avisos.
+    // Passo de 95 mm com peça máxima de 100 mm: não cabem dois assentos. Os
+    // outros gabaritos também não cabem em 100 mm: um aviso para cada.
     const avisos = avisosDosGabaritos({ ...d.g, passo: 95, lmax: 100 }, { apara_forro: 15 });
-    expect(avisos.map((a) => a.tipo)).toEqual(["aviso", "aviso"]);
+    expect(avisos.length).toBeGreaterThan(1);
+    expect(avisos.every((a) => a.tipo === "aviso")).toBe(true);
     const doPente = avisos.filter((a) => /passo dos cordões/.test(a.texto));
     expect(doPente).toHaveLength(1);
     expect(doPente[0]!.texto).toMatch(/^O gabarito de passo dos cordões não será gerado: .*dois assentos.*\.$/);
@@ -357,6 +364,83 @@ describe("gabarito de passo dos cordões (D51)", () => {
   });
 });
 
+describe("gabarito de posição dos passadores (D52)", () => {
+  it("apontam só campos que existem no formulário, sem repetir", () => {
+    for (const campos of [CAMPOS_DO_BATENTE, CAMPOS_DO_BERCO]) {
+      expect(new Set(campos).size).toBe(campos.length);
+      for (const campo of campos) expect(nomesDosCampos.has(campo), campo).toBe(true);
+      expect(campos).toContain("impressora.comprimento_max_peca");
+    }
+    expect(CAMPOS_DO_BERCO).toContain("passador.orelha");
+  });
+
+  it("peça que não dá para fazer vira aviso (geometria forçada)", () => {
+    const d = diagnosticar(entradaCom({}));
+    if (d.g === undefined) throw new Error("configuração padrão não calculou");
+    // Berço de 151 mm e batente de 140,4 mm: com 145 mm de peça máxima só o berço fica de fora.
+    const soBerco = avisosDosGabaritos({ ...d.g, lmax: 145 }, { apara_forro: 15 });
+    expect(soBerco).toEqual([
+      {
+        tipo: "aviso",
+        texto:
+          "O berço do passador não será gerado: o berço do passador não cabe no comprimento máximo de peça da impressora.",
+        campos: CAMPOS_DO_BERCO,
+      },
+    ]);
+    const osDois = avisosDosGabaritos({ ...d.g, lmax: 130 }, { apara_forro: 15 });
+    expect(osDois.find((a) => /^O batente de ponta da tira não será gerado: /.test(a.texto))?.campos).toBe(
+      CAMPOS_DO_BATENTE,
+    );
+    expect(osDois.some((a) => /^O berço do passador não será gerado: /.test(a.texto))).toBe(true);
+    // Orelha curta demais para o bolso.
+    const curta = avisosDosGabaritos({ ...d.g, wy: d.g.c / 2 + d.g.fw + 2 }, { apara_forro: 15 });
+    expect(curta.map((a) => a.texto)).toEqual([
+      "O berço do passador não será gerado: a orelha do passador é curta demais para o berço segurar.",
+    ]);
+  });
+
+  it("posições dos passadores: as mesmas do resumo e da lista de corte do gerar.py", () => {
+    const d = diagnosticar(entradaCom({}));
+    if (d.g === undefined) throw new Error("configuração padrão não calculou");
+    const g = d.g;
+    const posicoes = posicoesDosPassadores(g);
+    expect(posicoes).toHaveLength(g.est.length);
+    // Tira de xe + pf + 0,5 em diante (montagem); estação em x.
+    posicoes.forEach((p, i) => expect(p).toBeCloseTo(g.est[i]![0] - (g.xe + g.pf + 0.5), 12));
+    // Primeira estação a 120 mm da face da ponteira (balanço), menos fundo da ponteira e meio milímetro.
+    expect(posicoes[0]).toBeCloseTo(g.balanco - g.pf - 0.5, 9);
+    // Simétrico: a última fica à mesma distância da ponta direita da tira.
+    expect(g.Lf - posicoes.at(-1)!).toBeCloseTo(posicoes[0]!, 9);
+    for (let i = 1; i < posicoes.length; i++) expect(posicoes[i]!).toBeGreaterThan(posicoes[i - 1]!);
+  });
+
+  it("lembretes: quantidade, distâncias e sentido do passador", () => {
+    expect(textoDoBatente({ Lf: 2251.4 })).toBe(
+      "Imprima 2 e parafuse numa tábua reta, um em cada ponta da tira. A face onde a ponta encosta, " +
+        "no da esquerda, é a origem das posições dos berços. O outro fica com a face a " +
+        "2251,4 mm da primeira: a tira cortada certa entra justa entre os dois.",
+    );
+    const g = { est: [[150, false], [700.26, true], [1250, false]] as Estacao[], xe: 28, pf: 1.5 };
+    expect(textoDoBerco(g)).toBe(
+      "Imprima 3, um por estação. Parafuse na tábua com a fenda do topo a 120, 670,3, 1220 mm da " +
+        "face do batente da esquerda. Encaixe as orelhas do passador nos bolsos com as placas dos " +
+        "rasgos para o lado oposto a esse batente, cole e tire a tira para cima.",
+    );
+    const d = diagnosticar(entradaCom({}));
+    if (d.g === undefined) throw new Error("configuração padrão não calculou");
+    expect(lembreteDaPeca("gabarito_batente", CONFIG_PADRAO, d.g)).toBe(textoDoBatente(d.g));
+    expect(lembreteDaPeca("gabarito_berco", CONFIG_PADRAO, d.g)).toBe(textoDoBerco(d.g));
+  });
+
+  it("todo gabarito tem lembrete de uso", () => {
+    const d = diagnosticar(entradaCom({}));
+    if (d.g === undefined) throw new Error("configuração padrão não calculou");
+    for (const gabarito of GABARITOS) {
+      expect(lembreteDaPeca(gabarito, CONFIG_PADRAO, d.g).length, gabarito).toBeGreaterThan(40);
+    }
+  });
+});
+
 describe("gabarito de corte do forro (D50)", () => {
   it("aponta só campos que existem no formulário, sem repetir", () => {
     expect(new Set(CAMPOS_DO_GABARITO_DE_CORTE).size).toBe(CAMPOS_DO_GABARITO_DE_CORTE.length);
@@ -376,7 +460,7 @@ describe("gabarito de corte do forro (D50)", () => {
     expect(avisosDosGabaritos(d.g, { apara_forro: 15 })).toEqual([]);
     // Peça máxima de 110 mm: o gabarito de 120 mm de largura não cabe.
     const naoCabe = avisosDosGabaritos({ ...d.g, lmax: 110 }, { apara_forro: 15 });
-    expect(naoCabe).toEqual([
+    expect(naoCabe.filter((a) => /gabarito de corte do forro/.test(a.texto))).toEqual([
       {
         tipo: "aviso",
         texto:
