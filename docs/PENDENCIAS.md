@@ -124,3 +124,17 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 - A altura do apoio do batente supõe a tira centrada na luva do passador; com a tira encostada embaixo a diferença é `folgas.encaixe`.
 - A posição de cada berço depende de quem mede na tábua; a aplicação só dá as cotas.
 - Para fechar: imprimir dois batentes e os berços de uma janela, montar na tábua, colar uma tira e conferir as posições contra as estações da travessa.
+
+### P23 — Guia de furação do perfil U: medidas estimadas, sem teste físico (F4.11, 2026-12-07)
+- Estimativas da D53: placa de 8 mm, paredes de 4 mm, furo-guia de 3,3 mm para broca de 3 mm, folga da sela igual a `folgas.encaixe`. Decididas sem consulta ao usuário (ele pediu para seguir sem perguntas); rever se ele preferir outra forma.
+- Furo pequeno impresso costuma sair menor que o desenhado: pode ser preciso passar a broca de 3 mm à mão antes do primeiro uso. Não se sabe quantos furos o plástico aguenta antes de alargar.
+- A posição do furo das abas supõe a travessa montada a `tr_folga_ponta` (0,5 mm) da boca do perfil; ver P24.
+- A posição ao longo da guia do furo do fundo depende do risco feito pelo montador; a aplicação só dá as cotas.
+- Para fechar: imprimir as duas, furar um retalho de perfil e conferir com paquímetro o centro do furo do fundo e as duas cotas do furo das abas.
+
+### P24 — `gerar.py`: boca do perfil U calculada sem a parede do fundo (achado na F4.11, 2026-12-07)
+- `g.x0` é a face das costas do perfil U (`afast + g_fundo`) e o perfil é desenhado de `x0` a `x0 + u_alt` (`perfil_u(g.u_larg, g.u_alt, g.u_par, g.u_par)`, e a montagem). Mas a face da ponteira (`g.xe = x0 + canal + folga_p`) e a ponta da travessa (`g.xtr0 = x0 + canal + tr_folga_ponta`) tomam a boca em `x0 + canal`, com `canal = u_alt - u_par`. A boca real fica `u_par` mais para dentro do vão.
+- Efeito na janela padrão (`u_par` = 1): a ponta da travessa (33,5) passa 0,5 mm da boca do perfil (34), em cada lado; a calha da travessa é mais larga que o perfil, então ela bateria nas abas. Com `perfil_parede` de 1,5 mm, 1 mm por lado; no máximo aceito (3 mm), 2,5 mm. A distância da ponteira à boca fica `folga_p - u_par` (3,8 mm em vez de 4,8), e no calor sobra 0,5 mm em vez de 1,5.
+- Não conferido no Blender (sem medir interseção na `montagem.blend`); a conclusão vem da leitura do código e dos números de `g`. A aplicação web repete o `gerar.py` de propósito, então tem o mesmo comportamento.
+- Na prática o afastamento das guias é ajustável (sapatas e parafusos de pressão), então o montador pode absorver 1 mm; mas a folga de dilatação declarada na lista não é a real.
+- Decisão do usuário: corrigir no `gerar.py` (referência congelada: `Lp`, `Lt`, `xe`, `xtr0` e tudo que sai deles mudam, e as referências dos testes têm de ser geradas de novo) ou aceitar e documentar. Afeta a F4.12 (calço da folga de dilatação): o calço com espessura `g.folga_p` deixaria a ponteira a `folga_p` da boca real, e o `gerar.py` conta com `folga_p - u_par`.

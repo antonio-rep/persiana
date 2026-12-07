@@ -6,11 +6,14 @@ import { gabaritoDeCorte } from "./gabarito-corte";
 import { gabaritoDePasso } from "./gabarito-passo";
 import { batenteDePonta, bercoDoPassador } from "./gabarito-posicao";
 import {
+  camposDaGuiaDasAbas,
+  camposDaGuiaDoFundo,
   camposDoBatente,
   camposDoBerco,
   camposDoGabaritoDeCorte,
   camposDoGabaritoDePasso,
 } from "./gabaritos";
+import { guiaDoFuroDasAbas, guiaDoFuroDoFundo } from "./guia-furacao";
 import { malhaParaImprimir } from "./malha";
 import type { MalhaIndexada } from "./malha";
 import { camposDoPassador, passador } from "./passador";
@@ -49,6 +52,10 @@ function construirPeca(
       return batenteDePonta(m, camposDoBatente(g));
     case "gabarito_berco":
       return bercoDoPassador(m, camposDoBerco(g));
+    case "guia_furo_fundo":
+      return guiaDoFuroDoFundo(m, camposDaGuiaDoFundo(g));
+    case "guia_furo_aba":
+      return guiaDoFuroDasAbas(m, camposDaGuiaDasAbas(g));
     case "travessa": {
       // O número vem de fora: só vale o de um grupo que esta configuração tem.
       const grupo = segmentosDaTravessa(g).grupos.find((x) => x.segmento === pedida.segmento);

@@ -3,8 +3,14 @@
  * que a interface mostra (texto por campo, lista de problemas, campos
  * envolvidos). Sem DOM. Ver D33.
  */
-import { gabaritosDaConfiguracao } from "../geometria/gabaritos";
-import type { CamposDosGabaritos } from "../geometria/gabaritos";
+import {
+  BROCA_PILOTO,
+  FURO_DAS_ABAS,
+  FURO_DO_FUNDO,
+  gabaritosDaConfiguracao,
+  medidasDaGuiaDasAbas,
+} from "../geometria/gabaritos";
+import type { CamposDaGuiaDasAbas, CamposDosGabaritos } from "../geometria/gabaritos";
 import type { NomeGabarito, NomePeca } from "../geometria/protocolo";
 import { rasgosDoPassador } from "../geometria/rasgos";
 import { segmentoSemOrelha } from "../geometria/segmentos";
@@ -134,15 +140,49 @@ export const CAMPOS_DO_BERCO: readonly string[] = [
   "impressora.comprimento_max_peca",
 ];
 
-const GABARITO_NO_TEXTO: Readonly<Record<NomeGabarito, { nome: string; campos: readonly string[] }>> = {
-  gabarito_corte: { nome: "gabarito de corte do forro", campos: CAMPOS_DO_GABARITO_DE_CORTE },
-  gabarito_passo: { nome: "gabarito de passo dos cordões", campos: CAMPOS_DO_GABARITO_DE_PASSO },
-  gabarito_batente: { nome: "batente de ponta da tira", campos: CAMPOS_DO_BATENTE },
-  gabarito_berco: { nome: "berço do passador", campos: CAMPOS_DO_BERCO },
+/** Campos que decidem se a guia do furo do fundo do perfil U sai (D53). */
+export const CAMPOS_DA_GUIA_DO_FUNDO: readonly string[] = [
+  "guia.perfil_largura",
+  "impressora.comprimento_max_peca",
+];
+
+/** Campos que decidem se a guia do furo das abas do perfil U sai (D53). */
+export const CAMPOS_DA_GUIA_DAS_ABAS: readonly string[] = [
+  "guia.perfil_altura",
+  "guia.perfil_parede",
+  "guia.perfil_largura",
+  "travessa.altura",
+  "impressora.comprimento_max_peca",
+];
+
+interface GabaritoNoTexto {
+  /** Nome no meio da frase, sem artigo. */
+  readonly nome: string;
+  /** Gênero do nome, para o artigo e a concordância. */
+  readonly feminino: boolean;
+  readonly campos: readonly string[];
+}
+
+const GABARITO_NO_TEXTO: Readonly<Record<NomeGabarito, GabaritoNoTexto>> = {
+  gabarito_corte: { nome: "gabarito de corte do forro", feminino: false, campos: CAMPOS_DO_GABARITO_DE_CORTE },
+  gabarito_passo: { nome: "gabarito de passo dos cordões", feminino: false, campos: CAMPOS_DO_GABARITO_DE_PASSO },
+  gabarito_batente: { nome: "batente de ponta da tira", feminino: false, campos: CAMPOS_DO_BATENTE },
+  gabarito_berco: { nome: "berço do passador", feminino: false, campos: CAMPOS_DO_BERCO },
+  guia_furo_fundo: {
+    nome: "guia de furação do fundo do perfil U",
+    feminino: true,
+    campos: CAMPOS_DA_GUIA_DO_FUNDO,
+  },
+  guia_furo_aba: {
+    nome: "guia de furação das abas do perfil U",
+    feminino: true,
+    campos: CAMPOS_DA_GUIA_DAS_ABAS,
+  },
 };
 
 export function textoDoGabaritoRecusado(gabarito: NomeGabarito, motivo: string): string {
-  return `O ${GABARITO_NO_TEXTO[gabarito].nome} não será gerado: ${motivo}.`;
+  const { nome, feminino } = GABARITO_NO_TEXTO[gabarito];
+  return `${feminino ? "A" : "O"} ${nome} não será ${feminino ? "gerada" : "gerado"}: ${motivo}.`;
 }
 
 /**
@@ -198,11 +238,45 @@ export function textoDoBerco(g: Pick<Geometria, "est" | "xe" | "pf">): string {
   );
 }
 
+/**
+ * Onde furar o fundo do perfil U: centro de cada suporte, a partir da ponta de
+ * baixo da guia (o furo do suporte fica no meio do comprimento dele).
+ */
+export function furosDoFundoDoPerfil(g: Pick<Geometria, "sup_z" | "sup_comp">): number[] {
+  return g.sup_z.map((z) => z + g.sup_comp / 2);
+}
+
+/** Lembrete mostrado com a guia do furo do fundo do perfil U (D53). */
+export function textoDaGuiaDoFundo(g: Pick<Geometria, "sup_z" | "sup_comp">): string {
+  const furos = furosDoFundoDoPerfil(g);
+  return (
+    `Em cada guia, risque as costas do perfil a ${furos.map(mm).join(", ")} mm da ponta de baixo ` +
+    `(${furos.length} suportes). Encaixe a peça pelas costas do perfil, alinhe as fendas laterais ` +
+    `com o risco e fure com broca de ${escreverNumero(BROCA_PILOTO)} mm pelo furo-guia. Tire a peça ` +
+    `e alargue o furo para ${escreverNumero(FURO_DO_FUNDO)} mm.`
+  );
+}
+
+/** Lembrete mostrado com a guia do furo das abas do perfil U (D53). */
+export function textoDaGuiaDasAbas(g: CamposDaGuiaDasAbas): string {
+  const r = medidasDaGuiaDasAbas(g);
+  const cotas = r.ok
+    ? ` O furo fica a ${mm(r.medidas.daPonta)} mm da ponta e a ${mm(r.medidas.daBorda)} mm da borda da aba.`
+    : "";
+  return (
+    "Encaixe a peça na ponta de cima de cada guia, pelas costas do perfil, com a tampa encostada " +
+    `na ponta, e fure as duas abas de uma vez com broca de ${escreverNumero(BROCA_PILOTO)} mm pelo ` +
+    `furo-guia. Tire a peça e alargue os furos para ${escreverNumero(FURO_DAS_ABAS)} mm: é por onde ` +
+    `passa o parafuso da língua da travessa.${cotas}`
+  );
+}
+
 /** Lembrete de uso da peça mostrada; vazio para as peças que não têm. */
 export function lembreteDaPeca(
   peca: NomePeca,
   config: Config,
-  g: Pick<Geometria, "n" | "passo" | "Lf" | "est" | "xe" | "pf">,
+  g: Pick<Geometria, "n" | "passo" | "Lf" | "est" | "xe" | "pf" | "sup_z" | "sup_comp"> &
+    CamposDaGuiaDasAbas,
 ): string {
   switch (peca) {
     case "gabarito_corte":
@@ -213,6 +287,10 @@ export function lembreteDaPeca(
       return textoDoBatente(g);
     case "gabarito_berco":
       return textoDoBerco(g);
+    case "guia_furo_fundo":
+      return textoDaGuiaDoFundo(g);
+    case "guia_furo_aba":
+      return textoDaGuiaDasAbas(g);
     default:
       return "";
   }

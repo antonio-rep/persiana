@@ -11,6 +11,8 @@ import { CONFIG_PADRAO } from "../nucleo/config-padrao";
 import { validarConfig } from "../nucleo/validacao";
 import {
   CAMPOS_DA_ORELHA_SEM_ESPACO,
+  CAMPOS_DA_GUIA_DAS_ABAS,
+  CAMPOS_DA_GUIA_DO_FUNDO,
   CAMPOS_DOS_RASGOS_SEM_ESPACO,
   CAMPOS_DO_BATENTE,
   CAMPOS_DO_BERCO,
@@ -26,9 +28,12 @@ import {
   nomeLegivel,
   recusaDePeca,
   textoDaOrelhaSemEspaco,
+  furosDoFundoDoPerfil,
   lembreteDaPeca,
   posicoesDosPassadores,
   textoDasNervuras,
+  textoDaGuiaDasAbas,
+  textoDaGuiaDoFundo,
   textoDoBatente,
   textoDoBerco,
   textoDoPente,
@@ -438,6 +443,71 @@ describe("gabarito de posição dos passadores (D52)", () => {
     for (const gabarito of GABARITOS) {
       expect(lembreteDaPeca(gabarito, CONFIG_PADRAO, d.g).length, gabarito).toBeGreaterThan(40);
     }
+  });
+});
+
+describe("guias de furação do perfil U (D53)", () => {
+  it("apontam só campos que existem no formulário, sem repetir", () => {
+    for (const campos of [CAMPOS_DA_GUIA_DO_FUNDO, CAMPOS_DA_GUIA_DAS_ABAS]) {
+      expect(new Set(campos).size).toBe(campos.length);
+      for (const campo of campos) expect(nomesDosCampos.has(campo), campo).toBe(true);
+      expect(campos).toContain("guia.perfil_largura");
+    }
+  });
+
+  it("guia que não dá para fazer vira aviso, com artigo e concordância no feminino", () => {
+    const d = diagnosticar(entradaCom({}));
+    if (d.g === undefined) throw new Error("configuração padrão não calculou");
+    const curta = avisosDosGabaritos({ ...d.g, tr_lingua: 6 }, { apara_forro: 15 });
+    expect(curta).toEqual([
+      {
+        tipo: "aviso",
+        texto:
+          "A guia de furação das abas do perfil U não será gerada: o furo do parafuso da língua da travessa não cabe na aba do perfil U.",
+        campos: CAMPOS_DA_GUIA_DAS_ABAS,
+      },
+    ]);
+    expect(textoDoGabaritoRecusado("guia_furo_fundo", "não cabe")).toBe(
+      "A guia de furação do fundo do perfil U não será gerada: não cabe.",
+    );
+    const pequena = avisosDosGabaritos({ ...d.g, lmax: 30 }, { apara_forro: 15 });
+    expect(pequena.find((a) => /fundo do perfil U/.test(a.texto))?.campos).toBe(CAMPOS_DA_GUIA_DO_FUNDO);
+    // Todo aviso de gabarito recusado concorda com o nome da peça.
+    for (const aviso of pequena) {
+      expect(aviso.texto).toMatch(/^(O .* não será gerado|A guia .* não será gerada): /);
+    }
+  });
+
+  it("furos do fundo: um no meio de cada suporte, a partir da ponta de baixo", () => {
+    const d = diagnosticar(entradaCom({}));
+    if (d.g === undefined) throw new Error("configuração padrão não calculou");
+    const g = d.g;
+    const furos = furosDoFundoDoPerfil(g);
+    expect(furos).toHaveLength(g.n_sup);
+    furos.forEach((z, i) => expect(z).toBeCloseTo(g.sup_z[i]! + g.sup_comp / 2, 12));
+    // Todos dentro da guia, abaixo da travessa.
+    for (const z of furos) {
+      expect(z).toBeGreaterThan(0);
+      expect(z).toBeLessThan(g.z_tr);
+    }
+  });
+
+  it("lembretes: cotas, broca piloto e furo final", () => {
+    expect(textoDaGuiaDoFundo({ sup_z: [6, 450.25, 900], sup_comp: 44 })).toBe(
+      "Em cada guia, risque as costas do perfil a 28, 472,3, 922 mm da ponta de baixo (3 suportes). " +
+        "Encaixe a peça pelas costas do perfil, alinhe as fendas laterais com o risco e fure com broca " +
+        "de 3 mm pelo furo-guia. Tire a peça e alargue o furo para 3,5 mm.",
+    );
+    const d = diagnosticar(entradaCom({}));
+    if (d.g === undefined) throw new Error("configuração padrão não calculou");
+    expect(textoDaGuiaDasAbas(d.g)).toBe(
+      "Encaixe a peça na ponta de cima de cada guia, pelas costas do perfil, com a tampa encostada na " +
+        "ponta, e fure as duas abas de uma vez com broca de 3 mm pelo furo-guia. Tire a peça e alargue os " +
+        "furos para 4,5 mm: é por onde passa o parafuso da língua da travessa. O furo fica a 29 mm da " +
+        "ponta e a 4,5 mm da borda da aba.",
+    );
+    expect(lembreteDaPeca("guia_furo_fundo", CONFIG_PADRAO, d.g)).toBe(textoDaGuiaDoFundo(d.g));
+    expect(lembreteDaPeca("guia_furo_aba", CONFIG_PADRAO, d.g)).toBe(textoDaGuiaDasAbas(d.g));
   });
 });
 

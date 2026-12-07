@@ -203,6 +203,18 @@ describe("travessa e emenda pelo pedido", () => {
     }
   });
 
+  it("guias de furação: saem só da geometria, sem segmento, e seguem o perfil U", async () => {
+    const m = await carregarManifold();
+    const g = geometriaPadrao();
+    for (const peca of ["guia_furo_fundo", "guia_furo_aba"] as const) {
+      expect(() => gerarPeca(m, peca, g, 1)).toThrow(/não tem segmento/);
+      const a = gerarPeca(m, peca, g);
+      const b = gerarPeca(m, peca, { ...g, u_larg: g.u_larg + 4 });
+      expect(b.volume).toBeGreaterThan(a.volume);
+      expect(() => gerarPeca(m, peca, { ...g, lmax: 30 })).toThrow(/não cabe/);
+    }
+  });
+
   it("recusa a emenda em travessa de um segmento só", async () => {
     const m = await carregarManifold();
     const umSo: Geometria = { ...geometriaPadrao(), nt: 1 };

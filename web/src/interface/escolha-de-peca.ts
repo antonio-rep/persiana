@@ -26,6 +26,8 @@ export const ROTULO_DA_PECA: Readonly<Record<NomePeca, string>> = {
   gabarito_passo: "Gabarito de passo dos cordões",
   gabarito_batente: "Batente de ponta da tira",
   gabarito_berco: "Berço do passador",
+  guia_furo_fundo: "Guia de furação do fundo do perfil U",
+  guia_furo_aba: "Guia de furação das abas do perfil U",
 };
 
 /** Peça com que a página abre. Toda configuração a tem. */

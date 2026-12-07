@@ -361,11 +361,183 @@ export function medidasDoBerco(campos: CamposDoBerco): ResultadoDoBerco {
   };
 }
 
+/** Placa das guias de furação, sobre o fundo do perfil U: comprimento do furo-guia, mm. */
+export const PLACA_DA_GUIA = 8;
+/** Paredes das guias de furação, por fora das abas do perfil, mm. */
+export const PAREDE_DA_GUIA = 4;
+/** Furo-guia, para broca piloto de 3 mm (D53), mm. */
+export const FURO_GUIA = 3.3;
+/** Broca piloto que passa pelo furo-guia, mm. */
+export const BROCA_PILOTO = 3;
+/** Furo final do fundo do perfil (parafuso 3,5 do suporte), mm. */
+export const FURO_DO_FUNDO = 3.5;
+/** Furo final das abas do perfil (parafuso 4 da língua da travessa), mm. */
+export const FURO_DAS_ABAS = 4.5;
+/** Comprimento da guia do furo do fundo, mm. */
+export const COMPRIMENTO_DA_GUIA_DO_FUNDO = 40;
+/** Quanto das abas a guia do furo do fundo cobre, no máximo, mm. */
+export const ABA_COBERTA_PELA_GUIA = 12;
+/** Largura e profundidade da fenda que marca a linha do furo do fundo, mm. */
+export const MARCA_DA_GUIA = 1;
+/** Tampa da guia do furo das abas, que encosta na ponta do perfil, mm. */
+export const TAMPA_DA_GUIA = 4;
+/** Guia do furo das abas além do furo, ao longo do perfil, mm. */
+export const GUIA_ALEM_DO_FURO = 12;
+/** Parede da guia além do furo das abas, para o lado da boca do perfil, mm. */
+export const PAREDE_ALEM_DO_FURO = 4;
+/** Menor distância do furo final das abas à borda da aba e ao fundo do canal, mm. */
+export const MARGEM_DO_FURO_DAS_ABAS = 1;
+
+/** Campos de `g` que a guia do furo do fundo usa, com os nomes do gerar.py. */
+export type CamposDaGuiaDoFundo = Pick<Geometria, "u_larg" | "u_alt" | "folga" | "lmax">;
+
+export function camposDaGuiaDoFundo(g: CamposDaGuiaDoFundo): CamposDaGuiaDoFundo {
+  return { u_larg: g.u_larg, u_alt: g.u_alt, folga: g.folga, lmax: g.lmax };
+}
+
+export interface MedidasDaGuiaDoFundo {
+  /** Ao longo do perfil (X), mm. */
+  readonly comprimento: number;
+  /** Através do perfil (Y), mm. */
+  readonly largura: number;
+  /** Placa mais paredes (Z), mm. */
+  readonly altura: number;
+  /** Vão entre as paredes: largura do perfil mais folga dos dois lados, mm. */
+  readonly canal: number;
+}
+
+export type ResultadoDaGuiaDoFundo =
+  | { readonly ok: true; readonly medidas: MedidasDaGuiaDoFundo }
+  | { readonly ok: false; readonly motivo: string };
+
+/**
+ * Medidas da guia do furo do fundo do perfil U (D53), ou o motivo de não dar
+ * para fazê-la. Lança se algum campo não for número finito e positivo.
+ */
+export function medidasDaGuiaDoFundo(campos: CamposDaGuiaDoFundo): ResultadoDaGuiaDoFundo {
+  exigirPositivos("guia do furo do fundo", campos, ["u_larg", "u_alt", "folga", "lmax"]);
+  const { u_larg, u_alt, folga, lmax } = campos;
+  const canal = u_larg + 2 * folga;
+  const largura = canal + 2 * PAREDE_DA_GUIA;
+  if (Math.max(largura, COMPRIMENTO_DA_GUIA_DO_FUNDO) > lmax) {
+    return {
+      ok: false,
+      motivo: "a guia do furo do fundo não cabe no comprimento máximo de peça da impressora",
+    };
+  }
+  return {
+    ok: true,
+    medidas: {
+      comprimento: COMPRIMENTO_DA_GUIA_DO_FUNDO,
+      largura,
+      altura: PLACA_DA_GUIA + Math.min(u_alt, ABA_COBERTA_PELA_GUIA),
+      canal,
+    },
+  };
+}
+
+/** Campos de `g` que a guia do furo das abas usa, com os nomes do gerar.py. */
+export type CamposDaGuiaDasAbas = Pick<
+  Geometria,
+  "u_larg" | "u_alt" | "u_par" | "folga" | "tr_alt" | "z_lingua" | "tr_lingua" | "tr_folga_ponta" | "lmax"
+>;
+
+export function camposDaGuiaDasAbas(g: CamposDaGuiaDasAbas): CamposDaGuiaDasAbas {
+  return {
+    u_larg: g.u_larg,
+    u_alt: g.u_alt,
+    u_par: g.u_par,
+    folga: g.folga,
+    tr_alt: g.tr_alt,
+    z_lingua: g.z_lingua,
+    tr_lingua: g.tr_lingua,
+    tr_folga_ponta: g.tr_folga_ponta,
+    lmax: g.lmax,
+  };
+}
+
+export interface MedidasDaGuiaDasAbas {
+  /** Ao longo do perfil (X), tampa incluída, mm. */
+  readonly comprimento: number;
+  /** Através do perfil (Y), mm. */
+  readonly largura: number;
+  /** Placa mais paredes (Z), mm. */
+  readonly altura: number;
+  /** Vão entre as paredes: largura do perfil mais folga dos dois lados, mm. */
+  readonly canal: number;
+  /** Do furo à ponta de cima do perfil (face de dentro da tampa), mm. */
+  readonly daPonta: number;
+  /** Do furo à borda da aba (boca do perfil), mm. */
+  readonly daBorda: number;
+  /** Altura do centro do furo acima da mesa de impressão, mm. */
+  readonly zDoFuro: number;
+}
+
+export type ResultadoDaGuiaDasAbas =
+  | { readonly ok: true; readonly medidas: MedidasDaGuiaDasAbas }
+  | { readonly ok: false; readonly motivo: string };
+
+/**
+ * Medidas da guia do furo das abas do perfil U (D53), ou o motivo de não dar
+ * para fazê-la. O furo fica onde passa o parafuso da língua da travessa. Lança
+ * se algum campo não for número finito e positivo.
+ */
+export function medidasDaGuiaDasAbas(campos: CamposDaGuiaDasAbas): ResultadoDaGuiaDasAbas {
+  exigirPositivos("guia do furo das abas", campos, [
+    "u_larg",
+    "u_alt",
+    "u_par",
+    "folga",
+    "tr_alt",
+    "z_lingua",
+    "tr_lingua",
+    "tr_folga_ponta",
+    "lmax",
+  ]);
+  const { u_larg, u_alt, u_par, folga, tr_alt, z_lingua, tr_lingua, tr_folga_ponta, lmax } = campos;
+  // A travessa vai de Hg - tr_alt a Hg; o furo da língua fica a z_lingua/2 da base dela.
+  const daPonta = tr_alt - z_lingua / 2;
+  // Meio da língua, com a ponta da travessa a tr_folga_ponta da boca do perfil.
+  const daBorda = tr_lingua / 2 - tr_folga_ponta;
+  const raio = FURO_DAS_ABAS / 2;
+  if (
+    daBorda - raio < MARGEM_DO_FURO_DAS_ABAS ||
+    daBorda + raio > u_alt - u_par - MARGEM_DO_FURO_DAS_ABAS ||
+    daPonta - raio < MARGEM_DO_FURO_DAS_ABAS
+  ) {
+    return { ok: false, motivo: "o furo do parafuso da língua da travessa não cabe na aba do perfil U" };
+  }
+  const canal = u_larg + 2 * folga;
+  const largura = canal + 2 * PAREDE_DA_GUIA;
+  const comprimento = TAMPA_DA_GUIA + daPonta + GUIA_ALEM_DO_FURO;
+  if (Math.max(largura, comprimento) > lmax) {
+    return {
+      ok: false,
+      motivo: "a guia do furo das abas não cabe no comprimento máximo de peça da impressora",
+    };
+  }
+  const zDoFuro = PLACA_DA_GUIA + u_alt - daBorda;
+  return {
+    ok: true,
+    medidas: {
+      comprimento,
+      largura,
+      altura: zDoFuro + FURO_GUIA / 2 + PAREDE_ALEM_DO_FURO,
+      canal,
+      daPonta,
+      daBorda,
+      zDoFuro,
+    },
+  };
+}
+
 /** Campos de `g` que os gabaritos usam. */
 export type CamposDosGabaritos = Pick<Geometria, "c" | "t" | "lmax" | "est"> &
   CamposDoGabaritoDePasso &
   CamposDoBatente &
-  CamposDoBerco;
+  CamposDoBerco &
+  CamposDaGuiaDoFundo &
+  CamposDaGuiaDasAbas;
 
 /** Gabarito que a configuração não permite fazer, e por quê. */
 export interface GabaritoRecusado {
@@ -409,6 +581,18 @@ export function gabaritosDaConfiguracao(
     pecas.push({ arquivo: "gabarito_berco", quantidade: g.est.length });
   } else {
     recusados.push({ arquivo: "gabarito_berco", motivo: berco.motivo });
+  }
+  const fundo = medidasDaGuiaDoFundo(camposDaGuiaDoFundo(g));
+  if (fundo.ok) {
+    pecas.push({ arquivo: "guia_furo_fundo", quantidade: 1 });
+  } else {
+    recusados.push({ arquivo: "guia_furo_fundo", motivo: fundo.motivo });
+  }
+  const abas = medidasDaGuiaDasAbas(camposDaGuiaDasAbas(g));
+  if (abas.ok) {
+    pecas.push({ arquivo: "guia_furo_aba", quantidade: 1 });
+  } else {
+    recusados.push({ arquivo: "guia_furo_aba", motivo: abas.motivo });
   }
   return { pecas, recusados };
 }
