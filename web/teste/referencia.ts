@@ -152,3 +152,42 @@ export function hashDaMontagem(janela: JanelaDeReferencia): string | undefined {
   if (!existsSync(caminho)) return undefined;
   return createHash("sha256").update(readFileSync(caminho)).digest("hex");
 }
+
+export interface CasoDePrimitiva {
+  nome: string;
+  tipo: string;
+  argumentos: Record<string, unknown>;
+  volume: number;
+  area: number;
+  min: [number, number, number];
+  max: [number, number, number];
+  vertices: [number, number, number][];
+}
+
+export interface ReferenciaDePrimitivas {
+  sha256_gerar_py: string;
+  blender: string;
+  segmentos: number;
+  casas: number;
+  perfil_u: { argumentos: [number, number, number, number]; pontos: [number, number][] };
+  casos: CasoDePrimitiva[];
+}
+
+/**
+ * Primitivas do gerar.py construídas pelo Blender
+ * (`web/teste/gerar_referencia_primitivas.py`).
+ */
+export function lerReferenciaDePrimitivas(): ReferenciaDePrimitivas {
+  const caminho = fileURLToPath(new URL("./referencia_primitivas.json", import.meta.url));
+  return JSON.parse(readFileSync(caminho, "utf8")) as ReferenciaDePrimitivas;
+}
+
+/** sha256 do gerar.py inteiro, para acusar referência de primitivas desatualizada. */
+export function hashDoGerarPy(): string {
+  const caminho = fileURLToPath(new URL("gerar.py", RAIZ_PROJETO));
+  // Fim de linha normalizado, como no script: o git pode entregar CRLF ou LF.
+  const bytes = readFileSync(caminho);
+  const texto = bytes.toString("latin1").replace(/\r\n/g, "\n");
+  return createHash("sha256").update(texto, "latin1").digest("hex");
+}
+

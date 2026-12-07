@@ -76,6 +76,12 @@ Referência da montagem dos testes (rodar de novo se `saida/*/montagem.blend` mu
 & "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" --background --factory-startup --disable-autoexec --python-exit-code 1 --python "C:\Users\pcname\persiana-3d\web\teste\gerar_referencia_montagem.py"
 ```
 
+Referência das primitivas dos testes (rodar de novo se o `gerar.py` mudar; executa as funções dele dentro do Blender, sem alterá-lo; o teste acusa pelo hash):
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" --background --factory-startup --disable-autoexec --python-exit-code 1 --python "C:\Users\pcname\persiana-3d\web\teste\gerar_referencia_primitivas.py"
+```
+
 ## Prioridades
 
 Segurança > desempenho > manutenção. Aplicação web sem backend, sem login, sem coleta, sem script de terceiros; dependências mínimas e com versão fixada.
