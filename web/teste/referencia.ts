@@ -1,6 +1,6 @@
 // Só para testes: lê arquivos de referência gerados pelo gerar.py em saida/.
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { lerStlBinario } from "../src/geometria/stl-leitura";
 import type { MalhaStl } from "../src/geometria/stl-leitura";
@@ -18,6 +18,24 @@ export function lerStlDeReferencia(janela: string, peca: string): MalhaStl {
 /** Pastas de `saida/` cuja lista de peças os testes podem ler. */
 const JANELAS_PERMITIDAS = ["janela_exemplo", "janela_233x144"] as const;
 export type JanelaDeReferencia = (typeof JANELAS_PERMITIDAS)[number];
+
+/**
+ * Nomes (sem extensão) dos STL que o gerar.py gravou em `saida/<janela>/stl/`.
+ * Qualquer outro arquivo na pasta é erro: a pasta só tem STL.
+ */
+export function listarStlDeReferencia(janela: JanelaDeReferencia): string[] {
+  if (!JANELAS_PERMITIDAS.includes(janela)) {
+    throw new Error("janela de referência não permitida");
+  }
+  const pasta = fileURLToPath(new URL(`${janela}/stl/`, RAIZ_SAIDA));
+  return readdirSync(pasta)
+    .map((nome) => {
+      const achado = /^([a-z0-9_]+)\.stl$/.exec(nome);
+      if (achado === null) throw new Error(`arquivo inesperado em saida/${janela}/stl: ${nome}`);
+      return achado[1]!;
+    })
+    .sort();
+}
 
 /**
  * `saida/<janela>/lista_pecas.md`, gravado pelo gerar.py dentro do Blender.

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { compararComMedidas, geometriaDaVariacao } from "../../teste/comparacao";
 import { hashDoGerarPy, lerReferenciaDePecas } from "../../teste/referencia";
+import { contarVivos } from "../../teste/vivos";
 import { carregarManifold } from "./manifold";
 import { solidoDaPeca } from "./pecas";
 import { PECAS } from "./protocolo";
@@ -70,15 +71,23 @@ describe.each(PECAS_FIXAS)("%s: igual à do Blender em cada variação", (peca) 
     const m = await carregarManifold();
     const referencia = variacao.pecas[peca];
     if (referencia === undefined) throw new Error("peça ausente na referência");
-    const s = solidoDaPeca(m, peca, geometriaDaVariacao(variacao));
+    const contagem = contarVivos(m);
     try {
-      const d = compararComMedidas(s, referencia);
-      expect(d.defeitos).toEqual([]);
-      expect(d.volumeRelativo).toBeLessThan(1e-4);
-      expect(d.areaRelativa).toBeLessThan(1e-4);
-      expect(d.caixa).toBeLessThan(2e-4);
+      const s = solidoDaPeca(m, peca, geometriaDaVariacao(variacao));
+      try {
+        const d = compararComMedidas(s, referencia);
+        expect(d.defeitos).toEqual([]);
+        expect(d.volumeRelativo).toBeLessThan(1e-4);
+        expect(d.areaRelativa).toBeLessThan(1e-4);
+        expect(d.caixa).toBeLessThan(2e-4);
+      } finally {
+        s.delete();
+      }
+      // Nenhum intermediário esquecido, em nenhuma variação (D49).
+      expect(contagem.criados()).toBeGreaterThan(0);
+      expect(contagem.vivos()).toBe(0);
     } finally {
-      s.delete();
+      contagem.parar();
     }
   });
 });

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { contarVivos } from "../../teste/vivos";
 import { malhaValida } from "./malha";
 import { carregarManifold } from "./manifold";
 import { emPosicaoDeImpressao, gerarPeca, solidoDaPeca } from "./pecas";
@@ -86,17 +87,17 @@ describe("gerarPeca: todas as peças da configuração padrão", () => {
     expect(gerarPeca(m, "passador", geometriaPadrao()).volume).toBeCloseTo(3064.55, 1);
   });
 
-  it.each(PEDIDAS)("%s: gerar muitas vezes não acumula memória no WASM", async (_arquivo, pedida) => {
+  it.each(PEDIDAS)("%s: nenhum objeto do Manifold fica vivo depois de gerar (D49)", async (_arquivo, pedida) => {
     const m = await carregarManifold();
-    const g = geometriaPadrao();
-    // A travessa custa dezenas de vezes mais que as outras: menos voltas.
-    const voltas = pedida.peca === "travessa" ? 40 : 300;
-    const mb = (): number => process.memoryUsage().external / 1_048_576;
-    for (let i = 0; i < 10; i++) gerarPeca(m, pedida.peca, g, pedida.segmento);
-    const antes = mb();
-    for (let i = 0; i < voltas; i++) gerarPeca(m, pedida.peca, g, pedida.segmento);
-    expect(mb() - antes).toBeLessThan(20);
-  }, 120_000);
+    const contagem = contarVivos(m);
+    try {
+      gerarPeca(m, pedida.peca, geometriaPadrao(), pedida.segmento);
+      expect(contagem.criados()).toBeGreaterThan(0);
+      expect(contagem.vivos()).toBe(0);
+    } finally {
+      contagem.parar();
+    }
+  });
 });
 
 describe("travessa e emenda pelo pedido", () => {
@@ -164,15 +165,27 @@ describe("travessa e emenda pelo pedido", () => {
     expect(() => gerarPeca(m, "emenda_travessa", umSo)).toThrow(/não há emenda/);
   });
 
-  it("as recusas não acumulam memória no WASM", async () => {
+  it("as recusas não deixam objeto do Manifold vivo", async () => {
     const m = await carregarManifold();
     const g = geometriaPadrao();
-    const mb = (): number => process.memoryUsage().external / 1_048_576;
-    const antes = mb();
-    for (let i = 0; i < 2_000; i++) {
+    const contagem = contarVivos(m);
+    try {
       expect(() => gerarPeca(m, "travessa", g, 199)).toThrow();
+      expect(() => gerarPeca(m, "travessa", g)).toThrow();
+      expect(() => gerarPeca(m, "ponteira", g, 1)).toThrow();
+      expect(() => gerarPeca(m, "emenda_travessa", { ...g, nt: 1 })).toThrow();
+      // Travessa sem lugar para a orelha: recusada antes de criar qualquer sólido.
+      // (Falha no meio de uma construção está em vivos.test.ts.)
+      expect(() => gerarPeca(m, "travessa", { ...g, tr_bloco: 1e6 }, 1)).toThrow();
+      // E sólido que nasce e é recusado depois: peça vazia na posição de impressão.
+      const cubo = m.Manifold.cube([1, 1, 1]);
+      const vazio = cubo.subtract(cubo);
+      cubo.delete();
+      expect(() => emPosicaoDeImpressao(vazio)).toThrow(/peça vazia/);
+      expect(contagem.vivos()).toBe(0);
+    } finally {
+      contagem.parar();
     }
-    expect(mb() - antes).toBeLessThan(20);
   });
 });
 

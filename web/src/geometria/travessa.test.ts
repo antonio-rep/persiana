@@ -8,6 +8,7 @@ import {
   geometriaDeReferencia,
 } from "../../teste/comparacao";
 import { lerReferenciaDePecas, lerStlDeReferencia } from "../../teste/referencia";
+import { contarVivos } from "../../teste/vivos";
 import { carregarManifold } from "./manifold";
 import { emPosicaoDeImpressao } from "./pecas";
 import { segmentosDaTravessa } from "./segmentos";
@@ -48,21 +49,28 @@ describe("travessa: cada segmento contra o do Blender", () => {
     if (grupo === undefined) throw new Error("grupo ausente");
     const referencia = variacao.pecas[arquivo];
     if (referencia === undefined) throw new Error("peça ausente na referência");
-    const s = emPosicaoDeImpressao(
-      travessa(m, camposDaTravessa(gv), gv.Ltseg, grupo.pontaEsq, grupo.pontaDir, grupo.estacoes),
-    );
+    const contagem = contarVivos(m);
     try {
-      const d = compararComMedidas(s, referencia);
-      // Do lado da aplicação a malha é sempre fechada e a peça é uma só.
-      expect(d.defeitos).toEqual([]);
-      expect(partesDe(s)).toBe(1);
-      expect(d.caixa).toBeLessThan(2e-4);
-      if (referencia.abertas === 0) {
+      const s = emPosicaoDeImpressao(
+        travessa(m, camposDaTravessa(gv), gv.Ltseg, grupo.pontaEsq, grupo.pontaDir, grupo.estacoes),
+      );
+      try {
+        const d = compararComMedidas(s, referencia);
+        // Do lado da aplicação a malha é sempre fechada e a peça é uma só.
+        expect(d.defeitos).toEqual([]);
+        expect(partesDe(s)).toBe(1);
+        expect(d.caixa).toBeLessThan(2e-4);
+        // Vale também nos 5 segmentos que o Blender deixa com arestas abertas
+        // (P19): o defeito de lá é de costura, sem área; as medidas batem (D49).
         expect(d.volumeRelativo).toBeLessThan(1e-4);
         expect(d.areaRelativa).toBeLessThan(1e-4);
+      } finally {
+        s.delete();
       }
+      expect(contagem.criados()).toBeGreaterThan(0);
+      expect(contagem.vivos()).toBe(0);
     } finally {
-      s.delete();
+      contagem.parar();
     }
   });
 });
