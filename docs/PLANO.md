@@ -82,7 +82,7 @@ Pronto quando: o zip de uma janela é equivalente à pasta `saida/<nome>/` do Py
 
 ## Fase 6 — Acabamento
 
-- [ ] F6.1 Avisos de vento, ancoragem e peso visíveis na tela
+- [x] (2026-12-07) F6.1 Avisos de vento, ancoragem e peso visíveis na tela
 - [ ] F6.2 Uso em celular
 - [ ] F6.3 Funcionamento offline
 - [ ] F6.4 Link compartilhável (config na URL, sem dado pessoal)

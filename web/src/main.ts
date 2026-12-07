@@ -42,6 +42,7 @@ import {
   textoDoProgressoDoPacote,
   textoDoTamanhoNaMesa,
 } from "./interface/mensagens";
+import { limitesDoProjeto } from "./interface/limites";
 import { criarPainelDeResumo } from "./interface/painel-resumo";
 import { criarListaDeProblemas } from "./interface/problemas";
 import { resumoDe } from "./interface/resumo";
@@ -422,7 +423,11 @@ function aplicar(entrada: Record<string, unknown>): Diagnostico {
   botaoZip.disabled = diagnostico.config === undefined || diagnostico.g === undefined;
   formulario.mostrar(diagnostico);
   problemas.mostrar(diagnostico.problemas);
-  resumo.mostrar(diagnostico.g === undefined ? undefined : resumoDe(diagnostico.g));
+  resumo.mostrar(
+    diagnostico.g === undefined
+      ? undefined
+      : { limites: limitesDoProjeto(diagnostico.g), grupos: resumoDe(diagnostico.g) },
+  );
   if (diagnostico.config === undefined || diagnostico.g === undefined) {
     // Pedido em curso deixa de interessar: a configuração na tela não é mais a dele.
     idDoPedido = novoId();

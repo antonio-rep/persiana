@@ -495,6 +495,29 @@ body {
   color: var(--texto-fraco);
 }
 
+.resumo .limites {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid var(--aviso);
+  border-radius: 4px;
+  background: var(--fundo-aviso);
+}
+
+.resumo .limites h3 {
+  border-bottom: 0;
+  padding-bottom: 0;
+  color: var(--aviso);
+}
+
+.resumo .limites ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.resumo .limites li {
+  margin-top: 0.25rem;
+}
+
 .resumo .grupos {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
