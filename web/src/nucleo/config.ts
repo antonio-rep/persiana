@@ -101,10 +101,24 @@ export interface Config {
     /** Distância da borda de fábrica ao primeiro corte do forro (tira a aba de pregar). */
     apara_forro: number;
   };
+  /**
+   * Motorização (D63, D64). Só da aplicação e opcional, como `gabaritos`.
+   * Torque e rotação são os nominais da folha de dados do motor escolhido.
+   */
+  motor: {
+    /** Diâmetro do núcleo do carretel de elevação. */
+    carretel_diametro: number;
+    /** Largura da canaleta de cada cordão no carretel. */
+    carretel_canaleta: number;
+    elevacao_torque_nm: number;
+    elevacao_rpm: number;
+    inclinacao_torque_nm: number;
+    inclinacao_rpm: number;
+  };
 }
 
 /** Seções que só a aplicação web conhece (D50). */
-export type SecaoDaAplicacao = "gabaritos";
+export type SecaoDaAplicacao = "gabaritos" | "motor";
 
 /** Seções numéricas que o gerar.py também lê (tudo menos `nome` e as da aplicação). */
 export type Secao = Exclude<keyof Config, "nome" | SecaoDaAplicacao>;
@@ -233,6 +247,15 @@ export const LIMITES_DA_APLICACAO: {
 } = {
   gabaritos: {
     apara_forro: { min: 3, max: 60, padrao: 15 },
+  },
+  // Padrões provisórios até a escolha dos motores (F7.2).
+  motor: {
+    carretel_diametro: { min: 12, max: 60, padrao: 20 },
+    carretel_canaleta: { min: 3, max: 40, padrao: 10 },
+    elevacao_torque_nm: { min: 0.2, max: 50, padrao: 2.5 },
+    elevacao_rpm: { min: 1, max: 120, padrao: 12 },
+    inclinacao_torque_nm: { min: 0.05, max: 20, padrao: 1 },
+    inclinacao_rpm: { min: 1, max: 60, padrao: 8 },
   },
 };
 

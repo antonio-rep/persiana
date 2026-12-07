@@ -92,5 +92,13 @@ export const CONFIG_PADRAO: Config = {
   // Só da aplicação: não está no arquivo de referência (D50).
   "gabaritos": {
     "apara_forro": 15
+  },
+  "motor": {
+    "carretel_diametro": 20,
+    "carretel_canaleta": 10,
+    "elevacao_torque_nm": 2.5,
+    "elevacao_rpm": 12,
+    "inclinacao_torque_nm": 1,
+    "inclinacao_rpm": 8
   }
 };

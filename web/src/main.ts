@@ -49,6 +49,8 @@ import { limitesDoProjeto } from "./interface/limites";
 import { criarPainelDeResumo } from "./interface/painel-resumo";
 import { criarListaDeProblemas } from "./interface/problemas";
 import { resumoDe } from "./interface/resumo";
+import { resumoDaMotorizacao } from "./interface/resumo-da-motorizacao";
+import { dimensionarMotorizacao } from "./motorizacao/dimensionamento";
 import { calcular } from "./nucleo/calcular";
 import { registrarServiceWorker } from "./offline/registrar";
 import type { Geometria } from "./nucleo/calcular";
@@ -437,9 +439,19 @@ function aplicar(entrada: Record<string, unknown>): Diagnostico {
   formulario.mostrar(diagnostico);
   problemas.mostrar(diagnostico.problemas);
   resumo.mostrar(
-    diagnostico.g === undefined
+    diagnostico.g === undefined || diagnostico.config === undefined
       ? undefined
-      : { limites: limitesDoProjeto(diagnostico.g), grupos: resumoDe(diagnostico.g) },
+      : {
+          limites: limitesDoProjeto(diagnostico.g),
+          grupos: [
+            ...resumoDe(diagnostico.g),
+            // Opcional e por último: não entra nos erros nem nos avisos (D64).
+            resumoDaMotorizacao(
+              dimensionarMotorizacao(diagnostico.g, diagnostico.config.motor),
+              diagnostico.config.motor,
+            ),
+          ],
+        },
   );
   if (diagnostico.config === undefined || diagnostico.g === undefined) {
     // Pedido em curso deixa de interessar: a configuração na tela não é mais a dele.

@@ -104,7 +104,13 @@ describe("formato do link", () => {
       folgas.encaixe=0.2
       folgas.pilha=0.3
       vento.pressao_pa=300
-      gabaritos.apara_forro=15"
+      gabaritos.apara_forro=15
+      motor.carretel_diametro=20
+      motor.carretel_canaleta=10
+      motor.elevacao_torque_nm=2.5
+      motor.elevacao_rpm=12
+      motor.inclinacao_torque_nm=1
+      motor.inclinacao_rpm=8"
     `);
   });
 

@@ -126,7 +126,9 @@ describe("lerProjetoDeBytes", () => {
   it("a apara escolhida é salva e volta ao abrir", () => {
     const config: Config = { ...CONFIG_PADRAO, gabaritos: { apara_forro: 22.5 } };
     const texto = textoDoProjeto(config);
-    expect(texto).toContain('"gabaritos": {\n    "apara_forro": 22.5\n  }\n}\n');
+    expect(texto).toContain('"gabaritos": {\n    "apara_forro": 22.5\n  },\n  "motor": {\n');
+    // As seções só da aplicação ficam no fim do arquivo, depois das do gerar.py.
+    expect(texto.endsWith('"inclinacao_rpm": 8\n  }\n}\n')).toBe(true);
     const r = lerProjetoDeBytes(utf8(texto));
     expect(r.ok).toBe(true);
     if (r.ok) expect(r.config.gabaritos.apara_forro).toBe(22.5);

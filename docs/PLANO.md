@@ -91,7 +91,7 @@ Pronto quando: o zip de uma janela é equivalente à pasta `saida/<nome>/` do Py
 
 Escopo e arquitetura na D63. Dois motores (recolher e inclinar), 12 V, ESP32 com ESPHome, sem nuvem. Peças novas só na aplicação web (o `gerar.py` segue congelado). Nada aqui foi testado em bancada: cada tarefa registra em `PENDENCIAS.md` o que só o protótipo confirma.
 
-- [ ] F7.1 Dimensionamento na aplicação: torque, voltas e tempo do carretel de elevação a partir de `g.forca_puxar`; torque de inclinação; seção opcional `motor` na configuração; números e avisos no resumo
+- [x] (2026-12-07) F7.1 Dimensionamento na aplicação: torque, voltas e tempo do carretel de elevação a partir de `g.forca_puxar`; torque de inclinação; seção opcional `motor` na configuração; números e avisos no resumo
 - [ ] F7.2 Escolha dos motores e do acionamento com folha de dados conferida (`docs/MOTORIZACAO.md`): motorredutores, ponte H com limite de corrente, fonte, fusível, bitola
 - [ ] F7.3 Carretel de elevação (uma canaleta por cordão) e suporte do motor de elevação na ponta da travessa
 - [ ] F7.4 Acoplamento do eixo de inclinação, suporte do motor e came dos fins de curso

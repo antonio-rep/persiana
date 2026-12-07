@@ -8,6 +8,8 @@ export const UNIDADES = [
   "°",
   "°C",
   "N",
+  "N·m",
+  "rpm",
   "Pa",
   "MPa",
   "R$",
@@ -208,6 +210,41 @@ export const ROTULOS_DA_APLICACAO: {
         unidade: "mm",
         ajuda:
           "Distância da borda de fábrica ao primeiro corte, que tira a aba de pregar. Meça no seu forro.",
+      },
+    },
+  },
+  motor: {
+    titulo: "Motorização (opcional)",
+    campos: {
+      carretel_diametro: {
+        rotulo: "Núcleo do carretel",
+        unidade: "mm",
+        ajuda: "Diâmetro onde os cordões de elevação começam a enrolar. Menor pede menos torque e dá mais voltas.",
+      },
+      carretel_canaleta: {
+        rotulo: "Canaleta do carretel",
+        unidade: "mm",
+        ajuda: "Largura da canaleta de cada cordão. Estreita empilha o cordão e aumenta o raio no fim da subida.",
+      },
+      elevacao_torque_nm: {
+        rotulo: "Motor de recolher: torque nominal",
+        unidade: "N·m",
+        ajuda: "Da folha de dados do motor, na tensão de uso. 1 kgf·cm = 0,098 N·m.",
+      },
+      elevacao_rpm: {
+        rotulo: "Motor de recolher: rotação",
+        unidade: "rpm",
+        ajuda: "Rotação com carga, da folha de dados.",
+      },
+      inclinacao_torque_nm: {
+        rotulo: "Motor de inclinar: torque nominal",
+        unidade: "N·m",
+        ajuda: "Da folha de dados do motor, na tensão de uso. 1 kgf·cm = 0,098 N·m.",
+      },
+      inclinacao_rpm: {
+        rotulo: "Motor de inclinar: rotação",
+        unidade: "rpm",
+        ajuda: "Rotação com carga, da folha de dados.",
       },
     },
   },

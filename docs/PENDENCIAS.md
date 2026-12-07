@@ -174,3 +174,10 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 - Quem abre um link e muda uma medida substitui o projeto que tinha guardado no navegador, com aviso na linha de estado mas sem confirmação. Se incomodar, a saída é perguntar antes ou guardar o anterior.
 - Troca de versão do formato invalida os links antigos (D62). Não há leitura de versões anteriores.
 - Conferir (usuário), depois de publicar: mudar largura e altura, clicar em "Copiar link", colar numa conversa, abrir pelo celular e ver as mesmas medidas com o nome `projeto_compartilhado`.
+
+### P31 — Motorização: contas sem medida (F7.1, 2026-12-07)
+- A puxada de recolher (`g.forca_puxar`) é estimativa com rendimento suposto de roldana impressa. Medir com balança de mão no protótipo, puxando todos os cordões de elevação juntos até a pilha fechar; pôr o valor medido no lugar da estimativa antes de comprar motor.
+- O torque de inclinação parte de um desequilíbrio suposto (centro de massa a 10% da largura da tira) e 50% de atrito. Medir no eixo dos tambores com dinamômetro ou braço e peso.
+- Cordão em várias camadas na canaleta: o raio efetivo real depende de como o cordão assenta; canaletas que empilham diferente fazem um lado da cortina subir mais que o outro. Conferir no protótipo; se acontecer, canaleta mais larga com uma camada só (carretel mais comprido) ou guia do cordão na entrada.
+- Padrões da seção `motor` são provisórios (não são de motor escolhido): F7.2.
+- A margem de 1,5 é escolha de projeto. Torque nominal de anúncio costuma ser otimista e cai com tensão baixa na ponta do cabo.

@@ -58,6 +58,8 @@ describe("rótulos", () => {
       [/_pa$/, "Pa"],
       [/_mpa$/, "MPa"],
       [/_n$/, "N"],
+      [/_nm$/, "N·m"],
+      [/_rpm$/, "rpm"],
       [/_kg_m2$/, "kg/m²"],
       [/_kg_m$/, "kg/m"],
       [/_g_cm3$/, "g/cm³"],
@@ -88,9 +90,13 @@ describe("secoesDoFormulario()", () => {
       [...camposComLimite(), ...camposDaAplicacao()].map((c) => `${c.secao}.${c.chave}`),
     );
     expect(secoes[0]!.secao).toBe("vao");
-    expect(secoes.at(-1)!.secao).toBe("gabaritos");
-    expect(secoes.at(-1)!.titulo).toBe("Gabaritos");
-    expect(campos.at(-1)!.intervalo).toBe("3 a 60 mm");
+    expect(secoes.at(-2)!.secao).toBe("gabaritos");
+    expect(secoes.at(-2)!.titulo).toBe("Gabaritos");
+    expect(secoes.at(-2)!.campos.at(-1)!.intervalo).toBe("3 a 60 mm");
+    expect(secoes.at(-1)!.secao).toBe("motor");
+    expect(secoes.at(-1)!.titulo).toBe("Motorização (opcional)");
+    expect(campos.at(-1)!.intervalo).toBe("1 a 60 rpm");
+    expect(campos.find((c) => c.nome === "motor.elevacao_torque_nm")!.intervalo).toBe("0,2 a 50 N·m");
   });
 
   it("identificadores únicos e só com letras, dígitos, hífen e sublinhado", () => {
@@ -158,7 +164,8 @@ describe("lerNumero() e escreverNumero()", () => {
 describe("textosDaConfig() e montarEntrada()", () => {
   it("ida e volta: a config padrão sai igual", () => {
     const textos = textosDaConfig(CONFIG_PADRAO);
-    expect(textos.size).toBe(56);
+    expect(textos.size).toBe(62);
+    expect(textos.get("motor.elevacao_torque_nm")).toBe("2,5");
     expect(textos.get("gabaritos.apara_forro")).toBe("15");
     expect(textos.get("impressora.casca_mm")).toBe("1,2");
     const r = validarConfig(montarEntrada(CONFIG_PADRAO.nome, textos));
