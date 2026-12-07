@@ -105,5 +105,16 @@ Uma entrada por decisão. Não apagar: decisão revista ganha entrada nova que c
 ### D16 — Commits locais feitos por Claude neste projeto (revista em 2026-12-06)
 - **Antes:** regra global, commits só pelo usuário.
 - **Agora:** usuário pediu "faça os commits localmente". Neste projeto Claude executa `git add` e `git commit` ao fechar cada tarefa do plano.
-- **Continua proibido:** `git push`, criar pull request, reescrever histórico. Sem atribuição a Claude/Anthropic na mensagem.
+- **`git push`:** só quando o usuário pedir na conversa, para `origin` (`git@github.com:antonio-rep/persiana.git`, informado pelo usuário em 2026-12-06). Nunca por iniciativa própria, nunca com `--force`.
+- **Continua proibido:** criar pull request, reescrever histórico. Sem atribuição a Claude/Anthropic na mensagem.
 - **Formato:** um commit por tarefa, mensagem começando pelo código (`F0.2 ...`). Nunca commitar tarefa com teste falhando.
+
+### D21 — Como o Manifold é carregado (F0.2, 2026-12-06)
+- **Carregamento:** `web/src/geometria/manifold.ts`, uma vez por contexto. No navegador o worker importa `manifold-3d/manifold.wasm?url` e passa o endereço por `locateFile`; o Vite emite o arquivo em `assets/` com hash. Em Node (testes) o pacote lê o arquivo ao lado do `manifold.js`.
+- **Verificado:** no build, `worker-*.js` e `manifold-*.wasm` são resolvidos em relação ao próprio script (`new URL(..., self.location.href)` e `import.meta.url`), então devem funcionar em subpasta (GitHub Pages; prova real na F0.6). Nenhum endereço externo nos arquivos de `dist/`. Página em `dev` e no build mostra volume 936 mm³; console limpo.
+- **Só o worker carrega o Manifold.** A página importa apenas constantes (`manifold-prova.ts`) e o protocolo; o pacote de entrada ficou com 2 kB e o worker com 45 kB + WASM de 543 kB (209 kB com gzip).
+- **Memória:** objetos do Manifold exigem `delete()`. Medido: 20 000 sólidos de prova sem `delete()` = ~250 MB; com `delete()` < 1 MB. O teste mede `process.memoryUsage().external`. Regra para o código de peças: todo intermediário liberado em `finally`.
+- **Gênero:** `genus()` devolve -1 para cavidade interna fechada (duas superfícies separadas), 1 por furo passante. Serve de conferência das peças na fase 4.
+- **Mensagens do worker** são `unknown` até passar pelas funções de `protocolo.ts`, dos dois lados.
+- **Aviso do build, aceito:** `Module "node:module" has been externalized for browser compatibility`. Vem de um ramo do `manifold.js` que só roda em Node (`ENVIRONMENT_IS_NODE`); no navegador não é executado.
+- **Sem `@types/node`:** o único uso de `process` é em um teste, com tipo local, para os tipos do Node não ficarem visíveis ao código da aplicação.

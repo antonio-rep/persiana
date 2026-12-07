@@ -19,7 +19,7 @@ Gerador paramétrico de persiana externa com lâminas inteiras de forro de PVC. 
 - **Decisão tomada = registrada na hora** em `docs/DECISOES.md`, antes do código, com motivo e alternativas descartadas.
 - **Dúvida ou item não verificado** vai para `docs/PENDENCIAS.md`.
 - **Tarefa grande demais para uma sessão** é dividida antes de começar. Em sessão longa, fechar o passo atual e gravar estado em vez de iniciar outro.
-- **Um ciclo, uma tarefa do plano, um commit local.** Ao fechar a tarefa (testes passando, documentos atualizados), fazer `git add` dos arquivos da tarefa e `git commit` com mensagem que começa pelo código (ex.: `F1.3 portar calcular()`). Autorizado pelo usuário só neste projeto (D16). Nunca `git push`, nunca pull request, nunca reescrever histórico, nunca atribuição a Claude/Anthropic.
+- **Um ciclo, uma tarefa do plano, um commit local.** Ao fechar a tarefa (testes passando, documentos atualizados), fazer `git add` dos arquivos da tarefa e `git commit` com mensagem que começa pelo código (ex.: `F1.3 portar calcular()`). Autorizado pelo usuário só neste projeto (D16). `git push` só quando o usuário pedir na conversa. Nunca pull request, nunca reescrever histórico, nunca atribuição a Claude/Anthropic.
 
 ## Não mexer
 
@@ -34,7 +34,7 @@ Gerador paramétrico de persiana externa com lâminas inteiras de forro de PVC. 
 | `saida/<nome>/` | STL, `lista_pecas.md`, `montagem.blend`, previews |
 | `ver.py` | Abre a montagem no Blender com cores e vista enquadrada |
 | `LEIA-ME.md` | Uso do gerador e explicação do mecanismo |
-| `web/` | Aplicação web (ainda não criada; fase 0) |
+| `web/` | Aplicação web (fase 0) |
 | `docs/ESTADO.md` | Onde estamos e próximo passo |
 | `docs/PLANO.md` | Fases e tarefas da aplicação web |
 | `docs/DECISOES.md` | Decisões com motivo e fontes |
@@ -59,7 +59,7 @@ npm run build   # tipos + build de producao em web/dist
 npm run dev     # servidor de desenvolvimento
 ```
 
-Preview no painel do navegador: configuração `persiana-web` em `C:\Users\pcname\.claude\launch.json` (porta 5173).
+Preview no painel do navegador, configurações em `C:\Users\pcname\.claude\launch.json`: `persiana-web` (dev, porta 5173) e `persiana-web-build` (serve `web/dist`, porta 4173; rodar `npm run build` antes).
 
 `web/.npmrc` desliga scripts de instalação de dependências (`ignore-scripts=true`). Se um pacote novo precisar de script de instalação, avaliar e registrar em `docs/DECISOES.md` antes de liberar.
 

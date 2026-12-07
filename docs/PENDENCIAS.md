@@ -4,9 +4,10 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 
 ## Bloqueiam a fase 0
 
-### P1 — Repositório git
-- Pasta ainda não é repositório. `.gitignore` já criado. Usuário executa `git init` e o primeiro commit.
-- Depois: criar repositório no GitHub e ligar o remoto (necessário para F0.6).
+### P1 — Envio ao GitHub
+- Repositório local criado (ramo `main`), remoto `origin` = `git@github.com:antonio-rep/persiana.git`.
+- `git push` pelo Claude falhou em 2026-12-06: `Permission denied (publickey)` com o ssh do Git; com o `ssh.exe` do Windows, `agent refused operation` na chave `antonio-rep`. Usuário precisa enviar pelo próprio terminal ou destravar a chave no agente.
+- Necessário para F0.6.
 
 ## Técnicas
 

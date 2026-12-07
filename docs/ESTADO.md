@@ -5,21 +5,12 @@ Atualizado em: 2026-12-06
 ## Onde estamos
 
 - **Gerador Python/Blender:** funcionando na versão barra inteira + cabos. Duas configs geram com 0 falhas de malha. Não validado em bancada.
-- **Aplicação web:** projeto criado em `web/` (Vite 8.4.1, TypeScript 7.0.2, Vitest 5.1.2, Node 24.23.0). Só o esqueleto; nenhuma lógica portada.
-- **Fase atual:** 0 (prova técnica). F0.1 concluída.
+- **Aplicação web:** projeto criado em `web/` (Vite 8.4.1, TypeScript 7.0.2, Vitest 5.1.2, Node 24.23.0). Manifold 3.5.5 carrega em Web Worker; nenhuma lógica da persiana portada.
+- **Fase atual:** 0 (prova técnica). F0.1 e F0.2 concluídas.
 
 ## Tarefa em andamento
 
-### F0.2 Manifold em Web Worker, mesma origem — EM ANDAMENTO (iniciada em 2026-12-06)
-Critério de pronto: teste em Node cria sólidos com Manifold e confere volume; na página, um Web Worker carrega o Manifold e devolve o volume de um sólido; todas as requisições de rede são da mesma origem, em `dev` e no build.
-Arquivos: `web/package.json`, `web/package-lock.json`, `web/src/geometria/manifold.ts`, `web/src/geometria/manifold.test.ts`, `web/src/geometria/worker.ts`, `web/src/geometria/protocolo.ts`, `web/src/main.ts`
-- [x] instalar `manifold-3d` (versão exata) e auditar
-- [x] ler como `manifold.js` carrega o WASM (`locateFile`, referências a unpkg)
-- [x] `manifold.ts`: carregamento único, com URL do WASM da mesma origem
-- [x] teste em Node: cubo, diferença, volume, liberação de memória
-- [x] worker + protocolo de mensagens + `main.ts` mostrando o resultado
-- [ ] conferir no navegador (dev e build): resultado na tela, rede só da mesma origem, console limpo
-- [ ] marcar F0.2 em `PLANO.md`, registrar achados em `DECISOES.md`
+Nenhuma.
 
 <!-- Modelo para usar ao iniciar um ciclo:
 
@@ -34,11 +25,11 @@ Arquivos: <quais serão tocados>
 
 ## Próximo passo
 
-F0.2 em `docs/PLANO.md`: instalar `manifold-3d` (versão exata; conferir a última, era 3.5.5), carregar em Web Worker com `manifold.js` e `manifold.wasm` servidos da mesma origem (tratar `locateFile`, ver D6), e provar com um cubo: teste em Node mais mensagem do worker na página.
+F0.3 em `docs/PLANO.md`: gerar a ponteira no Manifold (portar de `gerar.py`, função `ponteira`), devolver a malha pelo worker e mostrar no Three.js (instalar `three`, versão exata; era 0.187.0). Conferir volume contra o STL de referência em `saida/`.
 
 ## Bloqueios
 
-- Nenhum para F0.2 a F0.5. F0.6 exige repositório remoto no GitHub e `git push`, que são do usuário.
+- Nenhum para F0.3 a F0.5. F0.6 depende do envio ao GitHub (P1: autenticação SSH falhou a partir do Claude).
 
 ## Últimos ciclos
 
@@ -48,3 +39,5 @@ F0.2 em `docs/PLANO.md`: instalar `manifold-3d` (versão exata; conferir a últi
 | 2026-12-06 | Pesquisa de pilha e hospedagem | Decisões D5 a D12 |
 | 2026-12-06 | Estrutura de rastreabilidade | `CLAUDE.md` e `docs/` criados |
 | 2026-12-06 | F0.1 projeto web | `npm test` 2/2, `npm run tipos` sem erro (e acusa erro proposital), `npm run build` gera `dist/`, página abre sem erro no console; `npm audit` 0 vulnerabilidades |
+| 2026-12-06 | Repositório git local | commits iniciais; remoto `origin` registrado; envio pendente (P1) |
+| 2026-12-06 | F0.2 Manifold em worker | 34 testes; página em `dev` e build mostra volume 936 mm³ vindo do worker; só mesma origem; console limpo (D21) |
