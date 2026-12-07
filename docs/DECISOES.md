@@ -177,3 +177,12 @@ Uma entrada por decisão. Não apagar: decisão revista ganha entrada nova que c
 - **Simulado localmente** a partir de `git archive` do último commit, em instalação limpa (Windows): tudo passou; 31 pacotes com atestado verificado.
 - **Não verificado até a primeira execução real:** sintaxe do YAML pelo GitHub (não há `actionlint` nem leitor de YAML na máquina), `npm ci` em Linux, e o site em subpasta.
 
+### D28 — Tipo `Config` e tabela `LIMITES` (F1.1, 2026-12-06)
+- **Mesmas seções e chaves dos JSON do gerar.py** (em `snake_case`), para um arquivo de configuração servir aos dois programas. 55 campos numéricos em 14 seções, mais `nome`.
+- **`LIMITES` em `web/src/nucleo/config.ts`**, com `{ min, max, inteiro? }` por campo. `inteiro` marca `vao.cabos` e `lamina.reguas_por_caixa`, que o `carregar_config` exige inteiros.
+- **Completude garantida pelo compilador:** o tipo `TabelaDeLimites` é derivado de `Config`. Provado: tirar um limite dá TS2741; acrescentar limite de campo inexistente dá TS2353.
+- **Equivalência garantida por teste:** `config.test.ts` lê o texto do `gerar.py`, extrai `LIMITES` e o laço dos campos inteiros, e compara com a tabela da aplicação. Se o gerar.py mudar um limite, o teste falha.
+- **Os dois JSON de referência** têm exatamente as seções e os campos do tipo, todos dentro dos limites.
+- **Diferença conhecida para a F1.2:** em Python, `3.0` no JSON é `float` e é recusado em campo inteiro; em JavaScript `3.0` e `3` são o mesmo número. A validação web vai aceitar `3.0`. Sem efeito no cálculo.
+- **Ainda fora do tipo:** versão do esquema da configuração (`VERSAO_ESQUEMA` existe em `versao.ts`, mas os JSON do gerar.py não trazem o campo). Decidir na F1.2 como tratar arquivo sem versão.
+

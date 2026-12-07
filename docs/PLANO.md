@@ -21,7 +21,7 @@ Pronto quando: página publicada mostra a ponteira, exporta STL estanque e não 
 
 Objetivo: `config → medidas, avisos, custo`, em TypeScript puro, sem tela nem malha.
 
-- [ ] F1.1 Tipos da config e tabela de limites (porta de `LIMITES`)
+- [x] F1.1 Tipos da config e tabela de limites (porta de `LIMITES`) (2026-12-06)
 - [ ] F1.2 Validação da config (porta de `carregar_config`), com mensagens de erro
 - [ ] F1.3 `calcular()`: lâmina, cordões, ponteira, passador
 - [ ] F1.4 `calcular()`: guia, suporte, fixação, travessa
