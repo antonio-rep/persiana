@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { malhaValida } from "./malha";
 import { carregarManifold } from "./manifold";
-import { emPosicaoDeImpressao, gerarPeca } from "./pecas";
+import { emPosicaoDeImpressao, gerarPeca, solidoDaPeca } from "./pecas";
 import { PECAS, ehResposta } from "./protocolo";
+import type { PecaPedida } from "./protocolo";
+import {
+  arquivoDaPedida,
+  pecasDaConfiguracao,
+  pedidaDaLista,
+  segmentosDaTravessa,
+} from "./segmentos";
+import { camposDaTravessa, travessa } from "./travessa";
 import { caixaDaMalha } from "./stl-leitura";
 import { calcular } from "../nucleo/calcular";
 import type { Geometria } from "../nucleo/calcular";
@@ -46,13 +54,27 @@ describe("gerarPeca", () => {
   });
 });
 
-describe("gerarPeca: todas as peças do protocolo", () => {
-  it.each(PECAS)("%s: malha válida, aceita pelo protocolo, na posição de impressão", async (peca) => {
+/** Toda peça da configuração padrão: cada travessa conta como uma. */
+const PEDIDAS: readonly (readonly [string, PecaPedida])[] = pecasDaConfiguracao(
+  geometriaPadrao(),
+).map((item) => {
+  const pedida = pedidaDaLista(item);
+  return [arquivoDaPedida(pedida), pedida] as const;
+});
+
+describe("gerarPeca: todas as peças da configuração padrão", () => {
+  it("a lista cobre todas as peças do protocolo, com mais de uma travessa", () => {
+    expect(new Set(PEDIDAS.map(([, pedida]) => pedida.peca))).toEqual(new Set(PECAS));
+    expect(PEDIDAS.filter(([, pedida]) => pedida.peca === "travessa").length).toBeGreaterThan(1);
+    expect(new Set(PEDIDAS.map(([arquivo]) => arquivo)).size).toBe(PEDIDAS.length);
+  });
+
+  it.each(PEDIDAS)("%s: malha válida, aceita pelo protocolo, na posição de impressão", async (_arquivo, pedida) => {
     const m = await carregarManifold();
-    const p = gerarPeca(m, peca, geometriaPadrao());
+    const p = gerarPeca(m, pedida.peca, geometriaPadrao(), pedida.segmento);
     expect(malhaValida(p)).toBe(true);
     expect(p.volume).toBeGreaterThan(100);
-    expect(ehResposta({ tipo: "peca", id: 1, peca, ...p, milissegundos: 1 })).toBe(true);
+    expect(ehResposta({ tipo: "peca", id: 1, ...pedida, ...p, milissegundos: 1 })).toBe(true);
     const c = caixaDaMalha(p.posicoes);
     expect(c.min[0]! + c.max[0]!).toBeCloseTo(0, 5);
     expect(c.min[1]! + c.max[1]!).toBeCloseTo(0, 5);
@@ -64,15 +86,94 @@ describe("gerarPeca: todas as peças do protocolo", () => {
     expect(gerarPeca(m, "passador", geometriaPadrao()).volume).toBeCloseTo(3064.55, 1);
   });
 
-  it.each(PECAS)("%s: gerar muitas vezes não acumula memória no WASM", async (peca) => {
+  it.each(PEDIDAS)("%s: gerar muitas vezes não acumula memória no WASM", async (_arquivo, pedida) => {
+    const m = await carregarManifold();
+    const g = geometriaPadrao();
+    // A travessa custa dezenas de vezes mais que as outras: menos voltas.
+    const voltas = pedida.peca === "travessa" ? 40 : 300;
+    const mb = (): number => process.memoryUsage().external / 1_048_576;
+    for (let i = 0; i < 10; i++) gerarPeca(m, pedida.peca, g, pedida.segmento);
+    const antes = mb();
+    for (let i = 0; i < voltas; i++) gerarPeca(m, pedida.peca, g, pedida.segmento);
+    expect(mb() - antes).toBeLessThan(20);
+  }, 120_000);
+});
+
+describe("travessa e emenda pelo pedido", () => {
+  it("cada segmento pedido é o grupo de mesmo número", async () => {
+    const m = await carregarManifold();
+    const g = geometriaPadrao();
+    let conferidos = 0;
+    for (const [, pedida] of PEDIDAS) {
+      if (pedida.peca !== "travessa") continue;
+      const grupo = segmentosDaTravessa(g).grupos.find((x) => x.segmento === pedida.segmento);
+      if (grupo === undefined) throw new Error("grupo ausente");
+      const direto = travessa(
+        m,
+        camposDaTravessa(g),
+        g.Ltseg,
+        grupo.pontaEsq,
+        grupo.pontaDir,
+        grupo.estacoes,
+      );
+      const pedido = solidoDaPeca(m, "travessa", g, pedida.segmento);
+      try {
+        // O deslocamento para a posição de impressão mexe no último dígito.
+        expect(pedido.volume()).toBeCloseTo(direto.volume(), 6);
+        expect(pedido.surfaceArea()).toBeCloseTo(direto.surfaceArea(), 6);
+        // Mesma peça, não só mesmo volume: segmentos espelhados têm volume igual.
+        const a = direto.boundingBox();
+        const b = pedido.boundingBox();
+        for (const i of [0, 1, 2] as const) {
+          expect(b.max[i]! - b.min[i]!).toBeCloseTo(a.max[i]! - a.min[i]!, 5);
+        }
+        expect(pedido.genus()).toBe(direto.genus());
+        conferidos += 1;
+      } finally {
+        direto.delete();
+        pedido.delete();
+      }
+    }
+    expect(conferidos).toBeGreaterThan(1);
+  });
+
+  it("recusa segmento que a configuração não tem", async () => {
+    const m = await carregarManifold();
+    const g = geometriaPadrao();
+    const n = PEDIDAS.filter(([, pedida]) => pedida.peca === "travessa").length;
+    expect(() => gerarPeca(m, "travessa", g, n + 1)).toThrow(/não tem o segmento de travessa/);
+    expect(() => gerarPeca(m, "travessa", g, 200)).toThrow(/não tem o segmento de travessa/);
+  });
+
+  it("recusa travessa sem segmento, segmento fora da faixa e segmento em outra peça", async () => {
+    const m = await carregarManifold();
+    const g = geometriaPadrao();
+    expect(() => gerarPeca(m, "travessa", g)).toThrow(/falta o número do segmento/);
+    for (const ruim of [0, -1, 1.5, 201, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(() => gerarPeca(m, "travessa", g, ruim), String(ruim)).toThrow(
+        /falta o número do segmento/,
+      );
+    }
+    expect(() => gerarPeca(m, "ponteira", g, 1)).toThrow(/não tem segmento/);
+    expect(() => gerarPeca(m, "emenda_travessa", g, 1)).toThrow(/não tem segmento/);
+  });
+
+  it("recusa a emenda em travessa de um segmento só", async () => {
+    const m = await carregarManifold();
+    const umSo: Geometria = { ...geometriaPadrao(), nt: 1 };
+    expect(() => gerarPeca(m, "emenda_travessa", umSo)).toThrow(/não há emenda/);
+  });
+
+  it("as recusas não acumulam memória no WASM", async () => {
     const m = await carregarManifold();
     const g = geometriaPadrao();
     const mb = (): number => process.memoryUsage().external / 1_048_576;
-    for (let i = 0; i < 30; i++) gerarPeca(m, peca, g);
     const antes = mb();
-    for (let i = 0; i < 300; i++) gerarPeca(m, peca, g);
+    for (let i = 0; i < 2_000; i++) {
+      expect(() => gerarPeca(m, "travessa", g, 199)).toThrow();
+    }
     expect(mb() - antes).toBeLessThan(20);
-  }, 60_000);
+  });
 });
 
 describe("emPosicaoDeImpressao", () => {

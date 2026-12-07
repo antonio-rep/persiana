@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { PECAS } from "../geometria/protocolo";
-import { PECA_INICIAL, ROTULO_DA_PECA, pecaComNome, textoDeGerando } from "./escolha-de-peca";
+import { MAX_SEGMENTOS, PECAS } from "../geometria/protocolo";
+import type { PecaPedida } from "../geometria/protocolo";
+import {
+  PECAS_SEM_CONFIGURACAO,
+  PECA_INICIAL,
+  ROTULO_DA_PECA,
+  escolhaEntre,
+  pedidaComValor,
+  rotuloDaPedida,
+  textoDeGerando,
+  valorDaPedida,
+} from "./escolha-de-peca";
 
 describe("escolha de peça", () => {
   it("toda peça do protocolo tem rótulo próprio, sem repetir", () => {
@@ -10,19 +20,105 @@ describe("escolha de peça", () => {
     for (const rotulo of rotulos) expect(rotulo).toMatch(/^\p{Lu}[\p{L} ]+$/u);
   });
 
-  it("a peça inicial é do protocolo", () => {
-    expect(PECAS).toContain(PECA_INICIAL);
+  it("os rótulos seguem a ordem do protocolo (a do gerar.py)", () => {
+    expect(Object.keys(ROTULO_DA_PECA)).toEqual([...PECAS]);
   });
 
-  it("pecaComNome aceita só nomes do protocolo", () => {
-    for (const peca of PECAS) expect(pecaComNome(peca)).toBe(peca);
-    for (const ruim of ["", "Ponteira", "ponteira ", "__proto__", "constructor", "toString", 0, null, undefined, {}, ["ponteira"]]) {
-      expect(pecaComNome(ruim), String(ruim)).toBeUndefined();
+  it("a peça inicial é do protocolo e está nas opções sem configuração", () => {
+    expect(PECAS).toContain(PECA_INICIAL.peca);
+    expect(PECAS_SEM_CONFIGURACAO).toContainEqual(PECA_INICIAL);
+  });
+
+  it("sem configuração não se oferece travessa nem emenda", () => {
+    const nomes = PECAS_SEM_CONFIGURACAO.map((p) => p.peca);
+    expect(nomes).not.toContain("travessa");
+    expect(nomes).not.toContain("emenda_travessa");
+    expect(nomes).toHaveLength(PECAS.length - 2);
+  });
+
+  it("rótulo e valor da travessa levam o número do segmento", () => {
+    expect(rotuloDaPedida({ peca: "travessa", segmento: 3 })).toBe("Travessa 3");
+    expect(valorDaPedida({ peca: "travessa", segmento: 3 })).toBe("travessa:3");
+    expect(rotuloDaPedida({ peca: "emenda_travessa" })).toBe("Emenda da travessa");
+    expect(valorDaPedida({ peca: "emenda_travessa" })).toBe("emenda_travessa");
+  });
+
+  it("pedidaComValor desfaz valorDaPedida", () => {
+    const todas: PecaPedida[] = [
+      ...PECAS_SEM_CONFIGURACAO,
+      { peca: "emenda_travessa" },
+      { peca: "travessa", segmento: 1 },
+      { peca: "travessa", segmento: 12 },
+      { peca: "travessa", segmento: MAX_SEGMENTOS },
+    ];
+    for (const pedida of todas) {
+      expect(pedidaComValor(valorDaPedida(pedida))).toEqual(pedida);
+    }
+  });
+
+  it("pedidaComValor aceita só nomes do protocolo e travessa:N dentro do teto", () => {
+    for (const ruim of [
+      "",
+      "Ponteira",
+      "ponteira ",
+      "__proto__",
+      "constructor",
+      "toString",
+      0,
+      null,
+      undefined,
+      {},
+      ["ponteira"],
+      "travessa",
+      "travessa:",
+      "travessa:0",
+      "travessa:01",
+      "travessa:-1",
+      "travessa:1.5",
+      "travessa:1e2",
+      "travessa: 1",
+      "travessa:1 ",
+      "travessa:1\n",
+      `travessa:${MAX_SEGMENTOS + 1}`,
+      "travessa:999",
+      "travessa:1000",
+      "travessa_1",
+      "ponteira:1",
+      "emenda_travessa:1",
+    ]) {
+      expect(pedidaComValor(ruim), JSON.stringify(ruim)).toBeUndefined();
     }
   });
 
   it("texto de espera cita a peça", () => {
-    expect(textoDeGerando("ponteira")).toBe("Gerando ponteira…");
-    expect(textoDeGerando("passador")).toBe("Gerando passador…");
+    expect(textoDeGerando({ peca: "ponteira" })).toBe("Gerando ponteira…");
+    expect(textoDeGerando({ peca: "passador" })).toBe("Gerando passador…");
+    expect(textoDeGerando({ peca: "travessa", segmento: 2 })).toBe("Gerando travessa 2…");
+  });
+});
+
+describe("escolhaEntre", () => {
+  const opcoes: PecaPedida[] = [
+    { peca: "ponteira" },
+    { peca: "travessa", segmento: 1 },
+    { peca: "travessa", segmento: 2 },
+    { peca: "emenda_travessa" },
+  ];
+
+  it("mantém a escolha que a configuração ainda tem", () => {
+    const atual: PecaPedida = { peca: "travessa", segmento: 2 };
+    expect(escolhaEntre(atual, opcoes)).toBe(atual);
+    expect(escolhaEntre({ peca: "emenda_travessa" }, opcoes)).toEqual({ peca: "emenda_travessa" });
+  });
+
+  it("volta à inicial quando a peça deixou de existir", () => {
+    expect(escolhaEntre({ peca: "travessa", segmento: 3 }, opcoes)).toBe(PECA_INICIAL);
+    expect(escolhaEntre({ peca: "emenda_travessa" }, [{ peca: "ponteira" }])).toBe(PECA_INICIAL);
+    expect(escolhaEntre({ peca: "tambor" }, opcoes)).toBe(PECA_INICIAL);
+  });
+
+  it("recusa lista sem a peça inicial", () => {
+    expect(() => escolhaEntre({ peca: "tambor" }, [])).toThrow(/peça inicial/);
+    expect(() => escolhaEntre({ peca: "tambor" }, [{ peca: "passador" }])).toThrow(/peça inicial/);
   });
 });

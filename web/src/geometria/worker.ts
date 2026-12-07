@@ -5,7 +5,7 @@ import { calcular } from "../nucleo/calcular";
 import { validarConfig } from "../nucleo/validacao";
 import { carregarManifold } from "./manifold";
 import { gerarPeca } from "./pecas";
-import { ehPedido } from "./protocolo";
+import { ehPedido, pecaPedida } from "./protocolo";
 import type { RespostaErro, RespostaPeca } from "./protocolo";
 
 const contexto = self as unknown as DedicatedWorkerGlobalScope;
@@ -39,11 +39,11 @@ contexto.addEventListener("message", (evento: MessageEvent<unknown>) => {
   const inicio = performance.now();
   carregarManifold(urlWasm)
     .then((m) => {
-      const peca = gerarPeca(m, pedido.peca, g);
+      const peca = gerarPeca(m, pedido.peca, g, pedido.segmento);
       const resposta: RespostaPeca = {
         tipo: "peca",
         id: pedido.id,
-        peca: pedido.peca,
+        ...pecaPedida(pedido.peca, pedido.segmento),
         posicoes: peca.posicoes,
         indices: peca.indices,
         volume: peca.volume,

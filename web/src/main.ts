@@ -9,8 +9,9 @@ import { caixasDaMontagem, volumeDaMontagem } from "./cena/montagem";
 import { baixar, nomeDeArquivo } from "./exportacao/baixar";
 import { gravarStlBinario } from "./exportacao/stl";
 import type { MalhaIndexada } from "./geometria/malha";
-import { ehResposta } from "./geometria/protocolo";
-import type { NomePeca, Pedido } from "./geometria/protocolo";
+import { ehResposta, pecaPedida } from "./geometria/protocolo";
+import type { PecaPedida, Pedido } from "./geometria/protocolo";
+import { arquivoDaPedida, pecasDaConfiguracao, pedidaDaLista } from "./geometria/segmentos";
 import {
   TEXTOS_DE_PROJETO,
   textoDaRecusaDoArquivo,
@@ -21,8 +22,8 @@ import { criarControleDePose } from "./interface/controle-de-pose";
 import { diagnosticar } from "./interface/diagnostico";
 import {
   PECA_INICIAL,
-  ROTULO_DA_PECA,
   criarEscolhaDePeca,
+  rotuloDaPedida,
   textoDeGerando,
 } from "./interface/escolha-de-peca";
 import type { Diagnostico } from "./interface/diagnostico";
@@ -211,7 +212,7 @@ const controleDePose = criarControleDePose(
 
 const cena = criarCenaOuAvisar();
 
-let pecaAtual: { nome: NomePeca; malha: MalhaIndexada } | undefined;
+let pecaAtual: { pedida: PecaPedida; malha: MalhaIndexada } | undefined;
 
 /** A peça mostrada deixa de valer até chegar a resposta do pedido em curso. */
 function invalidarPeca(): void {
@@ -224,7 +225,7 @@ botaoStl.addEventListener("click", () => {
   try {
     baixar(
       gravarStlBinario(pecaAtual.malha),
-      nomeDeArquivo(pecaAtual.nome, "stl"),
+      nomeDeArquivo(arquivoDaPedida(pecaAtual.pedida), "stl"),
       "model/stl",
     );
   } catch (erro) {
@@ -269,10 +270,11 @@ worker.addEventListener("message", (evento: MessageEvent<unknown>) => {
     avisarErro(erro instanceof Error ? erro.message : String(erro));
     return;
   }
-  pecaAtual = { nome: resposta.peca, malha };
+  const pedida = pecaPedida(resposta.peca, resposta.segmento);
+  pecaAtual = { pedida, malha };
   botaoStl.disabled = false;
   avisar(
-    `${ROTULO_DA_PECA[resposta.peca]}: ${(resposta.volume / 1000).toFixed(2).replace(".", ",")} cm³, ` +
+    `${rotuloDaPedida(pedida)}: ${(resposta.volume / 1000).toFixed(2).replace(".", ",")} cm³, ` +
       `${resposta.indices.length / 3} triângulos, ` +
       `${resposta.milissegundos.toFixed(0)} ms`,
   );
@@ -285,12 +287,12 @@ worker.addEventListener("error", (evento) => {
 function pedirPeca(config: Config): void {
   idDoPedido += 1;
   invalidarPeca();
-  const peca = escolhaDePeca.valor();
-  avisar(textoDeGerando(peca));
+  const pedida = escolhaDePeca.valor();
+  avisar(textoDeGerando(pedida));
   const pedido: Pedido = {
     tipo: "peca",
     id: idDoPedido,
-    peca,
+    ...pedida,
     config: { ...config },
   };
   worker.postMessage(pedido);
@@ -335,6 +337,8 @@ function aplicar(entrada: Record<string, unknown>): Diagnostico {
   }
   desenharMontagem();
   configDaPeca = diagnostico.config;
+  // As travessas e a emenda dependem da configuração: a lista acompanha.
+  escolhaDePeca.oferecer(pecasDaConfiguracao(diagnostico.g).map(pedidaDaLista));
   pedirPeca(diagnostico.config);
   return diagnostico;
 }

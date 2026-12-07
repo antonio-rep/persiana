@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { geometriaDaVariacao, geometriaDeReferencia } from "../../teste/comparacao";
 import { lerReferenciaDePecas } from "../../teste/referencia";
+import { PECAS, ehPedido } from "./protocolo";
 import {
+  arquivoDaPedida,
   arredondar3,
   orelhasDoSegmento,
   pecasDaConfiguracao,
+  pedidaDaLista,
   posicaoDaOrelha,
   proibidosDoSegmento,
   segmentoSemOrelha,
@@ -191,6 +194,25 @@ describe("pecasDaConfiguracao", () => {
       expect(p.segmento !== undefined).toBe(/^travessa_\d+$/.test(p.arquivo));
       if (p.segmento !== undefined) expect(p.arquivo).toBe(`travessa_${p.segmento}`);
     }
+  });
+
+  it.each(VARIACOES)("%s: toda linha da lista é peça que se pode pedir, com o mesmo nome de arquivo", (_nome, variacao) => {
+    const lista = pecasDaConfiguracao(geometriaDaVariacao(variacao));
+    for (const item of lista) {
+      const pedida = pedidaDaLista(item);
+      expect(arquivoDaPedida(pedida)).toBe(item.arquivo);
+      expect(ehPedido({ tipo: "peca", id: 1, ...pedida, config: {} }), item.arquivo).toBe(true);
+    }
+    // A ordem da lista é a do protocolo.
+    const nomes = lista.map((item) => pedidaDaLista(item).peca);
+    expect(nomes.filter((nome, i) => nome !== nomes[i - 1])).toEqual([...PECAS]);
+  });
+
+  it("pedidaDaLista recusa nome fora do protocolo", () => {
+    expect(() => pedidaDaLista({ arquivo: "outra", quantidade: 1 })).toThrow(/fora do protocolo/);
+    expect(() => pedidaDaLista({ arquivo: "travessa", quantidade: 1 })).toThrow(/segmento/);
+    expect(() => pedidaDaLista({ arquivo: "travessa_0", quantidade: 1, segmento: 0 })).toThrow(/segmento/);
+    expect(() => pedidaDaLista({ arquivo: "__proto__", quantidade: 1 })).toThrow(/fora do protocolo/);
   });
 
   it("travessa de um segmento só não tem emenda", () => {

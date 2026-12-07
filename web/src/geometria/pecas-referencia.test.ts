@@ -18,7 +18,17 @@ const REFERENCIA = lerReferenciaDePecas();
  * cunho não dependem da configuração; a sapata só muda com o parafuso de
  * pressão (D46).
  */
-const FORMAS_MINIMAS: Readonly<Record<NomePeca, number>> = {
+/**
+ * Peças de arquivo único, que toda configuração tem. A travessa (um arquivo
+ * por grupo de segmentos) e a emenda (só com mais de um segmento) são
+ * conferidas contra a mesma referência em `travessa.test.ts`.
+ */
+type PecaFixa = Exclude<NomePeca, "travessa" | "emenda_travessa">;
+const PECAS_FIXAS = PECAS.filter(
+  (peca): peca is PecaFixa => peca !== "travessa" && peca !== "emenda_travessa",
+);
+
+const FORMAS_MINIMAS: Readonly<Record<PecaFixa, number>> = {
   ponteira: 5,
   passador: 5,
   tambor: 5,
@@ -42,20 +52,20 @@ describe("referência de peças", () => {
     expect(nomes.length).toBeGreaterThanOrEqual(19);
   });
 
-  it.each(PECAS)("%s: as variações cobrem as formas que a peça pode ter", (peca) => {
+  it.each(PECAS_FIXAS)("%s: as variações cobrem as formas que a peça pode ter", (peca) => {
     const volumes = new Set(REFERENCIA.variacoes.map((v) => v.pecas[peca]?.volume));
     expect(volumes.has(undefined)).toBe(false);
     expect(volumes.size).toBeGreaterThanOrEqual(FORMAS_MINIMAS[peca]);
   });
 
-  it.each(PECAS)("%s: o Blender fechou a malha em todas as variações", (peca) => {
+  it.each(PECAS_FIXAS)("%s: o Blender fechou a malha em todas as variações", (peca) => {
     for (const v of REFERENCIA.variacoes) {
       expect(v.pecas[peca]?.abertas, v.nome).toBe(0);
     }
   });
 });
 
-describe.each(PECAS)("%s: igual à do Blender em cada variação", (peca) => {
+describe.each(PECAS_FIXAS)("%s: igual à do Blender em cada variação", (peca) => {
   it.each(REFERENCIA.variacoes.map((v) => [v.nome, v] as const))("%s", async (_nome, variacao) => {
     const m = await carregarManifold();
     const referencia = variacao.pecas[peca];

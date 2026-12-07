@@ -5,11 +5,14 @@ import { malhaParaImprimir } from "./malha";
 import type { MalhaIndexada } from "./malha";
 import { camposDoPassador, passador } from "./passador";
 import { medidasDaPonteira, ponteira } from "./ponteira";
-import type { NomePeca } from "./protocolo";
+import { pecaPedida } from "./protocolo";
+import type { NomePeca, PecaPedida } from "./protocolo";
 import { camposDaRoldana, roldana } from "./roldana";
 import { camposDaSapata, sapata } from "./sapata";
 import { camposDoSuporte, suporteGuia, testeDoSuporte } from "./suporte-guia";
+import { segmentosDaTravessa } from "./segmentos";
 import { camposDoTambor, tambor } from "./tambor";
+import { camposDaTravessa, emendaDaTravessa, travessa } from "./travessa";
 
 export interface PecaGerada extends MalhaIndexada {
   /** mm³ */
@@ -17,8 +20,27 @@ export interface PecaGerada extends MalhaIndexada {
 }
 
 /** Sólido de uma peça como a função dela o constrói; quem chama libera. */
-function construirPeca(m: ManifoldToplevel, peca: NomePeca, g: Geometria): Manifold {
-  switch (peca) {
+function construirPeca(m: ManifoldToplevel, pedida: PecaPedida, g: Geometria): Manifold {
+  switch (pedida.peca) {
+    case "travessa": {
+      // O número vem de fora: só vale o de um grupo que esta configuração tem.
+      const grupo = segmentosDaTravessa(g).grupos.find((x) => x.segmento === pedida.segmento);
+      if (grupo === undefined) {
+        throw new Error(`a configuração não tem o segmento de travessa ${pedida.segmento}`);
+      }
+      return travessa(
+        m,
+        camposDaTravessa(g),
+        g.Ltseg,
+        grupo.pontaEsq,
+        grupo.pontaDir,
+        grupo.estacoes,
+      );
+    }
+    case "emenda_travessa":
+      // O `construir(g)` do gerar.py só faz a emenda com mais de um segmento.
+      if (!(g.nt > 1)) throw new Error("travessa de um segmento só: não há emenda");
+      return emendaDaTravessa(m, g, g.luva_comp);
     case "ponteira":
       return ponteira(m, medidasDaPonteira(g));
     case "passador":
@@ -67,18 +89,29 @@ export function emPosicaoDeImpressao(solido: Manifold): Manifold {
 
 /**
  * Sólido de uma peça na posição de impressão (centrado em XY, apoiado em
- * Z = 0). Quem chama libera com `delete()`.
+ * Z = 0). `segmento` só na travessa, e nela obrigatório. Quem chama libera
+ * com `delete()`.
  */
-export function solidoDaPeca(m: ManifoldToplevel, peca: NomePeca, g: Geometria): Manifold {
-  return emPosicaoDeImpressao(construirPeca(m, peca, g));
+export function solidoDaPeca(
+  m: ManifoldToplevel,
+  peca: NomePeca,
+  g: Geometria,
+  segmento?: number,
+): Manifold {
+  return emPosicaoDeImpressao(construirPeca(m, pecaPedida(peca, segmento), g));
 }
 
 /**
  * Gera uma peça a partir da geometria calculada e devolve a malha já fora do
  * WASM, limpa e conferida (fechada); o sólido é liberado aqui.
  */
-export function gerarPeca(m: ManifoldToplevel, peca: NomePeca, g: Geometria): PecaGerada {
-  const solido = solidoDaPeca(m, peca, g);
+export function gerarPeca(
+  m: ManifoldToplevel,
+  peca: NomePeca,
+  g: Geometria,
+  segmento?: number,
+): PecaGerada {
+  const solido = solidoDaPeca(m, peca, g, segmento);
   try {
     return { ...malhaParaImprimir(solido), volume: solido.volume() };
   } finally {

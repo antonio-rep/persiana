@@ -7,6 +7,8 @@
 import type { Geometria } from "../nucleo/calcular";
 import type { Estacao } from "../nucleo/calculo/largura";
 import { fixo } from "../nucleo/calculo/python";
+import { MAX_SEGMENTOS, PECAS, pecaPedida } from "./protocolo";
+import type { PecaPedida } from "./protocolo";
 
 /** `round(x, 3)` do Python: valor binário exato, empate para o par. */
 export function arredondar3(x: number): number {
@@ -31,8 +33,7 @@ export interface GrupoDeTravessa {
 
 export type CamposDosSegmentos = Pick<Geometria, "nt" | "Ltseg" | "est_local">;
 
-/** Teto de segurança: `calcular()` não passa de algumas dezenas de segmentos. */
-export const MAX_SEGMENTOS = 200;
+export { MAX_SEGMENTOS };
 
 /**
  * Grupos de segmentos da travessa, como o `construir(g)` do gerar.py os forma,
@@ -206,4 +207,20 @@ export function pecasDaConfiguracao(g: CamposDaLista): PecaDaLista[] {
     { arquivo: "teste_suporte", quantidade: 0 },
   );
   return lista;
+}
+
+/**
+ * A linha da lista como peça que se pode pedir ao worker. Lança se o nome não
+ * é de peça do protocolo: a lista e o protocolo têm de andar juntos.
+ */
+export function pedidaDaLista(item: PecaDaLista): PecaPedida {
+  if (item.segmento !== undefined) return pecaPedida("travessa", item.segmento);
+  const peca = PECAS.find((nome) => nome === item.arquivo);
+  if (peca === undefined) throw new Error(`peça fora do protocolo: ${item.arquivo}`);
+  return pecaPedida(peca);
+}
+
+/** Nome do STL de uma peça pedida, sem extensão, como o gerar.py grava. */
+export function arquivoDaPedida(pedida: PecaPedida): string {
+  return pedida.peca === "travessa" ? `travessa_${pedida.segmento}` : pedida.peca;
 }
