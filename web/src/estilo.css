@@ -59,6 +59,8 @@ body {
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   color: var(--texto-fraco);
+  /* O link mostrado para copiar à mão não tem espaço onde quebrar (D62). */
+  overflow-wrap: anywhere;
 }
 
 .barra p[data-estado="erro"] {

@@ -2,10 +2,14 @@ import { describe, expect, it } from "vitest";
 import { CONFIG_PADRAO } from "../nucleo/config-padrao";
 import { lerProjetoDeBytes, recusaPorTamanho, textoDoProjeto } from "../nucleo/projeto";
 import type { ErroDeConfig } from "../nucleo/validacao";
+import { lerFragmento, linkDoProjeto } from "../nucleo/link";
+import type { RecusaDoLink } from "../nucleo/link";
 import {
   textoDaRecusaDoArquivo,
+  textoDaRecusaDoLink,
   textoDoArquivoAberto,
   textoDoGuardadoInvalido,
+  textoDoLinkParaCopiar,
 } from "./avisos-de-projeto";
 
 function errosDe(texto: string): ErroDeConfig[] {
@@ -118,6 +122,61 @@ describe("textoDoGuardadoInvalido", () => {
   it("diz que abriu o exemplo e por quê", () => {
     expect(textoDoGuardadoInvalido(errosDe("{"))).toBe(
       "O projeto guardado neste navegador não pôde ser lido; aberto o exemplo. O arquivo não é um JSON válido.",
+    );
+  });
+});
+
+describe("textoDaRecusaDoLink", () => {
+  const INICIO_DO_LINK = "Link de projeto não aberto. ";
+
+  function recusaDe(fragmento: string): RecusaDoLink {
+    const r = lerFragmento(fragmento);
+    if (r.estado !== "invalido") throw new Error("era para recusar");
+    return r;
+  }
+
+  it.each([
+    [`#p=1;${"vao.largura=1200;".repeat(400)}`, "É comprido demais para ser de um projeto."],
+    ["#p=1;vao.largura=12oo", "Está incompleto ou foi alterado."],
+    ["#p=2;vao.largura=1200", "Foi feito por outra versão desta aplicação."],
+    [
+      "#p=1;vao.diagonal=1200",
+      "Traz uma medida que esta aplicação não conhece, ou a mesma medida duas vezes.",
+    ],
+  ])("%s", (fragmento, frase) => {
+    expect(textoDaRecusaDoLink(recusaDe(fragmento))).toBe(`${INICIO_DO_LINK}${frase}`);
+  });
+
+  it("valor fora do intervalo: rótulo e intervalo do formulário", () => {
+    const texto = textoDaRecusaDoLink(recusaDe("#p=1;vao.largura=199"));
+    expect(texto.startsWith(INICIO_DO_LINK)).toBe(true);
+    expect(texto).toContain("está fora do intervalo (200 a 6000 mm)");
+    // Mesma frase que o arquivo aberto com o mesmo erro receberia.
+    const recusa = recusaDe("#p=1;vao.largura=199");
+    if (recusa.motivo !== "valor") throw new Error("motivo errado");
+    expect(texto).toBe(textoDaRecusaDoArquivo(recusa.erros).replace(INICIO, INICIO_DO_LINK));
+  });
+
+  it("nada do link aparece no texto", () => {
+    for (const fragmento of [
+      "#p=1;vao.largura=12oo",
+      "#p=7;vao.largura=1200",
+      "#p=1;segredo.xyzzy=1200",
+      "#p=1;vao.largura=199",
+    ]) {
+      const texto = textoDaRecusaDoLink(recusaDe(fragmento));
+      for (const pedaco of ["12oo", "p=7", "xyzzy", "segredo", "199", "vao.largura"]) {
+        expect(texto, fragmento).not.toContain(pedaco);
+      }
+    }
+  });
+});
+
+describe("textoDoLinkParaCopiar", () => {
+  it("mostra o link inteiro para copiar à mão", () => {
+    const link = linkDoProjeto("https://exemplo.github.io/persiana-3d/", CONFIG_PADRAO);
+    expect(textoDoLinkParaCopiar(link)).toBe(
+      "O navegador não deixou copiar. Copie à mão: https://exemplo.github.io/persiana-3d/#p=1",
     );
   });
 });

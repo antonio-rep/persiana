@@ -3,6 +3,7 @@
  * rótulos e limites da aplicação: nenhum texto vindo do arquivo entra aqui
  * (o nome do campo em `ErroDeConfig` sai sempre de `LIMITES`). Ver D36.
  */
+import type { RecusaDoLink } from "../nucleo/link";
 import type { ErroDeConfig } from "../nucleo/validacao";
 import { CAMPO_NOME, nomeLegivel } from "./diagnostico";
 import { secoesDoFormulario } from "./modelo-formulario";
@@ -78,7 +79,36 @@ export function textoDoGuardadoInvalido(erros: readonly ErroDeConfig[]): string 
   return `O projeto guardado neste navegador não pôde ser lido; aberto o exemplo. ${motivo(erros)}`;
 }
 
+/**
+ * Por que o link não abriu. Nada do link entra no texto: frases fixas e, para
+ * valor recusado, o rótulo e o intervalo do campo, que são da aplicação (D62).
+ */
+export function textoDaRecusaDoLink(recusa: RecusaDoLink): string {
+  const inicio = "Link de projeto não aberto.";
+  switch (recusa.motivo) {
+    case "tamanho":
+      return `${inicio} É comprido demais para ser de um projeto.`;
+    case "forma":
+      return `${inicio} Está incompleto ou foi alterado.`;
+    case "versao":
+      return `${inicio} Foi feito por outra versão desta aplicação.`;
+    case "campo":
+      return `${inicio} Traz uma medida que esta aplicação não conhece, ou a mesma medida duas vezes.`;
+    case "valor":
+      return `${inicio} ${motivo(recusa.erros)}`;
+  }
+}
+
+/** Quando o navegador não deixa copiar: o link vai para a tela. `link` é o que a aplicação montou. */
+export function textoDoLinkParaCopiar(link: string): string {
+  return `O navegador não deixou copiar. Copie à mão: ${link}`;
+}
+
 export const TEXTOS_DE_PROJETO = {
+  linkAberto:
+    "Aberto o projeto do link. O projeto guardado neste navegador só é substituído se você mudar alguma medida.",
+  linkCopiado: "Link copiado. Leva só as medidas, sem o nome do projeto.",
+  comErroNoLink: "Corrija os campos com erro antes de copiar o link.",
   reaberto: "Reaberto o projeto guardado neste navegador.",
   salvo: "Arquivo do projeto entregue para download.",
   comErro: "Corrija os campos com erro antes de salvar o projeto.",

@@ -22,8 +22,10 @@ import { arquivoDaPedida, pecasDaConfiguracao, pedidaDaLista } from "./geometria
 import {
   TEXTOS_DE_PROJETO,
   textoDaRecusaDoArquivo,
+  textoDaRecusaDoLink,
   textoDoArquivoAberto,
   textoDoGuardadoInvalido,
+  textoDoLinkParaCopiar,
 } from "./interface/avisos-de-projeto";
 import { criarAtalhosDePagina } from "./interface/atalhos-de-pagina";
 import { criarControleDePose } from "./interface/controle-de-pose";
@@ -52,6 +54,7 @@ import { registrarServiceWorker } from "./offline/registrar";
 import type { Geometria } from "./nucleo/calcular";
 import { CONFIG_PADRAO } from "./nucleo/config-padrao";
 import type { Config } from "./nucleo/config";
+import { lerFragmento, linkDoProjeto } from "./nucleo/link";
 import {
   lerProjetoDeBytes,
   recusaPorTamanho,
@@ -89,6 +92,7 @@ function criarBotao(id: string, texto: string, classe?: string): HTMLButtonEleme
 
 const botaoAbrir = criarBotao("abrir-projeto", "Abrir projeto…", "secundario");
 const botaoSalvar = criarBotao("salvar-projeto", "Salvar projeto", "secundario");
+const botaoLink = criarBotao("copiar-link", "Copiar link", "secundario");
 const botaoStl = criarBotao("baixar-stl", "Baixar STL");
 botaoStl.disabled = true;
 const botaoZip = criarBotao("baixar-zip", "Baixar tudo (zip)");
@@ -109,7 +113,7 @@ const escolhaDePeca = criarEscolhaDePeca(() => {
 });
 const acoes = document.createElement("div");
 acoes.className = "acoes";
-acoes.append(botaoAbrir, botaoSalvar, escolhaDePeca.elemento, botaoStl, botaoZip, seletor);
+acoes.append(botaoAbrir, botaoSalvar, botaoLink, escolhaDePeca.elemento, botaoStl, botaoZip, seletor);
 barra.append(titulo, estado, estadoDoProjeto, acoes);
 
 const painel = document.createElement("aside");
@@ -510,7 +514,30 @@ function guardarProjeto(config: Config, texto?: string): void {
 
 // O que está guardado é lido como arquivo de fora: validado por inteiro (D36).
 const guardado = lerGuardado(armazem);
-const inicial = guardado.estado === "ok" ? guardado.config : CONFIG_PADRAO;
+// Link de projeto no endereço: também entrada de fora, e tem a vez sobre o guardado (D62).
+const doLink = lerFragmento(window.location.hash);
+const inicial =
+  doLink.estado === "ok"
+    ? doLink.config
+    : guardado.estado === "ok"
+      ? guardado.config
+      : CONFIG_PADRAO;
+
+/**
+ * Tira o link do endereço depois de aberto: recarregar a página não deve
+ * trazer as medidas do link por cima das que o usuário editou.
+ */
+function tirarFragmento(): void {
+  try {
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${window.location.pathname}${window.location.search}`,
+    );
+  } catch {
+    // Sem acesso ao histórico o link fica no endereço; a página segue igual.
+  }
+}
 
 const formulario = criarFormulario(inicial, (entrada) => {
   const diagnostico = aplicar(entrada);
@@ -543,6 +570,50 @@ botaoSalvar.addEventListener("click", () => {
 
 botaoAbrir.addEventListener("click", () => {
   seletor.click();
+});
+
+botaoLink.addEventListener("click", () => {
+  const { config } = diagnosticar(formulario.entrada());
+  if (config === undefined) {
+    avisarProjeto(TEXTOS_DE_PROJETO.comErroNoLink, true);
+    return;
+  }
+  let link: string;
+  try {
+    link = linkDoProjeto(window.location.href, config);
+  } catch (erro) {
+    avisarProjeto(erro instanceof Error ? erro.message : String(erro), true);
+    return;
+  }
+  // Fora de contexto seguro o navegador não tem área de transferência.
+  const area = "clipboard" in navigator ? (navigator.clipboard as Clipboard | undefined) : undefined;
+  if (area === undefined) {
+    avisarProjeto(textoDoLinkParaCopiar(link));
+    return;
+  }
+  area.writeText(link).then(
+    () => {
+      avisarProjeto(TEXTOS_DE_PROJETO.linkCopiado);
+    },
+    () => {
+      avisarProjeto(textoDoLinkParaCopiar(link));
+    },
+  );
+});
+
+// Link colado no endereço com a página já aberta: mesmo caminho da abertura.
+window.addEventListener("hashchange", () => {
+  const lido = lerFragmento(window.location.hash);
+  if (lido.estado === "ausente") return;
+  if (lido.estado === "invalido") {
+    avisarProjeto(textoDaRecusaDoLink(lido), true);
+    return;
+  }
+  // Não grava no navegador: só mudança feita pelo usuário grava (D62).
+  formulario.preencher(lido.config);
+  aplicar(formulario.entrada());
+  tirarFragmento();
+  avisarProjeto(TEXTOS_DE_PROJETO.linkAberto);
 });
 
 /** Lê o arquivo escolhido como entrada não confiável; o tamanho é conferido antes de ler. */
@@ -579,7 +650,16 @@ seletor.addEventListener("change", () => {
   );
 });
 
-if (guardado.estado === "ok") {
+if (doLink.estado === "ok") {
+  tirarFragmento();
+  avisarProjeto(TEXTOS_DE_PROJETO.linkAberto);
+} else if (doLink.estado === "invalido") {
+  const recusa = textoDaRecusaDoLink(doLink);
+  avisarProjeto(
+    guardado.estado === "ok" ? `${recusa} ${TEXTOS_DE_PROJETO.reaberto}` : recusa,
+    true,
+  );
+} else if (guardado.estado === "ok") {
   avisarProjeto(TEXTOS_DE_PROJETO.reaberto);
 } else if (guardado.estado === "invalido") {
   avisarProjeto(textoDoGuardadoInvalido(guardado.erros), true);

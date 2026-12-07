@@ -166,3 +166,11 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 - O desligamento de emergência (um `sw.js` que se desregistra e apaga os caches `persiana-3d:`) está descrito na D61 e não está escrito.
 - A página não avisa que já funciona sem internet nem que há versão nova esperando.
 - Conferir (usuário), depois de publicar (F0.6): abrir o endereço, recarregar uma vez, pôr o aparelho em modo avião e recarregar; a página deve abrir e gerar peça.
+
+### P30 — Link compartilhável: o que só o uso de verdade confirma (F6.4, 2026-12-07)
+- O botão "Copiar link" foi conferido com a área de transferência trocada por uma de teste. Não conferido: a cópia de verdade (permissão do navegador, Firefox, Safari, celular).
+- Não conferido: o link depois de passar por aplicativo de mensagem ou e-mail. O formato usa `;` e `=` no fragmento; se algum programa cortar o link no `;` ou trocar por `%3B`, a página recusa ("incompleto ou foi alterado") em vez de abrir pela metade. Se acontecer na prática, trocar o separador pede versão 2 do formato.
+- Não conferido no GitHub Pages em subpasta (o link sai de `location.href`, então deve acompanhar o endereço).
+- Quem abre um link e muda uma medida substitui o projeto que tinha guardado no navegador, com aviso na linha de estado mas sem confirmação. Se incomodar, a saída é perguntar antes ou guardar o anterior.
+- Troca de versão do formato invalida os links antigos (D62). Não há leitura de versões anteriores.
+- Conferir (usuário), depois de publicar: mudar largura e altura, clicar em "Copiar link", colar numa conversa, abrir pelo celular e ver as mesmas medidas com o nome `projeto_compartilhado`.
