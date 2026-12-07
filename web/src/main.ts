@@ -5,7 +5,10 @@ import { gravarStlBinario } from "./exportacao/stl";
 import type { MalhaIndexada } from "./geometria/malha";
 import { ehResposta } from "./geometria/protocolo";
 import type { NomePeca, Pedido } from "./geometria/protocolo";
+import { criarFormulario } from "./interface/formulario";
 import { CONFIG_PADRAO } from "./nucleo/config-padrao";
+import type { Config } from "./nucleo/config";
+import { validarConfig } from "./nucleo/validacao";
 import { VERSAO_ESQUEMA } from "./nucleo/versao";
 
 const raiz = document.querySelector<HTMLElement>("#app");
@@ -28,18 +31,32 @@ botaoStl.textContent = "Baixar STL";
 botaoStl.disabled = true;
 barra.append(titulo, estado, botaoStl);
 
+const painel = document.createElement("aside");
+painel.className = "painel";
+painel.setAttribute("aria-label", "Configuração");
 const visor = document.createElement("div");
 visor.className = "visor";
-raiz.replaceChildren(barra, visor);
+raiz.replaceChildren(barra, painel, visor);
 
 function avisarErro(texto: string): void {
   estado.dataset["estado"] = "erro";
   estado.textContent = texto;
 }
 
+function avisar(texto: string): void {
+  delete estado.dataset["estado"];
+  estado.textContent = texto;
+}
+
 const cena = criarCena(visor);
 
 let pecaAtual: { nome: NomePeca; malha: MalhaIndexada } | undefined;
+
+/** A peça mostrada deixa de valer até chegar a resposta do pedido em curso. */
+function invalidarPeca(): void {
+  pecaAtual = undefined;
+  botaoStl.disabled = true;
+}
 
 botaoStl.addEventListener("click", () => {
   if (pecaAtual === undefined) return;
@@ -58,7 +75,11 @@ const worker = new Worker(new URL("./geometria/worker.ts", import.meta.url), {
   type: "module",
 });
 
-const ID_PEDIDO = 1;
+/** Identificador do pedido mais recente; resposta de pedido anterior é descartada. */
+let idDoPedido = 0;
+
+/** O worker responde com este id quando nem conseguiu ler o pedido. */
+const ID_DE_PEDIDO_ILEGIVEL = -1;
 
 worker.addEventListener("message", (evento: MessageEvent<unknown>) => {
   const resposta = evento.data;
@@ -66,11 +87,15 @@ worker.addEventListener("message", (evento: MessageEvent<unknown>) => {
     avisarErro("Resposta inválida do worker de geometria");
     return;
   }
-  if (resposta.tipo === "erro") {
-    avisarErro(`Erro ao gerar a peça: ${resposta.mensagem}`);
+  if (resposta.tipo === "erro" && resposta.id === ID_DE_PEDIDO_ILEGIVEL) {
+    avisarErro(`Falha interna ao pedir a peça: ${resposta.mensagem}`);
     return;
   }
-  if (resposta.id !== ID_PEDIDO) {
+  if (resposta.id !== idDoPedido) {
+    return;
+  }
+  if (resposta.tipo === "erro") {
+    avisarErro(`Não foi possível gerar a peça: ${resposta.mensagem}`);
     return;
   }
   const malha: MalhaIndexada = {
@@ -85,20 +110,46 @@ worker.addEventListener("message", (evento: MessageEvent<unknown>) => {
   }
   pecaAtual = { nome: resposta.peca, malha };
   botaoStl.disabled = false;
-  estado.textContent =
+  avisar(
     `${resposta.peca}: ${(resposta.volume / 1000).toFixed(2)} cm³, ` +
-    `${resposta.indices.length / 3} triângulos, ` +
-    `${resposta.milissegundos.toFixed(0)} ms`;
+      `${resposta.indices.length / 3} triângulos, ` +
+      `${resposta.milissegundos.toFixed(0)} ms`,
+  );
 });
 
 worker.addEventListener("error", (evento) => {
   avisarErro(`Falha no worker de geometria: ${evento.message}`);
 });
 
-const pedido: Pedido = {
-  tipo: "peca",
-  id: ID_PEDIDO,
-  peca: "ponteira",
-  config: { ...CONFIG_PADRAO },
-};
-worker.postMessage(pedido);
+function pedirPeca(config: Config): void {
+  idDoPedido += 1;
+  invalidarPeca();
+  avisar("Gerando ponteira…");
+  const pedido: Pedido = {
+    tipo: "peca",
+    id: idDoPedido,
+    peca: "ponteira",
+    config: { ...config },
+  };
+  worker.postMessage(pedido);
+}
+
+const formulario = criarFormulario(CONFIG_PADRAO, (entrada) => {
+  const validada = validarConfig(entrada);
+  if (!validada.ok) {
+    // Pedido em curso deixa de interessar: a configuração na tela não é mais a dele.
+    idDoPedido += 1;
+    invalidarPeca();
+    const primeiro = validada.erros[0];
+    const resto = validada.erros.length - 1;
+    avisarErro(
+      (primeiro?.mensagem ?? "Configuração inválida.") +
+        (resto > 0 ? ` (e mais ${resto} campo${resto > 1 ? "s" : ""})` : ""),
+    );
+    return;
+  }
+  pedirPeca(validada.config);
+});
+painel.append(formulario.elemento);
+
+pedirPeca(CONFIG_PADRAO);

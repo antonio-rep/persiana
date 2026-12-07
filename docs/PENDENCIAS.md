@@ -51,3 +51,7 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 - Testar a aplicação com a CSP em Firefox e Safari (só o Chromium foi conferido).
 - Conferir que o download grava o arquivo em disco com a CSP ativa (junto com P11).
 
+### P13 — Camada de DOM da interface sem teste automático
+- `web/src/interface/formulario.ts` (e o que vier na fase 2) só é conferido à mão no navegador; os testes cobrem as regras, não a criação de elementos (D32).
+- Decidir na fase 6: teste em navegador de verdade (modo navegador do Vitest ou Playwright) ou manter conferência manual com roteiro escrito.
+

@@ -3,6 +3,13 @@
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: #1f2a30;
   background: #f2f1ee;
+
+  --borda: #d5d2cb;
+  --fundo-painel: #fbfaf8;
+  --texto-fraco: #4a5860;
+  --acento: #3d7ea6;
+  --acento-escuro: #2f6485;
+  --erro: #a3261d;
 }
 
 * {
@@ -17,18 +24,23 @@ body {
 
 #app {
   display: grid;
+  grid-template-columns: minmax(17rem, 22rem) 1fr;
   grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "barra barra"
+    "painel visor";
   height: 100%;
 }
 
 .barra {
+  grid-area: barra;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.25rem 1.5rem;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid #d5d2cb;
-  background: #fbfaf8;
+  border-bottom: 1px solid var(--borda);
+  background: var(--fundo-painel);
 }
 
 .barra h1 {
@@ -41,19 +53,19 @@ body {
   margin: 0;
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
-  color: #4a5860;
+  color: var(--texto-fraco);
 }
 
 .barra p[data-estado="erro"] {
-  color: #a3261d;
+  color: var(--erro);
 }
 
 .barra button {
   margin-left: auto;
   padding: 0.4rem 0.9rem;
-  border: 1px solid #2f6485;
+  border: 1px solid var(--acento-escuro);
   border-radius: 6px;
-  background: #3d7ea6;
+  background: var(--acento);
   color: #fff;
   font: inherit;
   font-size: 0.875rem;
@@ -61,7 +73,7 @@ body {
 }
 
 .barra button:hover:not(:disabled) {
-  background: #2f6485;
+  background: var(--acento-escuro);
 }
 
 .barra button:focus-visible {
@@ -76,7 +88,105 @@ body {
   cursor: default;
 }
 
+.painel {
+  grid-area: painel;
+  min-height: 0;
+  overflow-y: auto;
+  border-right: 1px solid var(--borda);
+  background: var(--fundo-painel);
+}
+
+.formulario {
+  padding: 0.75rem 1rem 2rem;
+  font-size: 0.875rem;
+}
+
+.campo {
+  display: grid;
+  grid-template-columns: 1fr 6.5rem;
+  align-items: baseline;
+  gap: 0.1rem 0.75rem;
+  padding: 0.35rem 0;
+}
+
+.campo label {
+  grid-column: 1;
+}
+
+.campo input {
+  grid-column: 2;
+  width: 100%;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid #b9b5ac;
+  border-radius: 5px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.campo input:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 1px;
+  border-color: var(--acento-escuro);
+}
+
+.campo .dica,
+.campo .ajuda {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--texto-fraco);
+}
+
+.campo .dica {
+  grid-column: 2;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  justify-self: end;
+}
+
+.campo-nome {
+  grid-template-columns: 1fr;
+  padding-bottom: 0.75rem;
+}
+
+.campo-nome label,
+.campo-nome input,
+.campo-nome .dica {
+  grid-column: 1;
+}
+
+.campo-nome input,
+.campo-nome .dica {
+  text-align: left;
+  justify-self: stretch;
+  white-space: normal;
+}
+
+.secao {
+  border-top: 1px solid var(--borda);
+}
+
+.secao summary {
+  padding: 0.6rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secao summary:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.secao .campos {
+  padding-bottom: 0.5rem;
+}
+
 .visor {
+  grid-area: visor;
   position: relative;
   min-height: 0;
   overflow: hidden;
@@ -87,4 +197,21 @@ body {
   width: 100%;
   height: 100%;
   touch-action: none;
+}
+
+/* Tela estreita: formulário embaixo do visor, cada um com sua rolagem. */
+@media (max-width: 48rem) {
+  #app {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(14rem, 40vh) 1fr;
+    grid-template-areas:
+      "barra"
+      "visor"
+      "painel";
+  }
+
+  .painel {
+    border-right: 0;
+    border-top: 1px solid var(--borda);
+  }
 }

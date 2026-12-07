@@ -6,7 +6,7 @@ Atualizado em: 2026-12-06
 
 - **Gerador Python/Blender:** funcionando na versão barra inteira + cabos. Duas configs geram com 0 falhas de malha. Não validado em bancada.
 - **Aplicação web:** projeto criado em `web/` (Vite 8.4.1, TypeScript 7.0.2, Vitest 5.1.2, Node 24.23.0). Manifold 3.5.5 em Web Worker gera a ponteira (igual à referência), o Three.js 0.187.0 mostra em 3D a página exporta STL binário e o build sai com CSP restritiva. Fase 1 iniciada: tipo `Config`, `LIMITES`, validação e `calcular()` inteiro portados (159 campos de `g`, 22 erros, 7 avisos, iguais ao Python; listas de peças do Blender reproduzidas linha a linha, menos filamento e tabela de peças); a página já envia a configuração e o worker valida, calcula e gera a ponteira.
-- **Fase atual:** 1 (núcleo de cálculo) concluída: F1.1 a F1.7. Próxima: fase 2 (interface sem 3D). Fase 0: F0.1 a F0.5 concluídas; F0.6 aguardando usuário.
+- **Fase atual:** 2 (interface sem 3D). F2.1 concluída: formulário com nome e 55 campos em 14 seções, gerado de `LIMITES`; mudar um campo valida e gera a ponteira de novo. Fase 1 concluída (F1.1 a F1.7). Fase 0: F0.1 a F0.5 concluídas; F0.6 aguardando usuário.
 
 ## Tarefa em andamento
 
@@ -36,9 +36,7 @@ Arquivos: <quais serão tocados>
 
 ## Próximo passo
 
-Fase 2 em `docs/PLANO.md` (interface sem 3D): ler a lista de tarefas da fase e começar pela primeira (F2.1). O núcleo já entrega tudo que a interface precisa: `validarConfig` (erros por campo, com código), `calcular` (`g`, erro com código e mensagem, avisos com código e mensagem), `LIMITES` (mínimo, máximo e inteiro de cada campo) e `CONFIG_PADRAO`. Antes do código: decidir e registrar em `docs/DECISOES.md` como o formulário é gerado (a partir de `LIMITES`, para não haver campo sem limite), rótulos e unidades de cada campo, e como erro de validação e erro de cálculo aparecem. Segurança: texto vindo do usuário (`nome`) só entra na página por `textContent`, nunca por HTML; nada de estilo em linha (CSP).
-
-Pendência herdada da fase 1 para a fase 4/5: linhas de filamento e tabela de peças da lista (dependem do volume das peças); `web/teste/lista_de_referencia.ts` já tem os formatos de todas as outras linhas (F5.3).
+F2.2 em `docs/PLANO.md`: erros e avisos ao vivo. Hoje a página mostra só a primeira mensagem na barra, com o nome técnico do campo (`vao.largura deve ser um número.`), e o `calcular()` roda só dentro do worker. Fazer: (1) erro de validação junto do campo (`aria-invalid`, mensagem ligada por `aria-describedby`, seção fechada com erro abre ou ganha marca), usando o rótulo e não o nome técnico; `ErroDeConfig.campo` é o mesmo `nome` de `CampoDoFormulario`; (2) rodar `calcular()` também na página (é rápido e puro) para mostrar erro de cálculo e a lista de avisos (`Aviso[]`, com código e mensagem) sem esperar o worker; (3) decidir e registrar antes: onde ficam os avisos (lista abaixo da barra ou no painel), se erro de cálculo aponta para campos (mapa código -> campos envolvidos) e a região `aria-live`. Regras em módulo sem DOM com teste (como `modelo-formulario.ts`); camada de DOM conferida no navegador (P13). Segurança: mensagens só por `textContent`.
 
 F0.6 continua esperando o usuário: `git push -u origin main` e, no GitHub, Settings > Pages > Source = "GitHub Actions".
 
@@ -69,3 +67,4 @@ Do usuário: abrir `ponteira.stl` em um fatiador (P11).
 | 2026-12-06 | F1.5 `calcular()` parte 3 | 383 testes; largura, estações, altura, suportes, segmentos: 142 campos iguais ao Python em 101 casos; 21 erros com código, 2 deles sem config válida que os alcance (testados direto); `fixo` e `divisaoInteira` iguais ao Python (D30) |
 | 2026-12-06 | F1.6 `calcular()` parte 4 | 431 testes; recolhida, forro, flechas, cabo, puxada, profundidade: 159 de 159 campos iguais ao Python em 115 casos; 22 erros e 7 avisos com código, avisos conferidos em ordem e número a número; formato `:g` igual ao Python; página do build segue gerando a ponteira (D30) |
 | 2026-12-06 | F1.7 equivalência com as listas do Blender | 500 testes; `lista_pecas.md` das duas configs reproduzido linha a linha a partir do `g` da aplicação (texto exato; filamento e tabela de peças ficam para a fase 4); texto dos avisos igual ao Python nos casos de referência (D31). Fase 1 concluída |
+| 2026-12-06 | F2.1 formulário | 538 testes; formulário com nome e 55 campos em 14 seções gerado de `LIMITES` e `ROTULOS` (o compilador exige rótulo para cada campo); leitura de número com vírgula ou ponto; conferido no build com CSP: editar gera peça nova, valor inválido vira mensagem, nenhum HTML vindo do usuário (D32, P13) |
