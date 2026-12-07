@@ -4,7 +4,12 @@ import { calcular } from "../nucleo/calcular";
 import type { CodigoAviso, CodigoErroCalculo } from "../nucleo/calculo/erros";
 import { validarConfig } from "../nucleo/validacao";
 import { CAMPOS_DO_AVISO, CAMPOS_DO_ERRO } from "./diagnostico";
-import { textoDoAviso, textoDoErroDeCalculo } from "./mensagens";
+import {
+  textoDeForaDaMesa,
+  textoDoAviso,
+  textoDoErroDeCalculo,
+  textoDoTamanhoNaMesa,
+} from "./mensagens";
 
 const referencia = lerReferenciaDeCalculo();
 
@@ -151,5 +156,20 @@ describe("valores crus do núcleo", () => {
         }
       }
     }
+  });
+});
+
+describe("texto da verificação de mesa (D56)", () => {
+  it("tamanho com uma casa e vírgula", () => {
+    expect(textoDoTamanhoNaMesa([102.2, 10, 27.24])).toBe("102,2 x 10,0 x 27,2 mm");
+  });
+
+  it("peça fora da mesa: medida, limites da regra e o que fazer", () => {
+    expect(textoDeForaDaMesa("Travessa 1", [215.5, 119.8, 48], 220)).toBe(
+      "Travessa 1 não cabe na mesa da impressora: mede 215,5 x 119,8 x 48,0 mm " +
+        "e a mesa de 220 mm aceita até 210 mm de lado e 220 mm de altura. " +
+        "O STL desta peça não é gravado. " +
+        "Confira o lado da mesa em Impressora ou mude as medidas que fazem a peça crescer.",
+    );
   });
 });

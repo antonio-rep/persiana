@@ -7,6 +7,8 @@ import type { NomeDaPose } from "./cena/animacao";
 import type { Caixa } from "./cena/enquadramento";
 import { caixasDaMontagem, volumeDaMontagem } from "./cena/montagem";
 import { baixar, nomeDeArquivo } from "./exportacao/baixar";
+import { verificarMesa } from "./exportacao/mesa";
+import type { VerificacaoDeMesa } from "./exportacao/mesa";
 import { gravarStlBinario } from "./exportacao/stl";
 import type { MalhaIndexada } from "./geometria/malha";
 import { ehResposta, pecaPedida } from "./geometria/protocolo";
@@ -30,6 +32,7 @@ import {
 import type { Diagnostico } from "./interface/diagnostico";
 import { criarFormulario } from "./interface/formulario";
 import { guardar, lerGuardado } from "./interface/guarda";
+import { textoDeForaDaMesa, textoDoTamanhoNaMesa } from "./interface/mensagens";
 import { criarPainelDeResumo } from "./interface/painel-resumo";
 import { criarListaDeProblemas } from "./interface/problemas";
 import { resumoDe } from "./interface/resumo";
@@ -273,6 +276,25 @@ worker.addEventListener("message", (evento: MessageEvent<unknown>) => {
     return;
   }
   const pedida = pecaPedida(resposta.peca, resposta.segmento);
+  // Sem a configuração do pedido não há mesa para conferir: a peça fica sem STL.
+  if (configDaPeca === undefined) {
+    avisarErro("Falha interna: peça recebida sem a configuração do pedido");
+    return;
+  }
+  let naMesa: VerificacaoDeMesa;
+  try {
+    naMesa = verificarMesa(malha.posicoes, configDaPeca.impressora.mesa);
+  } catch (erro) {
+    avisarErro(erro instanceof Error ? erro.message : String(erro));
+    return;
+  }
+  if (!naMesa.cabe) {
+    // O botão Baixar STL segue desligado (`invalidarPeca` no pedido): D56.
+    avisarErro(
+      textoDeForaDaMesa(rotuloDaPedida(pedida), naMesa.tamanho, configDaPeca.impressora.mesa),
+    );
+    return;
+  }
   pecaAtual = { pedida, malha };
   botaoStl.disabled = false;
   // A resposta é do pedido mais recente, feito com `configDaPeca` e `gDaPeca`.
@@ -282,7 +304,8 @@ worker.addEventListener("message", (evento: MessageEvent<unknown>) => {
       : "";
   const lembrete = texto === "" ? "" : ` ${texto}`;
   avisar(
-    `${rotuloDaPedida(pedida)}: ${(resposta.volume / 1000).toFixed(2).replace(".", ",")} cm³, ` +
+    `${rotuloDaPedida(pedida)}: ${textoDoTamanhoNaMesa(naMesa.tamanho)} na mesa, ` +
+      `${(resposta.volume / 1000).toFixed(2).replace(".", ",")} cm³, ` +
       `${resposta.indices.length / 3} triângulos, ` +
       `${resposta.milissegundos.toFixed(0)} ms.${lembrete}`,
   );

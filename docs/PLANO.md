@@ -74,7 +74,7 @@ Pronto quando: todas as peças do gerador de referência saem da aplicação web
 
 ## Fase 5 — Exportação
 
-- [ ] F5.1 Verificação de mesa da impressora por peça
+- [x] (2026-12-07) F5.1 Verificação de mesa da impressora por peça
 - [ ] F5.2 Zip com STL (fflate)
 - [ ] F5.3 Lista de compra e corte em Markdown, igual à `lista_pecas.md`
 

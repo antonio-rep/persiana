@@ -5,6 +5,8 @@
  * Os arredondamentos são os do gerar.py (`fixo`, `geral`), para o número na
  * tela ser o mesmo da lista de peças.
  */
+import { MARGEM_DA_MESA } from "../exportacao/mesa";
+import type { TamanhoNaMesa } from "../exportacao/mesa";
 import type { Aviso, ErroCalculado } from "../nucleo/calculo/erros";
 import { escreverNumero } from "./modelo-formulario";
 import { numero as n, numeroCurto } from "./numeros";
@@ -122,4 +124,19 @@ export function textoDoAviso(aviso: Aviso): string {
         `mais que o vão (${escreverNumero(aviso.valores.vao)} mm): vai sobressair.`
       );
   }
+}
+
+/** "102,2 x 10,0 x 27,2 mm": a peça na posição de impressão, largura, fundo e altura. */
+export function textoDoTamanhoNaMesa(tamanho: TamanhoNaMesa): string {
+  return `${tamanho.map((v) => n(v, 1)).join(" x ")} mm`;
+}
+
+/** Erro mostrado no lugar do estado da peça que não cabe na mesa (D56). */
+export function textoDeForaDaMesa(rotulo: string, tamanho: TamanhoNaMesa, mesa: number): string {
+  return (
+    `${rotulo} não cabe na mesa da impressora: mede ${textoDoTamanhoNaMesa(tamanho)} ` +
+    `e a mesa de ${numeroCurto(mesa)} mm aceita até ${numeroCurto(mesa - MARGEM_DA_MESA)} mm ` +
+    `de lado e ${numeroCurto(mesa)} mm de altura. O STL desta peça não é gravado. ` +
+    "Confira o lado da mesa em Impressora ou mude as medidas que fazem a peça crescer."
+  );
 }
