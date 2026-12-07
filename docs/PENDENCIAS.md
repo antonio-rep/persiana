@@ -55,7 +55,5 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 - `web/src/interface/formulario.ts` (e o que vier na fase 2) só é conferido à mão no navegador; os testes cobrem as regras, não a criação de elementos (D32).
 - Decidir na fase 6: teste em navegador de verdade (modo navegador do Vitest ou Playwright) ou manter conferência manual com roteiro escrito.
 
-### P14 — Mensagens do núcleo com nome técnico e ponto decimal
-- Erros e avisos de `calcular()` aparecem na interface como o núcleo os escreve: citam `ponteira.pino_diametro`, `vao.cabos` e usam ponto decimal ("9.0 kg"), enquanto o formulário mostra rótulos e vírgula. Os campos envolvidos já têm botão com o rótulo, mas o texto destoa.
-- Opções: reescrever as mensagens no núcleo com rótulos (núcleo passaria a depender da interface: ruim); ou o núcleo devolver código + números e a interface montar o texto (melhor; os testes de equivalência comparam números, não texto). Decidir antes da F2.3.
-
+### P14 — Mensagens do núcleo com nome técnico e ponto decimal — RESOLVIDO (2026-12-06)
+- O núcleo devolve código e números; a interface monta o texto com os termos do formulário e vírgula (D34).

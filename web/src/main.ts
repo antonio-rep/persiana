@@ -113,7 +113,7 @@ worker.addEventListener("message", (evento: MessageEvent<unknown>) => {
   pecaAtual = { nome: resposta.peca, malha };
   botaoStl.disabled = false;
   avisar(
-    `${resposta.peca}: ${(resposta.volume / 1000).toFixed(2)} cm³, ` +
+    `${resposta.peca}: ${(resposta.volume / 1000).toFixed(2).replace(".", ",")} cm³, ` +
       `${resposta.indices.length / 3} triângulos, ` +
       `${resposta.milissegundos.toFixed(0)} ms`,
   );

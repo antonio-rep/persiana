@@ -68,6 +68,7 @@ export function calcularGuia(c: Config, g: GBase, ctx: Contexto): GGuia {
     throw new ErroDeCalculo(
       "pino_justo_no_perfil",
       `ponteira.pino_diametro deve ser no máximo ${fixo(canal_larg - 0.5, 1)} para este perfil U.`,
+      { diametro_maximo: canal_larg - 0.5 },
     );
   }
   if (folga_pino > 1.0) {
@@ -76,6 +77,7 @@ export function calcularGuia(c: Config, g: GBase, ctx: Contexto): GGuia {
       mensagem:
         `Pino com ${fixo(folga_pino, 1)} mm de folga por lado no perfil U: vai bater com vento. ` +
         "Aumente ponteira.pino_diametro.",
+      valores: { folga: folga_pino },
     });
   }
   const folga_p = 1.5 + g.dilat / 2;
@@ -86,6 +88,7 @@ export function calcularGuia(c: Config, g: GBase, ctx: Contexto): GGuia {
       "pino_curto_para_dilatacao",
       `ponteira.pino_comprimento deve ser pelo menos ${Math.ceil(5 + folga_p + g.dilat / 2)}: ` +
         "com a dilatação da lâmina o pino sairia do canal no frio.",
+      { comprimento_minimo: Math.ceil(5 + folga_p + g.dilat / 2) },
     );
   }
   if (ponta_max > canal - 3.5) {
@@ -118,6 +121,7 @@ export function calcularGuia(c: Config, g: GBase, ctx: Contexto): GGuia {
     throw new ErroDeCalculo(
       "afastamento_pequeno",
       `fixacao.afastamento_nominal deve ser pelo menos ${fixo(afast_min + 1, 1)}.`,
+      { afastamento_minimo: afast_min + 1 },
     );
   }
   if (porca_alt + 0.3 > g_fundo + ressalto - 2) {

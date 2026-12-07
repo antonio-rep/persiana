@@ -135,7 +135,7 @@ describe("diagnosticar()", () => {
     expect(d.porCampo.size).toBe(0);
     expect([...d.envolvidos]).toEqual(CAMPOS_DO_ERRO.pino_grosso_para_ponteira);
     expect(d.problemas[0]!.tipo).toBe("erro");
-    expect(d.problemas[0]!.texto).toContain("ponteira.pino_diametro deve ser pelo menos 1 mm menor");
+    expect(d.problemas[0]!.texto).toContain("O diâmetro do pino deve ser pelo menos 1 mm menor");
     expect(d.problemas[0]!.campos).toEqual(CAMPOS_DO_ERRO.pino_grosso_para_ponteira);
   });
 
@@ -144,6 +144,24 @@ describe("diagnosticar()", () => {
     const d = diagnosticar(entradaCom({ "guia.perfil_largura": "13", "vao.largura": "200" }));
     expect(d.problemas.map((p) => p.tipo)).toEqual(["erro", "aviso"]);
     expect(d.problemas[1]!.campos).toEqual(["ponteira.pino_diametro"]);
+  });
+
+  it("nenhum texto de problema cita nome técnico de campo nem usa ponto decimal", () => {
+    for (const trocas of [
+      {},
+      { "ponteira.pino_diametro": "9,5" },
+      { "guia.perfil_largura": "13", "vao.largura": "200" },
+      { "vao.cabos": "0", "vento.pressao_pa": "250,5" },
+      { "vao.profundidade": "100,5" },
+      { "vao.largura": "x", "vao.altura": "9999" },
+    ]) {
+      const d = diagnosticar(entradaCom(trocas));
+      expect(d.problemas.length).toBeGreaterThan(0);
+      for (const p of d.problemas) {
+        expect(p.texto, p.texto).not.toMatch(/[a-z_]+\.[a-z_]+/);
+        expect(p.texto, p.texto).not.toMatch(/\d\.\d/);
+      }
+    }
   });
 
   it("entrada que nem é objeto vira problema geral, sem lançar", () => {

@@ -68,6 +68,7 @@ export function calcularEstimativas(
       mensagem:
         `Flecha por vento estimada em ${fixo(flecha_vento, 1)} mm por lâmina fechada. ` +
         "Aumente vao.cabos.",
+      valores: { flecha: flecha_vento },
     });
   }
   if (flecha_peso > g.passo / 10) {
@@ -75,12 +76,14 @@ export function calcularEstimativas(
       codigo: "flecha_por_peso",
       mensagem:
         `Flecha por peso próprio estimada em ${fixo(flecha_peso, 1)} mm. Aumente vao.cabos.`,
+      valores: { flecha: flecha_peso },
     });
   }
   if (g.fresta < 10) {
     ctx.avisos.push({
       codigo: "fresta_pequena",
       mensagem: `Passagem de ar de apenas ${fixo(g.fresta, 1)} mm com lâminas abertas.`,
+      valores: { fresta: g.fresta },
     });
   }
 
@@ -96,6 +99,7 @@ export function calcularEstimativas(
         mensagem:
           `Com vento de ${geral(g.pressao_vento)} Pa e lâminas fechadas cada cabo cede cerca de ` +
           `${fixo(flecha_cabo, 0)} mm no meio da altura: recolher a persiana antes de vento forte.`,
+        valores: { pressao: g.pressao_vento, flecha: flecha_cabo },
       });
     }
   }
@@ -111,6 +115,7 @@ export function calcularEstimativas(
         `Puxada estimada de ${fixo(forca_puxar, 0)} kgf para recolher a cortina de ` +
         `${fixo(massa_cortina, 1)} kg: montar um moitão 2:1 nos cordões de elevação ` +
         "(ver ferragens) para cair pela metade.",
+      valores: { forca: forca_puxar, massa: massa_cortina },
     });
   }
 
@@ -123,6 +128,7 @@ export function calcularEstimativas(
       mensagem:
         `O conjunto ocupa ${fixo(prof, 0)} mm de profundidade, mais que o vão ` +
         `(${String(g.D)} mm); vai sobressair.`,
+      valores: { profundidade: prof, vao: g.D },
     });
   }
 

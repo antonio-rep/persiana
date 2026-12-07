@@ -58,6 +58,7 @@ export function calcularLargura(g: GBase & GGuia & GTravessa): GLargura {
       "lamina_maior_que_regua",
       `A lâmina inteira (${fixo(Lf, 0)} mm) não cabe na régua de forro; ` +
         "confira lamina.regua_comprimento.",
+      { comprimento_da_lamina: Lf },
     );
   }
 

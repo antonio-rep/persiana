@@ -9,6 +9,7 @@ import type { CodigoAviso, CodigoErroCalculo } from "../nucleo/calculo/erros";
 import type { Config } from "../nucleo/config";
 import { validarConfig } from "../nucleo/validacao";
 import type { ErroDeConfig } from "../nucleo/validacao";
+import { textoDoAviso, textoDoErroDeCalculo } from "./mensagens";
 import { secoesDoFormulario } from "./modelo-formulario";
 import type { CampoDoFormulario } from "./modelo-formulario";
 
@@ -161,13 +162,16 @@ export function diagnosticar(entrada: unknown): Diagnostico {
   const calculo = calcular(config);
   const avisos: Problema[] = calculo.avisos.map((aviso) => ({
     tipo: "aviso",
-    texto: aviso.mensagem,
+    texto: textoDoAviso(aviso),
     campos: CAMPOS_DO_AVISO[aviso.codigo],
   }));
   if (!calculo.ok) {
     const envolvidos = CAMPOS_DO_ERRO[calculo.erro.codigo];
     return {
-      problemas: [{ tipo: "erro", texto: calculo.erro.mensagem, campos: envolvidos }, ...avisos],
+      problemas: [
+        { tipo: "erro", texto: textoDoErroDeCalculo(calculo.erro), campos: envolvidos },
+        ...avisos,
+      ],
       porCampo: new Map(),
       envolvidos: new Set(envolvidos),
       config,

@@ -82,6 +82,7 @@ export function calcularTravessa(c: Config, g: GBase & GGuia): GTravessa {
     throw new ErroDeCalculo(
       "travessa_baixa_para_tambor",
       `travessa.altura deve ser pelo menos ${Math.ceil(z_eixo + tamb_flange / 2 + 1)} para caber o tambor.`,
+      { altura_minima: Math.ceil(z_eixo + tamb_flange / 2 + 1) },
     );
   }
   const rold_larg = 8.4;

@@ -5,7 +5,7 @@ import type { GCompra } from "./calculo/compra";
 import { calcularBase } from "./calculo/base";
 import type { GBase } from "./calculo/base";
 import { ErroDeCalculo } from "./calculo/erros";
-import type { Aviso, CodigoErroCalculo, Contexto } from "./calculo/erros";
+import type { Aviso, Contexto, ErroCalculado } from "./calculo/erros";
 import { calcularEstimativas } from "./calculo/estimativas";
 import type { GEstimativas } from "./calculo/estimativas";
 import { calcularGuia } from "./calculo/guia";
@@ -35,7 +35,7 @@ export type ResultadoCalculo =
   | { ok: true; g: Geometria; avisos: Aviso[] }
   | {
       ok: false;
-      erro: { codigo: CodigoErroCalculo; mensagem: string };
+      erro: ErroCalculado;
       /** Avisos emitidos antes do erro, como no gerar.py. */
       avisos: Aviso[];
     };
@@ -63,7 +63,7 @@ export function calcular(c: Config): ResultadoCalculo {
     if (erro instanceof ErroDeCalculo) {
       return {
         ok: false,
-        erro: { codigo: erro.codigo, mensagem: erro.message },
+        erro: erro.detalhe,
         avisos: contexto.avisos,
       };
     }
