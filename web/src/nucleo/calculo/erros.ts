@@ -4,7 +4,7 @@
  * capturada por `calcular()`, e os avisos vão para uma lista.
  */
 
-/** Um código por verificação do `calcular()` do gerar.py. Cresce a cada parte portada. */
+/** Um código por verificação do `calcular()` do gerar.py. Estão todas portadas. */
 export type CodigoErroCalculo =
   | "lmax_maior_que_mesa"
   | "casca_do_forro_grossa"
@@ -31,10 +31,20 @@ export type CodigoErroCalculo =
   | "vao_baixo_para_suportes"
   | "barra_curta_para_guia"
   // parte 3: segmentos da travessa
-  | "travessa_sem_divisao";
+  | "travessa_sem_divisao"
+  // parte 4: compra do forro
+  | "regua_menor_que_lamina";
 
 /** Um código por `aviso()` do gerar.py. */
-export type CodigoAviso = "pino_folgado_no_perfil";
+export type CodigoAviso =
+  | "pino_folgado_no_perfil"
+  // parte 4: estimativas
+  | "flecha_por_vento"
+  | "flecha_por_peso"
+  | "fresta_pequena"
+  | "cabo_cede_com_vento"
+  | "puxada_pesada"
+  | "mais_fundo_que_o_vao";
 
 export class ErroDeCalculo extends Error {
   readonly codigo: CodigoErroCalculo;

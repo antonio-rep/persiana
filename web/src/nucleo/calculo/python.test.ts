@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lerReferenciaDeCalculo } from "../../../teste/referencia";
-import { MAX_CASAS, divisaoInteira, fixo, graus, radianos } from "./python";
+import { MAX_CASAS, divisaoInteira, fixo, geral, graus, radianos } from "./python";
 
 const referencia = lerReferenciaDeCalculo();
 
@@ -34,6 +34,29 @@ describe("fixo(): igual ao '%.Nf' do Python", () => {
     expect(() => fixo(1, -1)).toThrow(RangeError);
     expect(() => fixo(1, 1.5)).toThrow(RangeError);
     expect(() => fixo(1, MAX_CASAS + 1)).toThrow(RangeError);
+  });
+});
+
+describe("geral(): igual ao formato 'g' do Python", () => {
+  it("tem amostras, inclusive empate e notação científica", () => {
+    expect(referencia.amostras_geral.length).toBeGreaterThanOrEqual(25);
+    expect((100000.5).toPrecision(6)).toBe("100001");
+    expect(referencia.amostras_geral.some(([, texto]) => texto.includes("e+"))).toBe(true);
+    expect(referencia.amostras_geral.some(([, texto]) => texto.includes("e-"))).toBe(true);
+  });
+
+  it.each(referencia.amostras_geral)("%f -> %s", (valor, esperado) => {
+    expect(geral(valor)).toBe(esperado);
+  });
+
+  it("sinal, extremos e não finitos", () => {
+    expect(geral(-250.5)).toBe("-250.5");
+    expect(geral(-0)).toBe("-0");
+    expect(geral(5e-324)).toBe("4.94066e-324");
+    expect(geral(Number.MAX_VALUE)).toBe("1.79769e+308");
+    expect(geral(1e23)).toBe("1e+23");
+    expect(() => geral(Number.NaN)).toThrow(RangeError);
+    expect(() => geral(Number.NEGATIVE_INFINITY)).toThrow(RangeError);
   });
 });
 

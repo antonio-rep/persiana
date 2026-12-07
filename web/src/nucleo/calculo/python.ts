@@ -52,6 +52,27 @@ function decompor(x: number): { negativo: boolean; mantissa: bigint; expoente: n
   return { negativo, mantissa: fracao | (1n << 52n), expoente: expoenteBruto - 1075 };
 }
 
+/** Inteiro mais próximo de numerador/denominador (positivos); no empate exato, o par. */
+function arredondarRazao(numerador: bigint, denominador: bigint): bigint {
+  let inteiro = numerador / denominador;
+  const dobroDoResto = 2n * (numerador % denominador);
+  if (dobroDoResto > denominador || (dobroDoResto === denominador && inteiro % 2n === 1n)) {
+    inteiro += 1n;
+  }
+  return inteiro;
+}
+
+/** round(|x| * 10^potencia), exato, com empate para o par. */
+function escalarEArredondar(mantissa: bigint, expoente: number, potencia: number): bigint {
+  let numerador = mantissa;
+  let denominador = 1n;
+  if (expoente >= 0) numerador *= 1n << BigInt(expoente);
+  else denominador *= 1n << BigInt(-expoente);
+  if (potencia >= 0) numerador *= 10n ** BigInt(potencia);
+  else denominador *= 10n ** BigInt(-potencia);
+  return arredondarRazao(numerador, denominador);
+}
+
 /** Maior número de casas aceito por `fixo`; as mensagens usam 0 ou 1. */
 export const MAX_CASAS = 20;
 
@@ -69,22 +90,55 @@ export function fixo(x: number, casas: number): string {
     throw new RangeError(`fixo: casas deve ser inteiro de 0 a ${MAX_CASAS}`);
   }
   const { negativo, mantissa, expoente } = decompor(x);
-  const escala = 10n ** BigInt(casas);
-  let inteiro: bigint;
-  if (expoente >= 0) {
-    inteiro = mantissa * escala * (1n << BigInt(expoente));
-  } else {
-    const numerador = mantissa * escala;
-    const denominador = 1n << BigInt(-expoente);
-    inteiro = numerador / denominador;
-    const dobroDoResto = 2n * (numerador % denominador);
-    if (dobroDoResto > denominador || (dobroDoResto === denominador && inteiro % 2n === 1n)) {
-      inteiro += 1n;
-    }
-  }
+  const inteiro = escalarEArredondar(mantissa, expoente, casas);
   const digitos = inteiro.toString().padStart(casas + 1, "0");
   const corpo =
     casas === 0 ? digitos : `${digitos.slice(0, -casas)}.${digitos.slice(-casas)}`;
   // O Python mantém o sinal mesmo quando o arredondado é zero ("-0.0").
   return negativo ? `-${corpo}` : corpo;
+}
+
+/** Algarismos significativos do formato `g` sem precisão explícita. */
+const SIGNIFICATIVOS = 6;
+
+/**
+ * `format(x, "g")` do Python: 6 algarismos significativos (valor binário
+ * exato, empate para o par), sem zeros à direita; notação científica quando o
+ * expoente decimal é menor que -4 ou maior que 5. O `toPrecision` do
+ * JavaScript erra no empate (`(100000.5).toPrecision(6)` é "100001", o Python
+ * dá "100000") e não tira os zeros.
+ */
+export function geral(x: number): string {
+  if (!Number.isFinite(x)) throw new RangeError("geral: valor deve ser finito");
+  const { negativo, mantissa, expoente } = decompor(x);
+  const sinal = negativo ? "-" : "";
+  if (mantissa === 0n) return `${sinal}0`;
+
+  // Expoente decimal do valor já arredondado: parte de uma estimativa e
+  // corrige até os algarismos terem exatamente SIGNIFICATIVOS dígitos.
+  const minimo = 10n ** BigInt(SIGNIFICATIVOS - 1);
+  const maximo = 10n ** BigInt(SIGNIFICATIVOS);
+  let decimal = Math.floor(Math.log10(Math.abs(x)));
+  let algarismos = escalarEArredondar(mantissa, expoente, SIGNIFICATIVOS - 1 - decimal);
+  while (algarismos < minimo) {
+    decimal -= 1;
+    algarismos = escalarEArredondar(mantissa, expoente, SIGNIFICATIVOS - 1 - decimal);
+  }
+  while (algarismos >= maximo) {
+    decimal += 1;
+    algarismos = escalarEArredondar(mantissa, expoente, SIGNIFICATIVOS - 1 - decimal);
+  }
+
+  const semZeros = (texto: string) =>
+    texto.includes(".") ? texto.replace(/0+$/, "").replace(/\.$/, "") : texto;
+  const digitos = algarismos.toString();
+  if (decimal < -4 || decimal >= SIGNIFICATIVOS) {
+    const corpo = semZeros(`${digitos[0]}.${digitos.slice(1)}`);
+    const modulo = Math.abs(decimal).toString().padStart(2, "0");
+    return `${sinal}${corpo}e${decimal < 0 ? "-" : "+"}${modulo}`;
+  }
+  const casas = SIGNIFICATIVOS - 1 - decimal;
+  const cheio = digitos.padStart(casas + 1, "0");
+  const corpo = casas === 0 ? cheio : `${cheio.slice(0, -casas)}.${cheio.slice(-casas)}`;
+  return `${sinal}${semZeros(corpo)}`;
 }

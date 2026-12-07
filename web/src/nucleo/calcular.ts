@@ -1,9 +1,13 @@
 import { calcularAltura } from "./calculo/altura";
 import type { GAltura } from "./calculo/altura";
+import { calcularCompra } from "./calculo/compra";
+import type { GCompra } from "./calculo/compra";
 import { calcularBase } from "./calculo/base";
 import type { GBase } from "./calculo/base";
 import { ErroDeCalculo } from "./calculo/erros";
 import type { Aviso, CodigoErroCalculo, Contexto } from "./calculo/erros";
+import { calcularEstimativas } from "./calculo/estimativas";
+import type { GEstimativas } from "./calculo/estimativas";
 import { calcularGuia } from "./calculo/guia";
 import type { GGuia } from "./calculo/guia";
 import { calcularLargura } from "./calculo/largura";
@@ -15,10 +19,17 @@ import type { GTravessa } from "./calculo/travessa";
 import type { Config } from "./config";
 
 /**
- * Geometria derivada da configuração: o `g` do gerar.py. Cresce a cada parte
- * de `calcular()` portada (hoje: partes 1 a 3 de 4).
+ * Geometria derivada da configuração: o `g` do gerar.py. Tem os mesmos 159 campos,
+ * com os mesmos nomes; cada parte de `calcular()` contribui com um bloco.
  */
-export type Geometria = GBase & GGuia & GTravessa & GLargura & GAltura & GSegmentos;
+export type Geometria = GBase &
+  GGuia &
+  GTravessa &
+  GLargura &
+  GAltura &
+  GSegmentos &
+  GCompra &
+  GEstimativas;
 
 export type ResultadoCalculo =
   | { ok: true; g: Geometria; avisos: Aviso[] }
@@ -44,7 +55,9 @@ export function calcular(c: Config): ResultadoCalculo {
     const comTravessa = { ...comGuia, ...calcularTravessa(c, comGuia) };
     const comLargura = { ...comTravessa, ...calcularLargura(comTravessa) };
     const comAltura = { ...comLargura, ...calcularAltura(c, comLargura) };
-    const g: Geometria = { ...comAltura, ...calcularSegmentos(comAltura) };
+    const comSegmentos = { ...comAltura, ...calcularSegmentos(comAltura) };
+    const comCompra = { ...comSegmentos, ...calcularCompra(comSegmentos) };
+    const g: Geometria = { ...comCompra, ...calcularEstimativas(comCompra, contexto) };
     return { ok: true, g, avisos: contexto.avisos };
   } catch (erro) {
     if (erro instanceof ErroDeCalculo) {

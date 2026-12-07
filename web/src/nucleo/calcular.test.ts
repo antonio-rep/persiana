@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   hashDoTrechoDeCalculo,
   lerReferenciaDeCalculo,
+  lerTextoDeReferencia,
 } from "../../teste/referencia";
 import type { CasoDeCalculo } from "../../teste/referencia";
 import { calcular } from "./calcular";
 import { calcularAltura } from "./calculo/altura";
 import { calcularBase } from "./calculo/base";
+import { RENDIMENTO_ROLDANA } from "./calculo/estimativas";
 import { calcularGuia } from "./calculo/guia";
 import { calcularLargura } from "./calculo/largura";
 import { calcularTravessa } from "./calculo/travessa";
@@ -17,9 +19,8 @@ import { validarConfig } from "./validacao";
 const referencia = lerReferenciaDeCalculo();
 
 /**
- * Mensagem do `erro()` do Python -> código na aplicação, para as verificações
- * já portadas. Erro do Python que não está aqui pertence a uma parte ainda não
- * portada: nesses casos a aplicação deve calcular sem erro até onde já sabe.
+ * Mensagem do `erro()` do Python -> código na aplicação. O `calcular()` está
+ * todo portado: mensagem do Python sem par aqui faz o teste falhar.
  */
 const ERROS_PORTADOS: readonly (readonly [RegExp, CodigoErroCalculo])[] = [
   [/^impressora\.comprimento_max_peca deve ser no maximo mesa - 10/, "lmax_maior_que_mesa"],
@@ -45,6 +46,8 @@ const ERROS_PORTADOS: readonly (readonly [RegExp, CodigoErroCalculo])[] = [
   [/^vao baixo demais para os suportes da guia/, "vao_baixo_para_suportes"],
   [/^guia\.barra_comprimento menor que a altura da guia/, "barra_curta_para_guia"],
   [/^nao achei divisao da travessa/, "travessa_sem_divisao"],
+  // parte 4
+  [/^a regua de forro e menor que a lamina/, "regua_menor_que_lamina"],
 ];
 
 /**
@@ -59,19 +62,30 @@ const ERROS_SEM_CASO: readonly CodigoErroCalculo[] = [
   "vao_baixo_para_suportes",
 ];
 
-/** Mensagem do `aviso()` do Python -> código na aplicação, para os avisos já portados. */
+/** Mensagem do `aviso()` do Python -> código na aplicação. */
 const AVISOS_PORTADOS: readonly (readonly [RegExp, CodigoAviso])[] = [
   [/^pino com [\d.]+ mm de folga por lado no perfil U/, "pino_folgado_no_perfil"],
+  // parte 4
+  [/^flecha por vento estimada [\d.]+ mm por lamina fechada/, "flecha_por_vento"],
+  [/^flecha por peso proprio estimada [\d.]+ mm/, "flecha_por_peso"],
+  [/^passagem de ar de apenas [\d.]+ mm/, "fresta_pequena"],
+  [/^com vento de \S+ Pa e laminas fechadas cada cabo cede cerca de \d+ mm/, "cabo_cede_com_vento"],
+  [/^puxada estimada de \d+ kgf para recolher a cortina de [\d.]+ kg/, "puxada_pesada"],
+  [/^o conjunto ocupa \d+ mm de profundidade, mais que o vao \(\S+ mm\)/, "mais_fundo_que_o_vao"],
 ];
 
-/** Avisos do Python que a aplicação já deveria emitir, na ordem em que saíram. */
+/** Códigos dos avisos do Python, na ordem em que saíram. */
 function avisosEsperados(caso: CasoDeCalculo): CodigoAviso[] {
-  const codigos: CodigoAviso[] = [];
-  for (const texto of caso.avisos) {
+  return caso.avisos.map((texto) => {
     const achado = AVISOS_PORTADOS.find(([padrao]) => padrao.test(texto));
-    if (achado !== undefined) codigos.push(achado[1]);
-  }
-  return codigos;
+    if (achado === undefined) throw new Error(`aviso do Python sem código: ${texto}`);
+    return achado[1];
+  });
+}
+
+/** Todos os números de um texto, na ordem (ponto decimal, com ou sem expoente). */
+function numerosEm(texto: string): number[] {
+  return (texto.match(/\d+(?:\.\d+)?(?:e[+-]\d+)?/g) ?? []).map(Number);
 }
 
 /** Primeiro número (com ponto decimal) de um texto do Python. */
@@ -83,7 +97,9 @@ function numeroEm(texto: string): number {
 
 function codigoEsperado(caso: CasoDeCalculo): CodigoErroCalculo | undefined {
   if (caso.erro === null) return undefined;
-  return ERROS_PORTADOS.find(([padrao]) => padrao.test(caso.erro!))?.[1];
+  const achado = ERROS_PORTADOS.find(([padrao]) => padrao.test(caso.erro!));
+  if (achado === undefined) throw new Error(`erro do Python sem código: ${caso.erro}`);
+  return achado[1];
 }
 
 function calcularCaso(caso: CasoDeCalculo) {
@@ -154,8 +170,12 @@ describe("calcular(): igual ao gerar.py", () => {
     const r = calcularCaso(caso);
     const codigo = codigoEsperado(caso);
 
-    // Avisos: mesmos códigos, na mesma ordem, inclusive os emitidos antes de um erro.
+    // Avisos: mesmos códigos, na mesma ordem, inclusive os emitidos antes de um
+    // erro, e com os mesmos números no texto.
     expect(r.avisos.map((a) => a.codigo)).toEqual(avisosEsperados(caso));
+    r.avisos.forEach((aviso, i) => {
+      expect(numerosEm(aviso.mensagem), aviso.mensagem).toEqual(numerosEm(caso.avisos[i]!));
+    });
 
     if (codigo !== undefined) {
       expect(r.ok, `Python parou em: ${caso.erro}`).toBe(false);
@@ -163,25 +183,25 @@ describe("calcular(): igual ao gerar.py", () => {
       return;
     }
 
-    // Python terminou, ou parou em verificação de parte ainda não portada.
-    expect(r.ok, r.ok ? "" : `aplicação parou em ${r.erro.codigo}; Python: ${caso.erro}`).toBe(true);
+    // Python terminou: mesmos campos, mesmos valores.
+    expect(r.ok, r.ok ? "" : `aplicação parou em ${r.erro.codigo}`).toBe(true);
     if (!r.ok) return;
+    expect(Object.keys(r.g).sort()).toEqual(Object.keys(caso.g).sort());
     for (const [chave, valor] of Object.entries(r.g)) {
-      expect(Object.hasOwn(caso.g, chave), `g.${chave} não existe no Python`).toBe(true);
       conferirValor(valor, caso.g[chave], `${caso.origem}: g.${chave}`);
     }
   });
 });
 
 describe("calcular(): cobertura da porta", () => {
-  it("partes 1 a 3: 142 dos 159 campos de g do Python", () => {
+  it("os 159 campos de g do Python, nem um a mais", () => {
     const caso = referencia.casos.find((c) => c.origem === "config_janela_233x144.json")!;
     const r = calcularCaso(caso);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     const portados = Object.keys(r.g);
     expect(Object.keys(caso.g).length).toBe(159);
-    expect(portados.length).toBe(142);
+    expect(portados.length).toBe(159);
     expect(portados.filter((k) => !Object.hasOwn(caso.g, k))).toEqual([]);
     // Últimos campos de cada parte, para o corte ficar explícito.
     expect(portados).toContain("pass_comp");
@@ -190,7 +210,8 @@ describe("calcular(): cobertura da porta", () => {
     expect(portados).toContain("est_local");
     expect(portados).toContain("custo_perfil");
     expect(portados).toContain("Ltseg");
-    expect(portados).not.toContain("subida");
+    expect(portados).toContain("custo_forro");
+    expect(portados).toContain("prof");
   });
 
   it("valores conhecidos da janela 233x144", () => {
@@ -220,6 +241,55 @@ describe("calcular(): cobertura da porta", () => {
     expect(r.g.nt).toBe(caso.g["nt"]);
     expect(Number.isInteger(r.g.nt)).toBe(true);
     expect(r.g.Ltseg * r.g.nt).toBeCloseTo(r.g.Lt, 9);
+    // Parte 4: uma lâmina por comprimento de régua e duas por largura.
+    expect(r.g.pedacos).toBe(1);
+    expect(r.g.tiras).toBe(2);
+    expect(r.g.reguas).toBe(caso.g["reguas"]);
+    expect(r.g.reguas).toBe(Math.ceil(r.g.n_lam / 2));
+    expect(r.g.caixas).toBe(1);
+    expect(r.g.custo_forro).toBe(240);
+    expect(r.g.pilha).toBeCloseTo(r.g.n_lam * 10.3, 9);
+    expect(r.g.prof).toBeCloseTo(119.75, 9);
+    expect(r.avisos.map((a) => a.codigo)).toEqual(["cabo_cede_com_vento", "puxada_pesada"]);
+  });
+
+  it("RENDIMENTO_ROLDANA é a constante do gerar.py", () => {
+    const m = /^RENDIMENTO_ROLDANA = ([\d.]+)\s*$/m.exec(lerTextoDeReferencia("gerar.py"));
+    expect(m).not.toBeNull();
+    expect(RENDIMENTO_ROLDANA).toBe(Number(m![1]));
+  });
+
+  it("avisos da parte 4: presença, ausência e formato dos números", () => {
+    const origem = (trecho: string) => {
+      const caso = referencia.casos.find((c) => c.origem.includes(trecho));
+      if (caso === undefined) throw new Error(`caso não encontrado: ${trecho}`);
+      return calcularCaso(caso);
+    };
+    const codigos = (trecho: string) => origem(trecho).avisos.map((a) => a.codigo);
+    const texto = (trecho: string, codigo: CodigoAviso) =>
+      origem(trecho).avisos.find((a) => a.codigo === codigo)!.mensagem;
+
+    // Sem cabos não há flecha de cabo; sem vento, nem aviso de cabo.
+    const semCabos = origem("dirigido: sem cabos");
+    expect(semCabos.ok && semCabos.g.flecha_cabo).toBe(0);
+    expect(codigos("dirigido: sem vento")).toEqual(["puxada_pesada"]);
+    expect(codigos("cabo bem tensionado")).not.toContain("cabo_cede_com_vento");
+    expect(codigos("lamina leve sem lastro")).not.toContain("puxada_pesada");
+    expect(codigos("vento forte sem cabos")).toEqual([
+      "flecha_por_vento",
+      "flecha_por_peso",
+      "puxada_pesada",
+    ]);
+    expect(codigos("forro mole")[0]).toBe("flecha_por_vento");
+    expect(codigos("sobreposicao no limite")).toContain("fresta_pequena");
+    // Profundidade: avisa só quando o conjunto passa do vão.
+    expect(codigos("vao da profundidade do conjunto")).not.toContain("mais_fundo_que_o_vao");
+    expect(texto("dirigido: vao raso", "mais_fundo_que_o_vao")).toContain("120 mm");
+    expect(texto("dirigido: vao raso", "mais_fundo_que_o_vao")).toContain("(100 mm)");
+    expect(texto("profundidade fracionaria", "mais_fundo_que_o_vao")).toContain("(100.5 mm)");
+    // Pressão no formato "g": sem zeros à direita.
+    expect(texto("vento fracionario", "cabo_cede_com_vento")).toContain("vento de 250.5 Pa");
+    expect(texto("config_janela_233x144.json", "cabo_cede_com_vento")).toContain("vento de 300 Pa");
   });
 
   it("números das mensagens batem com os do Python", () => {
@@ -252,10 +322,15 @@ describe("calcular(): cobertura da porta", () => {
     expect(origem("folga do pino no limite de 0.25").ok).toBe(true);
     expect(origem("afastamento no minimo").ok).toBe(true);
     expect(origem("travessa na altura minima do tambor").ok).toBe(true);
-    expect(origem("folga do pino no limite de 1.0 (sem aviso)").avisos).toEqual([]);
+    expect(
+      origem("folga do pino no limite de 1.0 (sem aviso)").avisos.map((a) => a.codigo),
+    ).not.toContain("pino_folgado_no_perfil");
     expect(origem("cabe justa").ok).toBe(true);
     expect(origem("sobreposicao no limite").ok).toBe(true);
     expect(origem("do tamanho da guia").ok).toBe(true);
+    expect(origem("regua da largura da lamina").ok).toBe(true);
+    const estreita = origem("regua mais estreita que a lamina");
+    expect(!estreita.ok && estreita.erro.codigo).toBe("regua_menor_que_lamina");
   });
 
   it("não altera a configuração recebida", () => {

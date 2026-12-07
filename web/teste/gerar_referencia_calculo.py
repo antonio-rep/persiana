@@ -80,6 +80,21 @@ DIRIGIDOS = [
     ("uma barra por guia", {("guia", "barra_comprimento"): 2000}),
     ("segmento de travessa curto", {("impressora", "comprimento_max_peca"): 100, ("impressora", "mesa"): 110}),
     ("lastro mais alto que a ancora do cabo", {("barra_inferior", "lastro_espessura"): 30}),
+    # Parte 4: recolhida, forro, estimativas, cabo, puxada, profundidade.
+    ("regua mais estreita que a lamina", {("lamina", "regua_largura"): 80}),
+    ("regua da largura da lamina", {("lamina", "regua_largura"): 100}),
+    ("tres tiras por regua", {("lamina", "regua_largura"): 300}),
+    ("duas laminas por regua", {("lamina", "regua_comprimento"): 6000}),
+    ("uma regua por caixa", {("lamina", "reguas_por_caixa"): 1}),
+    ("sem vento", {("vento", "pressao_pa"): 0}),
+    ("vento fracionario", {("vento", "pressao_pa"): 250.5}),
+    ("vento forte sem cabos", {("vento", "pressao_pa"): 2000, ("vao", "cabos"): 0}),
+    ("cabo bem tensionado", {("cabo", "tensao_n"): 1500}),
+    ("vao raso", {("vao", "profundidade"): 100}),
+    ("vao raso de profundidade fracionaria", {("vao", "profundidade"): 100.5}),
+    ("vao da profundidade do conjunto", {("vao", "profundidade"): 119.75}),
+    ("lamina leve sem lastro", {("lamina", "massa_kg_m2"): 0.5, ("barra_inferior", "lastro_kg_m"): 0}),
+    ("forro mole", {("lamina", "modulo_elasticidade_mpa"): 500}),
 ]
 
 # Erros que nenhuma troca simples atinge: busca com semente, sorteando todos
@@ -99,6 +114,13 @@ AMOSTRAS_FORMATO = [
     (2251.5, 0), (0.5, 0), (1.5, 0), (7.9, 1), (7.95, 1), (8.05, 1), (0.05, 1), (0.15, 1),
     (66.50788393199063, 2), (11.588329958677688, 0), (8.2, 1), (1e-7, 1), (0.0, 1),
     (999.95, 1), (99.5, 0), (5.0, 1), (12.345, 2), (1.005, 2), (83.9, 0), (0.45, 1),
+]
+# Formato "g" (6 algarismos significativos, sem zeros a direita, notacao
+# cientifica fora de 1e-4..1e6), usado em uma mensagem de aviso.
+AMOSTRAS_GERAL = [
+    300, 300.0, 250.5, 1385.21, 1385.215, 0, 0.0, 2000, 100000.5, 100001.5, 123456.5, 999999.5,
+    1234567, 1e6, 999999.4, 0.0001, 0.00001234, 1e-5, 0.000123456789, 0.1, 12.5, 1e22, 1.5e-7,
+    100, 123456789.0, 0.30000000000000004, 2.5e-5, 1234565.0, 9.9999995, 0.99999949999,
 ]
 AMOSTRAS_DIVISAO = [
     (6000, 1441.0), (6000, 1438.0), (3000, 2254.076), (200, 100), (200, 66.6), (7.0, 0.1),
@@ -236,6 +258,10 @@ def principal():
     for rotulo, trocas in DIRIGIDOS:
         config = copy.deepcopy(bases[1])
         for (secao, chave), valor in trocas.items():
+            minimo, maximo = limites[(secao, chave)]
+            if not minimo <= valor <= maximo:
+                # Caso fora dos limites nunca chegaria ao calcular() de verdade.
+                raise SystemExit("caso dirigido fora dos limites: %s (%s.%s = %r)" % (rotulo, secao, chave, valor))
             config[secao][chave] = valor
         config["nome"] = "dirigido_%02d" % len([c for c in casos if c["origem"].startswith("dirigido")])
         caso = rodar(ns, config)
@@ -259,6 +285,7 @@ def principal():
             "mensagens": [p for p in PROCURADOS if achados.get(p) is None],
         },
         "amostras_formato": [[v, n, "%.*f" % (n, v)] for v, n in AMOSTRAS_FORMATO],
+        "amostras_geral": [[v, format(v, "g")] for v in AMOSTRAS_GERAL],
         "amostras_divisao": [[a, b, a // b] for a, b in AMOSTRAS_DIVISAO],
     }
     with io.open(SAIDA, "w", encoding="utf-8", newline="\n") as arquivo:

@@ -58,6 +58,8 @@ export interface ReferenciaDeCalculo {
   erros_nao_atingidos: { mensagens: string[]; tentativas: number };
   /** [valor, casas, resultado de "%.*f" no Python] */
   amostras_formato: [number, number, string][];
+  /** [valor, format(valor, "g") no Python] */
+  amostras_geral: [number, string][];
   /** [a, b, a // b no Python] */
   amostras_divisao: [number, number, number][];
 }
