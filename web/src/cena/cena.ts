@@ -6,9 +6,13 @@ import {
   BufferGeometry,
   Color,
   DirectionalLight,
+  DoubleSide,
   InstancedMesh,
+  LineBasicMaterial,
+  LineSegments,
   Matrix4,
   Mesh,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   PerspectiveCamera,
   Quaternion,
@@ -28,14 +32,18 @@ import {
   vistaAtual,
 } from "./enquadramento";
 import type { Caixa, NomeDaVista, Vetor, Vista } from "./enquadramento";
+import type { FaceDoCorte } from "./corte";
 import { CORES, envolvente } from "./montagem";
-import type { CaixaDaMontagem } from "./montagem";
+import type { CaixaDaMontagem, TipoDeCaixa } from "./montagem";
 
 /** Vista com nome, ou "enquadrar": mesma direção, conteúdo inteiro no visor. */
 export type ComandoDeVista = NomeDaVista | "enquadrar";
 
-/** O que o visor mostra: a persiana montada (caixas) ou a peça isolada (malha). */
-export type ModoDaCena = "montagem" | "peca";
+/**
+ * O que o visor mostra: a persiana montada (caixas), a peça isolada (malha)
+ * ou o corte transversal da montagem (faces planas, D40).
+ */
+export type ModoDaCena = "montagem" | "peca" | "corte";
 
 export interface Cena {
   /**
@@ -45,9 +53,14 @@ export interface Cena {
    * na câmera. O primeiro conteúdo é enquadrado em perspectiva.
    */
   mostrarMontagem(caixas: readonly CaixaDaMontagem[], volume: Caixa): void;
+  /**
+   * Troca o corte transversal: `faces` no plano X = `x`; `volume` é a caixa
+   * que contém o corte em qualquer pose. Mesma regra de câmera da montagem.
+   */
+  mostrarCorte(faces: readonly FaceDoCorte[], x: number, volume: Caixa): void;
   /** Troca a peça isolada, com a mesma regra de câmera. */
   mostrarPeca(malha: MalhaIndexada): void;
-  /** Tira montagem e peça do visor e mostra `texto` no lugar (configuração com erro). */
+  /** Tira montagem, corte e peça do visor e mostra `texto` no lugar (configuração com erro). */
   esvaziar(texto: string): void;
   /** Escolhe o que o visor mostra. */
   verModo(modo: ModoDaCena): void;
@@ -59,6 +72,22 @@ export interface Cena {
 
 const COR_FUNDO = 0xf2f1ee;
 const COR_PECA = 0x3d7ea6;
+const COR_CONTORNO = 0x1f2a30;
+
+/**
+ * Ordem de desenho das faces do corte, que ficam todas no mesmo plano: as de
+ * número maior por cima. A caixa do passador envolve a tira, então a tira vai
+ * por cima dela (senão sumiria); o cabo passa por dentro dos dois.
+ */
+const CAMADA: Readonly<Record<TipoDeCaixa, number>> = {
+  perfil: 0,
+  suporte: 0,
+  travessa: 1,
+  ponteira: 2,
+  passador: 2,
+  forro: 3,
+  cabo: 4,
+};
 
 /** Teto de caixas desenhadas: muito acima de qualquer configuração dentro dos limites. */
 const MAX_CAIXAS = 50_000;
@@ -66,6 +95,11 @@ const MAX_CAIXAS = 50_000;
 const MODOS: readonly (readonly [ModoDaCena, string, string])[] = [
   ["montagem", "Montagem", "Persiana montada no vão, simplificada em caixas"],
   ["peca", "Peça", "Peça impressa isolada, a mesma do STL"],
+  [
+    "corte",
+    "Corte",
+    "Seção vertical da persiana, de lado, pela primeira estação (onde passa o cabo guia, se houver)",
+  ],
 ];
 
 const BOTOES: readonly (readonly [ComandoDeVista, string, string])[] = [
@@ -187,6 +221,22 @@ export function criarCena(recipiente: HTMLElement, controleDaMontagem?: HTMLElem
   let montagem:
     | { objeto: InstancedMesh<BoxGeometry, MeshStandardMaterial>; caixa: Caixa | undefined }
     | undefined;
+  // Corte: faces chapadas e contornos, todos no mesmo plano. Sem teste de
+  // profundidade; a ordem de desenho decide o que fica por cima.
+  const materialDoCorte = new MeshBasicMaterial({
+    vertexColors: true,
+    side: DoubleSide,
+    depthTest: false,
+  });
+  const materialDoContorno = new LineBasicMaterial({ color: COR_CONTORNO, depthTest: false });
+  let corte:
+    | {
+        faces: Mesh<BufferGeometry, MeshBasicMaterial>;
+        contornos: LineSegments<BufferGeometry, LineBasicMaterial>;
+        capacidade: number;
+        caixa: Caixa;
+      }
+    | undefined;
   let modo: ModoDaCena = "montagem";
 
   const controles = new OrbitControls(camera, renderizador.domElement);
@@ -215,8 +265,24 @@ export function criarCena(recipiente: HTMLElement, controleDaMontagem?: HTMLElem
   observador.observe(area);
   ajustarTamanho();
 
-  /** Caixa do conteúdo em que a câmera foi posta por último; indefinida antes do primeiro. */
-  let volume: Caixa | undefined;
+  /**
+   * Por modo: a caixa em que a câmera foi posta por último e a vista que
+   * tinha. Cada modo guarda a sua, então o zoom dado no corte não vale para a
+   * montagem (D40). Indefinido antes do primeiro conteúdo do modo.
+   */
+  const visao: Record<ModoDaCena, { caixa: Caixa; vista: Vista } | undefined> = {
+    montagem: undefined,
+    peca: undefined,
+    corte: undefined,
+  };
+  /** Modo para o qual a câmera está posta agora. */
+  let modoDaCamera: ModoDaCena | undefined;
+
+  /** Vista em que cada modo abre: o corte é uma figura plana, vista de lado. */
+  const vistaInicial = (m: ModoDaCena): Vista => ({
+    direcao: m === "corte" ? VISTAS.lado : VISTAS.perspectiva,
+    zoom: 1,
+  });
 
   /** Põe a câmera olhando o centro da caixa, na vista pedida, e ajusta os limites. */
   const olhar = (alvo: Caixa, vista: Vista): void => {
@@ -235,30 +301,46 @@ export function criarCena(recipiente: HTMLElement, controleDaMontagem?: HTMLElem
     vistaAtual(trio(camera.position), trio(controles.target), referencia, camera.fov, camera.aspect);
 
   /** Caixa do que está visível agora, se houver. */
-  const caixaVisivel = (): Caixa | undefined =>
-    modo === "montagem" ? montagem?.caixa : peca?.caixa;
+  const caixaVisivel = (): Caixa | undefined => {
+    if (modo === "montagem") return montagem?.caixa;
+    if (modo === "corte") return corte?.caixa;
+    return peca?.caixa;
+  };
 
   /**
-   * Põe na tela o conteúdo do modo atual. Se a caixa dele mudou, a câmera vai
-   * para ela mantendo a direção e o zoom relativo que tinha na anterior; se é
-   * a mesma, a câmera fica como o usuário deixou (inclusive o deslocamento).
+   * Põe na tela o conteúdo do modo atual. Se a câmera estava em outro modo,
+   * volta à vista guardada deste (ou à inicial). Se a caixa do conteúdo mudou,
+   * a câmera vai para ela mantendo a direção e o zoom relativo que tinha na
+   * anterior; se é a mesma, fica como o usuário deixou (inclusive o deslocamento).
    */
   const atualizar = (): void => {
     if (peca !== undefined) peca.objeto.visible = modo === "peca";
     if (montagem !== undefined) montagem.objeto.visible = modo === "montagem";
+    if (corte !== undefined) {
+      corte.faces.visible = modo === "corte";
+      corte.contornos.visible = modo === "corte";
+    }
     for (const botao of botoesDeModo) {
       botao.setAttribute("aria-pressed", String(botao.dataset["modo"] === modo));
     }
     const caixa = caixaVisivel();
     for (const botao of botoesDeVista) botao.disabled = caixa === undefined;
     if (controleDaMontagem !== undefined) {
-      controleDaMontagem.hidden = modo !== "montagem" || caixa === undefined;
+      // A pose vale para a montagem e para o corte dela.
+      controleDaMontagem.hidden = modo === "peca" || caixa === undefined;
     }
-    if (caixa !== undefined && (volume === undefined || !mesmaCaixa(caixa, volume))) {
-      const vista: Vista =
-        volume === undefined ? { direcao: VISTAS.perspectiva, zoom: 1 } : vistaDaCamera(volume);
-      olhar(caixa, vista);
-      volume = caixa;
+    if (caixa !== undefined) {
+      const anterior = visao[modo];
+      if (modoDaCamera !== modo) {
+        const vista = anterior?.vista ?? vistaInicial(modo);
+        olhar(caixa, vista);
+        visao[modo] = { caixa, vista };
+        modoDaCamera = modo;
+      } else if (anterior === undefined || !mesmaCaixa(caixa, anterior.caixa)) {
+        const vista = anterior === undefined ? vistaInicial(modo) : vistaDaCamera(anterior.caixa);
+        olhar(caixa, vista);
+        visao[modo] = { caixa, vista };
+      }
     }
     desenhar();
   };
@@ -267,13 +349,18 @@ export function criarCena(recipiente: HTMLElement, controleDaMontagem?: HTMLElem
     const caixa = caixaVisivel();
     if (caixa === undefined) return;
     const direcao = comando === "enquadrar" ? vistaDaCamera(caixa).direcao : VISTAS[comando];
-    olhar(caixa, { direcao, zoom: 1 });
-    volume = caixa;
+    const vista: Vista = { direcao, zoom: 1 };
+    olhar(caixa, vista);
+    visao[modo] = { caixa, vista };
+    modoDaCamera = modo;
     desenhar();
   };
 
   const verModo = (novo: ModoDaCena): void => {
     if (novo === modo) return;
+    // Guarda a vista do modo que sai, para voltar a ela depois.
+    const saindo = modoDaCamera === undefined ? undefined : visao[modoDaCamera];
+    if (saindo !== undefined) saindo.vista = vistaDaCamera(saindo.caixa);
     modo = novo;
     atualizar();
   };
@@ -363,6 +450,14 @@ export function criarCena(recipiente: HTMLElement, controleDaMontagem?: HTMLElem
     montagem = undefined;
   };
 
+  const tirarCorte = (): void => {
+    if (corte === undefined) return;
+    cena.remove(corte.faces, corte.contornos);
+    corte.faces.geometry.dispose();
+    corte.contornos.geometry.dispose();
+    corte = undefined;
+  };
+
   const esconderAviso = (): void => {
     aviso.hidden = true;
     aviso.textContent = "";
@@ -422,6 +517,68 @@ export function criarCena(recipiente: HTMLElement, controleDaMontagem?: HTMLElem
       atualizar();
     },
 
+    mostrarCorte(faces: readonly FaceDoCorte[], x: number, volumeDoCorte: Caixa): void {
+      if (faces.length > MAX_CAIXAS) {
+        throw new Error("corte com faces demais: não será desenhado");
+      }
+      // Lança antes de tocar na cena se houver número inválido.
+      if (
+        faces.length === 0 ||
+        !Number.isFinite(x) ||
+        !caixaFinita(volumeDoCorte) ||
+        !faces.every((f) => f.cantos.every((p) => p.every(Number.isFinite)))
+      ) {
+        throw new Error("corte com medida inválida: não será desenhado");
+      }
+      if (corte === undefined || corte.capacidade < faces.length) {
+        tirarCorte();
+        const capacidade = Math.min(MAX_CAIXAS, Math.max(64, Math.ceil(faces.length * 1.5)));
+        // Por face: 4 vértices e 2 triângulos; no contorno, 4 segmentos (8 vértices).
+        const geometria = new BufferGeometry();
+        geometria.setAttribute("position", new BufferAttribute(new Float32Array(capacidade * 12), 3));
+        geometria.setAttribute("color", new BufferAttribute(new Float32Array(capacidade * 12), 3));
+        const indices = new Uint32Array(capacidade * 6);
+        for (let i = 0; i < capacidade; i++) {
+          indices.set([4 * i, 4 * i + 1, 4 * i + 2, 4 * i, 4 * i + 2, 4 * i + 3], 6 * i);
+        }
+        geometria.setIndex(new BufferAttribute(indices, 1));
+        const linhas = new BufferGeometry();
+        linhas.setAttribute("position", new BufferAttribute(new Float32Array(capacidade * 24), 3));
+        const objeto = new Mesh(geometria, materialDoCorte);
+        const contornos = new LineSegments(linhas, materialDoContorno);
+        // A caixa de descarte não é mantida a cada pose; o corte é pequeno e sempre desenhado.
+        objeto.frustumCulled = false;
+        contornos.frustumCulled = false;
+        objeto.renderOrder = 1;
+        contornos.renderOrder = 2;
+        cena.add(objeto, contornos);
+        corte = { faces: objeto, contornos, capacidade, caixa: volumeDoCorte };
+      }
+      const posicoes = corte.faces.geometry.getAttribute("position") as BufferAttribute;
+      const cores = corte.faces.geometry.getAttribute("color") as BufferAttribute;
+      const linhas = corte.contornos.geometry.getAttribute("position") as BufferAttribute;
+      const emOrdem = [...faces].sort((a, b) => CAMADA[a.tipo] - CAMADA[b.tipo]);
+      emOrdem.forEach((face, i) => {
+        // Cores do gerar.py são valores de tela (sRGB).
+        cor.setRGB(...CORES[face.tipo], SRGBColorSpace);
+        face.cantos.forEach(([y, z], k) => {
+          posicoes.setXYZ(4 * i + k, x, y, z);
+          cores.setXYZ(4 * i + k, cor.r, cor.g, cor.b);
+          const [y2, z2] = face.cantos[(k + 1) % 4]!;
+          linhas.setXYZ(8 * i + 2 * k, x, y, z);
+          linhas.setXYZ(8 * i + 2 * k + 1, x, y2, z2);
+        });
+      });
+      posicoes.needsUpdate = true;
+      cores.needsUpdate = true;
+      linhas.needsUpdate = true;
+      corte.faces.geometry.setDrawRange(0, faces.length * 6);
+      corte.contornos.geometry.setDrawRange(0, faces.length * 8);
+      corte.caixa = { min: [...volumeDoCorte.min], max: [...volumeDoCorte.max] };
+      esconderAviso();
+      atualizar();
+    },
+
     mostrarPeca(malha: MalhaIndexada): void {
       if (!malhaValida(malha)) {
         throw new Error("malha inválida: não será desenhada");
@@ -447,6 +604,7 @@ export function criarCena(recipiente: HTMLElement, controleDaMontagem?: HTMLElem
     esvaziar(texto: string): void {
       tirarPeca();
       tirarMontagem();
+      tirarCorte();
       aviso.textContent = texto;
       aviso.hidden = false;
       atualizar();
@@ -467,6 +625,9 @@ export function criarCena(recipiente: HTMLElement, controleDaMontagem?: HTMLElem
       area.remove();
       tirarPeca();
       tirarMontagem();
+      tirarCorte();
+      materialDoCorte.dispose();
+      materialDoContorno.dispose();
       cubo.dispose();
       materialDaPeca.dispose();
       materialDaMontagem.dispose();

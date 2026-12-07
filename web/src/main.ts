@@ -1,6 +1,7 @@
 import "./estilo.css";
 import { criarCena } from "./cena/cena";
 import type { Cena } from "./cena/cena";
+import { corteDaMontagem, planoDoCorte, volumeDoCorte } from "./cena/corte";
 import { T_DA_POSE, avancar, limitarT, poseEm } from "./cena/animacao";
 import type { NomeDaPose } from "./cena/animacao";
 import type { Caixa } from "./cena/enquadramento";
@@ -126,7 +127,9 @@ let alvoDaPose: number | undefined;
 let quadroDaPose = 0;
 let instanteAnterior: number | undefined;
 /** Montagem da configuração válida na tela; indefinida se há erro. */
-let montagemAtual: { g: Geometria; volume: Caixa } | undefined;
+let montagemAtual:
+  | { g: Geometria; volume: Caixa; planoDoCorte: number; volumeDoCorte: Caixa }
+  | undefined;
 
 const menosMovimento = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -137,13 +140,16 @@ function pararAnimacao(): void {
   instanteAnterior = undefined;
 }
 
-/** Desenha a montagem atual na pose atual. Devolve se desenhou. */
+/** Desenha a montagem atual e o corte dela na pose atual. Devolve se desenhou. */
 function desenharMontagem(): boolean {
   if (montagemAtual === undefined) return false;
   try {
-    cena?.mostrarMontagem(
-      caixasDaMontagem(montagemAtual.g, poseEm(montagemAtual.g, tDaPose)),
-      montagemAtual.volume,
+    const caixas = caixasDaMontagem(montagemAtual.g, poseEm(montagemAtual.g, tDaPose));
+    cena?.mostrarMontagem(caixas, montagemAtual.volume);
+    cena?.mostrarCorte(
+      corteDaMontagem(caixas, montagemAtual.planoDoCorte),
+      montagemAtual.planoDoCorte,
+      montagemAtual.volumeDoCorte,
     );
     return true;
   } catch (erro) {
@@ -301,7 +307,12 @@ function aplicar(entrada: Record<string, unknown>): Diagnostico {
   }
   // A pose escolhida continua valendo na configuração nova (D39).
   try {
-    montagemAtual = { g: diagnostico.g, volume: volumeDaMontagem(diagnostico.g) };
+    montagemAtual = {
+      g: diagnostico.g,
+      volume: volumeDaMontagem(diagnostico.g),
+      planoDoCorte: planoDoCorte(diagnostico.g),
+      volumeDoCorte: volumeDoCorte(diagnostico.g),
+    };
   } catch (erro) {
     pararAnimacao();
     montagemAtual = undefined;

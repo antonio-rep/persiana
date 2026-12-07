@@ -65,3 +65,7 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 - Conserto provável no gerar.py: depois de inserir as chaves, pôr `interpolation = "LINEAR"` em cada `keyframe_point` das curvas. Não feito: o gerar.py é referência congelada (alterar só a pedido do usuário).
 - A aplicação web não depende disso: segue a lei de `altura()` e é conferida contra os valores das chaves (D39).
 
+### P16 — Cordões não aparecem na montagem nem no corte
+- A montagem simplificada (e o `montagem.blend` do gerar.py) desenha só o cabo guia de aço, que é fixo entre verga e peitoril e não se move ao recolher. Os cordões de elevação (um por estação, que recolhem a cortina) e os de espaçamento (dois por estação) não são desenhados.
+- Usuário estranhou, em 2026-12-06, o "cabo" não recolher junto com as lâminas: sem os cordões na tela, o cabo guia parece ser o de elevação.
+- A decidir com o usuário: desenhar os cordões (elevação encurtando ao recolher; espaçamento dobrando entre lâminas empilhadas) ou só nomear o cabo guia na tela (legenda de cores). Desenhar vai além da referência: não há objeto no `montagem.blend` para conferir, a prova teria de ser contra `g` (`y_cord`, `dx_cord`, `r_cord`).
