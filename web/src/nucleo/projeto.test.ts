@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { lerConfigDeReferencia } from "../../teste/referencia";
-import { LIMITES } from "./config";
+import { comSecoesDaAplicacao, lerConfigDeReferencia } from "../../teste/referencia";
+import { LIMITES, LIMITES_DA_APLICACAO } from "./config";
 import type { Config } from "./config";
 import { CONFIG_PADRAO } from "./config-padrao";
 import {
@@ -28,16 +28,23 @@ function codigos(bytes: Uint8Array): string[] {
 
 describe("textoDoProjeto", () => {
   it.each(["config.json", "config_janela_233x144.json"] as const)(
-    "%s: mesmo conteúdo do arquivo do gerar.py, mais `esquema`",
+    "%s: mesmo conteúdo do arquivo do gerar.py, mais `esquema` e as seções só da aplicação no fim",
     (arquivo) => {
       const referencia = lerConfigDeReferencia(arquivo) as Record<string, unknown>;
       const salvo = JSON.parse(textoDoProjeto(configDe(arquivo))) as Record<string, unknown>;
       expect(salvo["esquema"]).toBe(VERSAO_ESQUEMA);
       const { esquema: _esquema, ...resto } = salvo;
-      expect(resto).toEqual(referencia);
+      expect(resto).toEqual(comSecoesDaAplicacao(referencia));
+      // Tudo que o gerar.py lê está igual ao arquivo dele.
+      for (const secao of Object.keys(referencia)) {
+        expect(resto[secao], secao).toEqual(referencia[secao]);
+      }
       // Seções na ordem do arquivo de referência; campos na ordem de `LIMITES`
       // (a do formulário). A ordem das chaves não muda o que o gerar.py lê.
-      expect(Object.keys(resto)).toEqual(Object.keys(referencia));
+      expect(Object.keys(resto)).toEqual([
+        ...Object.keys(referencia),
+        ...Object.keys(LIMITES_DA_APLICACAO),
+      ]);
       for (const secao of Object.keys(LIMITES) as (keyof typeof LIMITES)[]) {
         expect(Object.keys(resto[secao] as object)).toEqual(Object.keys(LIMITES[secao]));
       }
@@ -106,6 +113,31 @@ describe("lerProjetoDeBytes", () => {
       }
     },
   );
+
+  it("arquivo do gerar.py, sem a seção gabaritos, abre com o padrão", () => {
+    const r = lerProjetoDeBytes(utf8(JSON.stringify(lerConfigDeReferencia("config.json"))));
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.config.gabaritos).toEqual({ apara_forro: 15 });
+      expect(r.ignorados).toEqual([]);
+    }
+  });
+
+  it("a apara escolhida é salva e volta ao abrir", () => {
+    const config: Config = { ...CONFIG_PADRAO, gabaritos: { apara_forro: 22.5 } };
+    const texto = textoDoProjeto(config);
+    expect(texto).toContain('"gabaritos": {\n    "apara_forro": 22.5\n  }\n}\n');
+    const r = lerProjetoDeBytes(utf8(texto));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.config.gabaritos.apara_forro).toBe(22.5);
+  });
+
+  it("recusa gravar configuração sem a seção gabaritos ou com valor que não é número", () => {
+    const { gabaritos: _gabaritos, ...semSecao } = CONFIG_PADRAO;
+    expect(() => textoDoProjeto(semSecao as unknown as Config)).toThrow(/gabaritos/);
+    const comNaN = { ...CONFIG_PADRAO, gabaritos: { apara_forro: Number.NaN } };
+    expect(() => textoDoProjeto(comNaN)).toThrow(/gabaritos\.apara_forro/);
+  });
 
   it("abre arquivo do gerar.py (sem `esquema`), com BOM e CRLF", () => {
     const texto = `﻿${JSON.stringify(lerConfigDeReferencia("config.json"), null, 4).replaceAll("\n", "\r\n")}`;

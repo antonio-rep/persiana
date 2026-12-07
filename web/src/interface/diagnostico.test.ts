@@ -62,7 +62,8 @@ describe("mapas código -> campos", () => {
       const trocados: string[] = [];
       for (const nome of nomesDosCampos) {
         const [secao, chave] = nome.split(".") as [string, string];
-        if (config[secao]![chave] !== base[secao]![chave]) trocados.push(nome);
+        // Seção só da aplicação não está nos arquivos do gerar.py.
+        if (config[secao]?.[chave] !== base[secao]?.[chave]) trocados.push(nome);
       }
       const validada = validarConfig(caso.config);
       if (!validada.ok) throw new Error("config inválida");

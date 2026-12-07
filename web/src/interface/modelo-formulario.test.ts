@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { LIMITES, camposComLimite } from "../nucleo/config";
+import {
+  LIMITES,
+  LIMITES_DA_APLICACAO,
+  camposComLimite,
+  camposDaAplicacao,
+} from "../nucleo/config";
 import type { Secao } from "../nucleo/config";
 import { CONFIG_PADRAO } from "../nucleo/config-padrao";
 import { validarConfig } from "../nucleo/validacao";
@@ -75,13 +80,17 @@ describe("secoesDoFormulario()", () => {
   const secoes = secoesDoFormulario();
   const campos = secoes.flatMap((s) => s.campos);
 
-  it("14 seções e os 55 campos de LIMITES, na ordem", () => {
-    expect(secoes.length).toBe(14);
-    expect(campos.length).toBe(55);
+  it("14 seções e 55 campos de LIMITES, na ordem, e depois os só da aplicação", () => {
+    expect(camposComLimite().length).toBe(55);
+    expect(Object.keys(LIMITES).length).toBe(14);
+    expect(secoes.length).toBe(14 + Object.keys(LIMITES_DA_APLICACAO).length);
     expect(campos.map((c) => c.nome)).toEqual(
-      camposComLimite().map((c) => `${c.secao}.${c.chave}`),
+      [...camposComLimite(), ...camposDaAplicacao()].map((c) => `${c.secao}.${c.chave}`),
     );
     expect(secoes[0]!.secao).toBe("vao");
+    expect(secoes.at(-1)!.secao).toBe("gabaritos");
+    expect(secoes.at(-1)!.titulo).toBe("Gabaritos");
+    expect(campos.at(-1)!.intervalo).toBe("3 a 60 mm");
   });
 
   it("identificadores únicos e só com letras, dígitos, hífen e sublinhado", () => {
@@ -100,9 +109,13 @@ describe("secoesDoFormulario()", () => {
   });
 
   it("o limite de cada campo é o da tabela", () => {
+    const tabelas: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
+      ...LIMITES,
+      ...LIMITES_DA_APLICACAO,
+    };
     for (const c of campos) {
-      const daSecao: Readonly<Record<string, unknown>> = LIMITES[c.secao];
-      expect(c.limite).toBe(daSecao[c.chave]);
+      expect(c.limite, c.nome).toBe(tabelas[c.secao]?.[c.chave]);
+      expect(c.limite, c.nome).toBeDefined();
     }
   });
 });
@@ -145,7 +158,8 @@ describe("lerNumero() e escreverNumero()", () => {
 describe("textosDaConfig() e montarEntrada()", () => {
   it("ida e volta: a config padrão sai igual", () => {
     const textos = textosDaConfig(CONFIG_PADRAO);
-    expect(textos.size).toBe(55);
+    expect(textos.size).toBe(56);
+    expect(textos.get("gabaritos.apara_forro")).toBe("15");
     expect(textos.get("impressora.casca_mm")).toBe("1,2");
     const r = validarConfig(montarEntrada(CONFIG_PADRAO.nome, textos));
     expect(r.ok).toBe(true);
@@ -190,7 +204,11 @@ describe("textosDaConfig() e montarEntrada()", () => {
     textos.set("__proto__.poluido", "1");
     const entrada = montarEntrada("teste", textos);
     expect(Object.keys(entrada["vao"] as object)).toEqual(Object.keys(LIMITES.vao));
-    expect(Object.keys(entrada)).toEqual(["nome", ...Object.keys(LIMITES)]);
+    expect(Object.keys(entrada)).toEqual([
+      "nome",
+      ...Object.keys(LIMITES),
+      ...Object.keys(LIMITES_DA_APLICACAO),
+    ]);
     expect(({} as Record<string, unknown>)["poluido"]).toBeUndefined();
     const r = validarConfig(entrada);
     expect(r.ok).toBe(false);

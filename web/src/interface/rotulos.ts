@@ -1,4 +1,4 @@
-import type { Config, Secao } from "../nucleo/config";
+import type { Config, Secao, SecaoDaAplicacao } from "../nucleo/config";
 
 /** Unidades que a interface sabe mostrar. Vazio: grandeza sem unidade (contagem). */
 export const UNIDADES = [
@@ -188,6 +188,26 @@ export const ROTULOS: TabelaDeRotulos = {
         rotulo: "Pressão de projeto",
         unidade: "Pa",
         ajuda: "300 Pa equivalem a vento de cerca de 80 km/h.",
+      },
+    },
+  },
+};
+
+/** O mesmo para as seções só da aplicação (D50). */
+export const ROTULOS_DA_APLICACAO: {
+  readonly [S in SecaoDaAplicacao]: {
+    readonly titulo: string;
+    readonly campos: { readonly [K in keyof Config[S]]: RotuloDeCampo };
+  };
+} = {
+  gabaritos: {
+    titulo: "Gabaritos",
+    campos: {
+      apara_forro: {
+        rotulo: "Apara da borda do forro",
+        unidade: "mm",
+        ajuda:
+          "Distância da borda de fábrica ao primeiro corte, que tira a aba de pregar. Meça no seu forro.",
       },
     },
   },

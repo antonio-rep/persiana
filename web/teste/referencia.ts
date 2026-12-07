@@ -4,6 +4,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { lerStlBinario } from "../src/geometria/stl-leitura";
 import type { MalhaStl } from "../src/geometria/stl-leitura";
+import { LIMITES_DA_APLICACAO } from "../src/nucleo/config";
 
 const RAIZ_SAIDA = new URL("../../saida/", import.meta.url);
 
@@ -73,6 +74,20 @@ export function lerConfigDeReferencia(
   arquivo: Exclude<TextoDeReferencia, "gerar.py">,
 ): unknown {
   return JSON.parse(lerTextoDeReferencia(arquivo));
+}
+
+/**
+ * A configuração como a validação a devolve: o arquivo do gerar.py mais as
+ * seções só da aplicação, com os valores padrão (D50).
+ */
+export function comSecoesDaAplicacao(config: unknown): Record<string, unknown> {
+  const saida: Record<string, unknown> = { ...(config as Record<string, unknown>) };
+  for (const [secao, limites] of Object.entries(LIMITES_DA_APLICACAO)) {
+    saida[secao] = Object.fromEntries(
+      Object.entries(limites).map(([chave, limite]) => [chave, limite.padrao]),
+    );
+  }
+  return saida;
 }
 
 /** Um caso de `web/teste/referencia_calculo.json`, produzido pelo calcular() do Python. */

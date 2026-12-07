@@ -93,10 +93,24 @@ export interface Config {
   vento: {
     pressao_pa: number;
   };
+  /**
+   * Só da aplicação web: não existe no gerar.py, que ignora a seção. Opcional
+   * no arquivo; a validação preenche com o padrão (D50).
+   */
+  gabaritos: {
+    /** Distância da borda de fábrica ao primeiro corte do forro (tira a aba de pregar). */
+    apara_forro: number;
+  };
 }
 
-/** Seções numéricas da configuração (tudo menos `nome`). */
-export type Secao = Exclude<keyof Config, "nome">;
+/** Seções que só a aplicação web conhece (D50). */
+export type SecaoDaAplicacao = "gabaritos";
+
+/** Seções numéricas que o gerar.py também lê (tudo menos `nome` e as da aplicação). */
+export type Secao = Exclude<keyof Config, "nome" | SecaoDaAplicacao>;
+
+/** Qualquer seção numérica da configuração. */
+export type QualquerSecao = Secao | SecaoDaAplicacao;
 
 export interface Limite {
   /** Menor valor aceito, inclusive. */
@@ -205,10 +219,45 @@ export const LIMITES: TabelaDeLimites = {
   },
 };
 
+/** Limite de campo opcional: ausente no arquivo, vale o padrão. */
+export interface LimiteComPadrao extends Limite {
+  readonly padrao: number;
+}
+
+/**
+ * Campos que só a aplicação web tem (D50). Todos opcionais no arquivo, com
+ * valor padrão: os `config*.json` do gerar.py continuam abrindo.
+ */
+export const LIMITES_DA_APLICACAO: {
+  readonly [S in SecaoDaAplicacao]: { readonly [K in keyof Config[S]]: LimiteComPadrao };
+} = {
+  gabaritos: {
+    apara_forro: { min: 3, max: 60, padrao: 15 },
+  },
+};
+
 export interface CampoComLimite {
   secao: Secao;
   chave: string;
   limite: Limite;
+}
+
+export interface CampoDaAplicacao {
+  secao: SecaoDaAplicacao;
+  chave: string;
+  limite: LimiteComPadrao;
+}
+
+/** Todos os campos só da aplicação, na ordem da tabela. */
+export function camposDaAplicacao(): CampoDaAplicacao[] {
+  const campos: CampoDaAplicacao[] = [];
+  for (const secao of Object.keys(LIMITES_DA_APLICACAO) as SecaoDaAplicacao[]) {
+    const daSecao: Readonly<Record<string, LimiteComPadrao>> = LIMITES_DA_APLICACAO[secao];
+    for (const [chave, limite] of Object.entries(daSecao)) {
+      campos.push({ secao, chave, limite });
+    }
+  }
+  return campos;
 }
 
 /** Todos os campos numéricos, na ordem da tabela. */

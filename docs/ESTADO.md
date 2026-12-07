@@ -23,6 +23,16 @@ Arquivos: `.github/workflows/publicar.yml`, `docs/*`
 - [ ] conferir a execução do workflow e o site publicado (em subpasta)
 - [ ] marcar F0.6 em `PLANO.md`, registrar em `DECISOES.md`, commit
 
+### F4.8 Gabarito de corte do forro — EM ANDAMENTO (iniciada em 2026-12-07)
+Peça nova, sem referência no gerar.py. Critério de pronto: decisões de desenho registradas (D50); peça gerada pelo worker, estanque, cabe na mesa, distância batente-fenda igual a `lamina.largura`, nenhum objeto vivo; gabaritos separados das peças de referência nos testes; aparece na página; conferido no build com CSP.
+Arquivos: `web/src/geometria/gabarito-corte.ts` e teste, `protocolo.ts`, `pecas.ts`, `segmentos.ts`, `web/src/interface/escolha-de-peca.ts`, `docs/*`
+- [x] levantar: o que o gerar.py e a lista de peças dizem do corte (`g.tiras = regua_larg // c`; lista manda tirar macho e aba; config extra é ignorada pelo gerar.py)
+- [x] USUÁRIO: decisões de desenho (2026-12-07): duas fendas (apara + largura), riscar e virar, nervura por aviso no texto
+- [x] D50 registrada; tarefa dividida em três ciclos
+- [x] F4.8a (1853 testes): seção opcional `gabaritos` na configuração (`apara_forro`, padrão 15): tipo, `LIMITES_DA_APLICACAO`, validação com padrão, salvar e abrir, formulário e rótulos; conferir que o gerar.py aceita o arquivo salvo; commit
+- [ ] F4.8b: `gabaritoDeCorte` sobre o Manifold, com teste próprio (estanque, cabe na mesa, distâncias batente-fenda, nenhum objeto vivo); commit
+- [ ] F4.8c: lista de gabaritos à parte, protocolo, worker, página e aviso de nervura; build e navegador; `PLANO.md`; commit
+
 <!-- Modelo para usar ao iniciar um ciclo:
 
 ## Tarefa em andamento

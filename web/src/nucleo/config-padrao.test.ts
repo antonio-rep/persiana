@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { lerConfigDeReferencia } from "../../teste/referencia";
+import { comSecoesDaAplicacao, lerConfigDeReferencia } from "../../teste/referencia";
 import { CONFIG_PADRAO } from "./config-padrao";
 import { validarConfig } from "./validacao";
 
 describe("CONFIG_PADRAO", () => {
-  it("é igual a config_janela_233x144.json", () => {
-    expect(CONFIG_PADRAO).toEqual(lerConfigDeReferencia("config_janela_233x144.json"));
+  it("é igual a config_janela_233x144.json, mais as seções só da aplicação com os padrões", () => {
+    const referencia = lerConfigDeReferencia("config_janela_233x144.json");
+    expect(CONFIG_PADRAO).toEqual(comSecoesDaAplicacao(referencia));
+    const { gabaritos: _gabaritos, ...doGerarPy } = CONFIG_PADRAO;
+    expect(doGerarPy).toEqual(referencia);
   });
 
   it("passa na validação sem campo ignorado", () => {

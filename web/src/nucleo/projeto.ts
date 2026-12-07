@@ -2,8 +2,8 @@
  * Arquivo de projeto: o mesmo `config*.json` do gerar.py, com `esquema` a mais
  * na raiz. Escrita campo a campo; leitura como entrada não confiável. Ver D36.
  */
-import { LIMITES } from "./config";
-import type { Config, Secao } from "./config";
+import { LIMITES, LIMITES_DA_APLICACAO } from "./config";
+import type { Config, QualquerSecao } from "./config";
 import { lerConfigDeTexto } from "./validacao";
 import type { ResultadoValidacao } from "./validacao";
 import { VERSAO_ESQUEMA } from "./versao";
@@ -12,7 +12,8 @@ import { VERSAO_ESQUEMA } from "./versao";
 export const MAX_BYTES_PROJETO = 100_000;
 
 /**
- * Texto do arquivo de projeto. Só os campos de `LIMITES`, na ordem da tabela:
+ * Texto do arquivo de projeto. Só os campos de `LIMITES` e de
+ * `LIMITES_DA_APLICACAO`, na ordem das tabelas:
  * o que mais houver no objeto recebido não vai para o arquivo.
  */
 export function textoDoProjeto(config: Config): string {
@@ -20,10 +21,18 @@ export function textoDoProjeto(config: Config): string {
     throw new TypeError("textoDoProjeto: nome deve ser texto");
   }
   const raiz: Record<string, unknown> = { esquema: VERSAO_ESQUEMA, nome: config.nome };
-  for (const secao of Object.keys(LIMITES) as Secao[]) {
-    const origem: Readonly<Record<string, number>> = config[secao];
+  // Primeiro as seções do gerar.py, depois as só da aplicação (que ele ignora).
+  const tabelas: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
+    ...LIMITES,
+    ...LIMITES_DA_APLICACAO,
+  };
+  for (const secao of Object.keys(tabelas) as QualquerSecao[]) {
+    const origem: Readonly<Record<string, number>> | undefined = config[secao];
+    if (typeof origem !== "object" || origem === null) {
+      throw new TypeError(`textoDoProjeto: falta a seção ${secao}`);
+    }
     const valores: Record<string, number> = {};
-    for (const chave of Object.keys(LIMITES[secao])) {
+    for (const chave of Object.keys(tabelas[secao] ?? {})) {
       const valor = origem[chave];
       // JSON não tem NaN nem infinito: viraria `null` e o arquivo não abriria.
       if (typeof valor !== "number" || !Number.isFinite(valor)) {

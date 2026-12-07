@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  comSecoesDaAplicacao,
   lerConfigDeReferencia,
   lerTextoDeReferencia,
 } from "../../teste/referencia";
-import { LIMITES, camposComLimite } from "./config";
+import { LIMITES, LIMITES_DA_APLICACAO, camposComLimite, camposDaAplicacao } from "./config";
 import {
   MAX_CARACTERES_JSON,
   MAX_CARACTERES_NOME,
@@ -30,13 +31,13 @@ function resumo(r: ResultadoValidacao): string[] {
 
 describe("validarConfig: configurações de referência", () => {
   it.each(["config.json", "config_janela_233x144.json"] as const)(
-    "%s é aceita e sai igual à entrada",
+    "%s é aceita e sai igual à entrada, mais as seções só da aplicação com os padrões",
     (arquivo) => {
       const entrada = lerConfigDeReferencia(arquivo);
       const r = validarConfig(entrada);
       expect(r.ok).toBe(true);
       if (r.ok) {
-        expect(r.config).toEqual(entrada);
+        expect(r.config).toEqual(comSecoesDaAplicacao(entrada));
         expect(r.ignorados).toEqual([]);
       }
     },
@@ -60,7 +61,10 @@ describe("validarConfig: configurações de referência", () => {
     if (r.ok) {
       expect(Object.getPrototypeOf(r.config)).toBe(Object.prototype);
       expect(Object.getPrototypeOf(r.config.vao)).toBe(Object.prototype);
-      expect(Object.keys(r.config).sort()).toEqual(["nome", ...Object.keys(LIMITES)].sort());
+      expect(Object.keys(r.config).sort()).toEqual(
+        ["nome", ...Object.keys(LIMITES), ...Object.keys(LIMITES_DA_APLICACAO)].sort(),
+      );
+      expect(Object.getPrototypeOf(r.config.gabaritos)).toBe(Object.prototype);
     }
   });
 });
@@ -252,6 +256,103 @@ describe("validarConfig: raiz inválida", () => {
   });
 });
 
+describe("validarConfig: seções só da aplicação (D50)", () => {
+  const com = (gabaritos: unknown): Solto => {
+    const c = base() as Record<string, unknown>;
+    c["gabaritos"] = gabaritos;
+    return c as Solto;
+  };
+
+  it("todo campo tem padrão dentro do próprio intervalo", () => {
+    expect(camposDaAplicacao().length).toBeGreaterThan(0);
+    for (const { secao, chave, limite } of camposDaAplicacao()) {
+      expect(limite.padrao, `${secao}.${chave}`).toBeGreaterThanOrEqual(limite.min);
+      expect(limite.padrao, `${secao}.${chave}`).toBeLessThanOrEqual(limite.max);
+      expect(limite.min).toBeLessThan(limite.max);
+    }
+    // Nenhuma seção da aplicação tem nome de seção do gerar.py.
+    for (const secao of Object.keys(LIMITES_DA_APLICACAO)) {
+      expect(Object.hasOwn(LIMITES, secao), secao).toBe(false);
+    }
+  });
+
+  it("seção ausente ou vazia: vale o padrão, sem erro e sem ignorado", () => {
+    for (const entrada of [base(), com({})]) {
+      const r = validarConfig(entrada);
+      expect(r.ok).toBe(true);
+      if (r.ok) {
+        expect(r.config.gabaritos).toEqual({ apara_forro: 15 });
+        expect(r.ignorados).toEqual([]);
+      }
+    }
+  });
+
+  it("valor presente é usado, nos limites inclusive", () => {
+    for (const valor of [3, 15, 22.5, 60]) {
+      const r = validarConfig(com({ apara_forro: valor }));
+      expect(r.ok, String(valor)).toBe(true);
+      if (r.ok) expect(r.config.gabaritos.apara_forro).toBe(valor);
+    }
+  });
+
+  it("valor presente e ruim é erro, não vira padrão em silêncio", () => {
+    expect(resumo(validarConfig(com({ apara_forro: 2.9 })))).toEqual([
+      "fora_do_intervalo:gabaritos.apara_forro",
+    ]);
+    expect(resumo(validarConfig(com({ apara_forro: 61 })))).toEqual([
+      "fora_do_intervalo:gabaritos.apara_forro",
+    ]);
+    for (const ruim of ["15", null, Number.NaN, Number.POSITIVE_INFINITY, [15], {}, true, ""]) {
+      expect(resumo(validarConfig(com({ apara_forro: ruim }))), JSON.stringify(ruim)).toEqual([
+        "nao_numero:gabaritos.apara_forro",
+      ]);
+    }
+  });
+
+  it("seção presente que não é objeto é erro", () => {
+    for (const ruim of [null, 15, "x", [], [{ apara_forro: 15 }], true]) {
+      expect(resumo(validarConfig(com(ruim))), JSON.stringify(ruim)).toEqual([
+        "nao_numero:gabaritos.apara_forro",
+      ]);
+    }
+  });
+
+  it("chave desconhecida na seção é ignorada e listada", () => {
+    const r = validarConfig(com({ apara_forro: 20, outra: 1 }));
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.ignorados).toEqual(["gabaritos.outra"]);
+      expect(r.config.gabaritos).toEqual({ apara_forro: 20 });
+    }
+  });
+
+  it("valor herdado do protótipo não conta: vale o padrão", () => {
+    const herdado: unknown = Object.create({ apara_forro: 40 });
+    // Objeto com protótipo que não é o comum: não é objeto simples, é erro.
+    expect(resumo(validarConfig(com(herdado)))).toEqual(["nao_numero:gabaritos.apara_forro"]);
+    const texto = JSON.stringify(base()).replace(
+      /}$/,
+      ',"gabaritos":{"__proto__":{"apara_forro":40}}}',
+    );
+    const r = lerConfigDeTexto(texto);
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.config.gabaritos.apara_forro).toBe(15);
+      expect(r.ignorados).toEqual(["gabaritos.__proto__"]);
+    }
+  });
+
+  it("a saída é cópia: mexer nela não altera a entrada", () => {
+    const entrada = com({ apara_forro: 20 });
+    const r = validarConfig(entrada);
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      r.config.gabaritos.apara_forro = 50;
+      expect((entrada["gabaritos"] as Record<string, unknown>)["apara_forro"]).toBe(20);
+    }
+  });
+});
+
 describe("validarConfig: entradas hostis", () => {
   it("chaves desconhecidas são ignoradas, listadas e não chegam à saída", () => {
     const c = base() as Record<string, unknown>;
@@ -320,7 +421,7 @@ describe("lerConfigDeTexto", () => {
     (arquivo) => {
       const r = lerConfigDeTexto(lerTextoDeReferencia(arquivo));
       expect(r.ok).toBe(true);
-      if (r.ok) expect(r.config).toEqual(lerConfigDeReferencia(arquivo));
+      if (r.ok) expect(r.config).toEqual(comSecoesDaAplicacao(lerConfigDeReferencia(arquivo)));
     },
   );
 

@@ -88,5 +88,9 @@ export const CONFIG_PADRAO: Config = {
   },
   "vento": {
     "pressao_pa": 300
+  },
+  // Só da aplicação: não está no arquivo de referência (D50).
+  "gabaritos": {
+    "apara_forro": 15
   }
 };

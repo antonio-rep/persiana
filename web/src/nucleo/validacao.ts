@@ -1,5 +1,5 @@
-import { LIMITES } from "./config";
-import type { Config, Limite, Secao } from "./config";
+import { LIMITES, LIMITES_DA_APLICACAO } from "./config";
+import type { Config, Limite, LimiteComPadrao, Secao, SecaoDaAplicacao } from "./config";
 import { VERSAO_ESQUEMA, esquemaSuportado } from "./versao";
 
 export type CodigoDeErro =
@@ -174,8 +174,55 @@ export function validarConfig(entrada: unknown): ResultadoValidacao {
     secoes[secao] = limpa;
   }
 
+  // Seções só da aplicação (D50): ausentes no arquivo, valem os padrões; o
+  // que vier é conferido como qualquer outro campo.
+  for (const secao of Object.keys(LIMITES_DA_APLICACAO) as SecaoDaAplicacao[]) {
+    const limites: Readonly<Record<string, LimiteComPadrao>> = LIMITES_DA_APLICACAO[secao];
+    const presente = Object.hasOwn(entrada, secao);
+    const bruto: unknown = presente ? entrada[secao] : undefined;
+    const valores = ehObjetoSimples(bruto) ? bruto : undefined;
+    const limpa: Record<string, number> = Object.create(null);
+
+    for (const [chave, limite] of Object.entries(limites)) {
+      const nome = `${secao}.${chave}`;
+      if (!presente) {
+        limpa[chave] = limite.padrao;
+        continue;
+      }
+      if (valores === undefined) {
+        // Seção presente que não é objeto: não dá para saber o que se quis.
+        erros.push({ codigo: "nao_numero", campo: nome, mensagem: `${nome} deve ser um número.` });
+        continue;
+      }
+      if (!Object.hasOwn(valores, chave)) {
+        limpa[chave] = limite.padrao;
+        continue;
+      }
+      const resultado = validarCampo(nome, valores, chave, limite);
+      if (typeof resultado === "number") {
+        limpa[chave] = resultado;
+      } else {
+        erros.push(resultado);
+      }
+    }
+
+    if (valores !== undefined) {
+      for (const chave of Object.keys(valores)) {
+        if (!Object.hasOwn(limites, chave)) {
+          ignorados.push(`${secao}.${chave}`);
+        }
+      }
+    }
+    secoes[secao] = limpa;
+  }
+
   for (const chave of Object.keys(entrada)) {
-    if (chave !== "nome" && chave !== "esquema" && !Object.hasOwn(LIMITES, chave)) {
+    if (
+      chave !== "nome" &&
+      chave !== "esquema" &&
+      !Object.hasOwn(LIMITES, chave) &&
+      !Object.hasOwn(LIMITES_DA_APLICACAO, chave)
+    ) {
       ignorados.push(chave);
     }
   }
@@ -196,7 +243,7 @@ export function validarConfig(entrada: unknown): ResultadoValidacao {
   // Todos os campos foram conferidos acima; a cópia abaixo devolve objetos
   // comuns, com exatamente as chaves de `Config`.
   const config = { nome } as Record<string, unknown>;
-  for (const secao of Object.keys(LIMITES)) {
+  for (const secao of [...Object.keys(LIMITES), ...Object.keys(LIMITES_DA_APLICACAO)]) {
     config[secao] = { ...secoes[secao] };
   }
   return { ok: true, config: config as unknown as Config, ignorados };

@@ -3,10 +3,10 @@
  * campos existem, como um número é lido e escrito, e como os textos digitados
  * viram a entrada de `validarConfig`. Ver D32.
  */
-import { LIMITES } from "../nucleo/config";
-import type { Config, Limite, Secao } from "../nucleo/config";
+import { LIMITES, LIMITES_DA_APLICACAO } from "../nucleo/config";
+import type { Config, Limite, QualquerSecao } from "../nucleo/config";
 import { MAX_CARACTERES_NOME } from "../nucleo/validacao";
-import { ROTULOS } from "./rotulos";
+import { ROTULOS, ROTULOS_DA_APLICACAO } from "./rotulos";
 import type { RotuloDeCampo, Unidade } from "./rotulos";
 
 export interface CampoDoFormulario {
@@ -14,7 +14,7 @@ export interface CampoDoFormulario {
   readonly nome: string;
   /** Identificador do elemento na página. */
   readonly id: string;
-  readonly secao: Secao;
+  readonly secao: QualquerSecao;
   readonly chave: string;
   readonly rotulo: string;
   readonly unidade: Unidade;
@@ -25,7 +25,7 @@ export interface CampoDoFormulario {
 }
 
 export interface SecaoDoFormulario {
-  readonly secao: Secao;
+  readonly secao: QualquerSecao;
   readonly id: string;
   readonly titulo: string;
   readonly campos: readonly CampoDoFormulario[];
@@ -60,11 +60,22 @@ function intervalo(limite: Limite, unidade: Unidade): string {
   return limite.inteiro === true ? `${comUnidade}, inteiro` : comUnidade;
 }
 
-/** Seções e campos na ordem de `LIMITES`. */
+/** Seções e campos na ordem de `LIMITES`, e depois as só da aplicação. */
 export function secoesDoFormulario(): SecaoDoFormulario[] {
-  return (Object.keys(LIMITES) as Secao[]).map((secao) => {
-    const limites: Readonly<Record<string, Limite>> = LIMITES[secao];
-    const rotulos: Readonly<Record<string, RotuloDeCampo>> = ROTULOS[secao].campos;
+  const tabelas: Readonly<Record<string, Readonly<Record<string, Limite>>>> = {
+    ...LIMITES,
+    ...LIMITES_DA_APLICACAO,
+  };
+  const textos: Readonly<
+    Record<string, { titulo: string; campos: Readonly<Record<string, RotuloDeCampo>> }>
+  > = { ...ROTULOS, ...ROTULOS_DA_APLICACAO };
+  return (Object.keys(tabelas) as QualquerSecao[]).map((secao) => {
+    const limites = tabelas[secao];
+    const daSecao = textos[secao];
+    if (limites === undefined || daSecao === undefined) {
+      throw new Error(`seção sem limites ou sem rótulos: ${secao}`);
+    }
+    const rotulos = daSecao.campos;
     const campos = Object.entries(limites).map(([chave, limite]): CampoDoFormulario => {
       const r = rotulos[chave];
       if (r === undefined) throw new Error(`campo sem rótulo: ${secao}.${chave}`);
@@ -80,7 +91,7 @@ export function secoesDoFormulario(): SecaoDoFormulario[] {
         intervalo: intervalo(limite, r.unidade),
       };
     });
-    return { secao, id: `secao-${secao}`, titulo: ROTULOS[secao].titulo, campos };
+    return { secao, id: `secao-${secao}`, titulo: daSecao.titulo, campos };
   });
 }
 
