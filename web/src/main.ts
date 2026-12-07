@@ -48,6 +48,7 @@ import { criarPainelDeResumo } from "./interface/painel-resumo";
 import { criarListaDeProblemas } from "./interface/problemas";
 import { resumoDe } from "./interface/resumo";
 import { calcular } from "./nucleo/calcular";
+import { registrarServiceWorker } from "./offline/registrar";
 import type { Geometria } from "./nucleo/calcular";
 import { CONFIG_PADRAO } from "./nucleo/config-padrao";
 import type { Config } from "./nucleo/config";
@@ -585,3 +586,11 @@ if (guardado.estado === "ok") {
 }
 
 aplicar(formulario.entrada());
+
+// Offline (D61): depois de a página carregar, para não disputar a rede com ela.
+window.addEventListener("load", () => {
+  void registrarServiceWorker(
+    import.meta.env.PROD,
+    "serviceWorker" in navigator ? navigator.serviceWorker : undefined,
+  );
+});

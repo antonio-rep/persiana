@@ -160,3 +160,9 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 ### P28 — Celular de verdade não testado (F6.2, 2026-12-07)
 - A F6.2 foi medida no painel do navegador do computador, com a tela emulada a 375 x 812. Não testado: aparelho real, Safari do iPhone e Chrome do Android, teclado virtual sobre os campos, rotação, girar o 3D com o dedo (e rolar a página ao lado dele), tempo de gerar as peças e de montar o zip, download do zip no celular.
 - Conferir (usuário), depois de publicar (F0.6): abrir o endereço do GitHub Pages no celular e passar por esses pontos.
+
+### P29 — Offline: o que só o endereço publicado e outros navegadores confirmam (F6.3, 2026-12-07)
+- Conferido só no Chromium do painel, em `localhost:4173`, na raiz. Não conferido: a troca de versão de verdade (publicar um build novo com abas da versão antiga abertas e ver a nova assumir depois de fechá-las); o GitHub Pages em subpasta (`usuario.github.io/persiana-3d/`: escopo, caminhos relativos, redirecionamento de `/persiana-3d` para `/persiana-3d/`); Firefox e Safari; celular.
+- O desligamento de emergência (um `sw.js` que se desregistra e apaga os caches `persiana-3d:`) está descrito na D61 e não está escrito.
+- A página não avisa que já funciona sem internet nem que há versão nova esperando.
+- Conferir (usuário), depois de publicar (F0.6): abrir o endereço, recarregar uma vez, pôr o aparelho em modo avião e recarregar; a página deve abrir e gerar peça.
