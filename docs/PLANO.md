@@ -58,7 +58,7 @@ Depende do protótipo físico (ver `PENDENCIAS.md`, P3).
 - [x] F4.1 Primitivas (prisma, cilindro, revolução, oblongo) sobre Manifold, com liberação de memória (2026-12-07)
 - [x] F4.2 Ponteira (2026-12-07)
 - [x] F4.3 Passador (inclui `faixa_rasgo`) (2026-12-07)
-- [ ] F4.4 Roldana, tambor, sapata, cunho
+- [x] F4.4 Roldana, tambor, sapata, cunho (2026-12-07)
 - [ ] F4.5 Suporte da guia
 - [ ] F4.6 Travessa (pontas, estações, orelhas) e emenda
 - [ ] F4.7 Teste por peça: estanque; volume e caixa envolvente dentro de tolerância do STL do Blender

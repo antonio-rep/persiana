@@ -4,6 +4,7 @@ import { hashDoGerarPy, lerReferenciaDePecas } from "../../teste/referencia";
 import { carregarManifold } from "./manifold";
 import { solidoDaPeca } from "./pecas";
 import { PECAS } from "./protocolo";
+import type { NomePeca } from "./protocolo";
 
 /**
  * Cada peça da aplicação contra a mesma peça construída pelo Blender com o
@@ -11,6 +12,20 @@ import { PECAS } from "./protocolo";
  */
 
 const REFERENCIA = lerReferenciaDePecas();
+
+/**
+ * Quantas formas distintas de cada peça a referência tem de trazer. Roldana e
+ * cunho não dependem da configuração; a sapata só muda com o parafuso de
+ * pressão (D46).
+ */
+const FORMAS_MINIMAS: Readonly<Record<NomePeca, number>> = {
+  ponteira: 5,
+  passador: 5,
+  tambor: 5,
+  roldana: 1,
+  sapata: 2,
+  cunho: 1,
+};
 
 describe("referência de peças", () => {
   it("foi gerada com o gerar.py atual", () => {
@@ -25,10 +40,10 @@ describe("referência de peças", () => {
     expect(nomes.length).toBeGreaterThanOrEqual(19);
   });
 
-  it.each(PECAS)("%s: as variações produzem peças diferentes entre si", (peca) => {
+  it.each(PECAS)("%s: as variações cobrem as formas que a peça pode ter", (peca) => {
     const volumes = new Set(REFERENCIA.variacoes.map((v) => v.pecas[peca]?.volume));
     expect(volumes.has(undefined)).toBe(false);
-    expect(volumes.size).toBeGreaterThanOrEqual(5);
+    expect(volumes.size).toBeGreaterThanOrEqual(FORMAS_MINIMAS[peca]);
   });
 
   it.each(PECAS)("%s: o Blender fechou a malha em todas as variações", (peca) => {

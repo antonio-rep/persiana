@@ -10,6 +10,10 @@ import type { NomePeca } from "../geometria/protocolo";
 export const ROTULO_DA_PECA: Readonly<Record<NomePeca, string>> = {
   ponteira: "Ponteira",
   passador: "Passador",
+  tambor: "Tambor",
+  roldana: "Roldana",
+  sapata: "Sapata",
+  cunho: "Cunho",
 };
 
 /** Peça com que a página abre. */

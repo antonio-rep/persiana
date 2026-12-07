@@ -1,10 +1,14 @@
 import type { Manifold, ManifoldToplevel } from "manifold-3d";
 import type { Geometria } from "../nucleo/calcular";
+import { cunho } from "./cunho";
 import { extrairMalha } from "./malha";
 import type { MalhaIndexada } from "./malha";
 import { camposDoPassador, passador } from "./passador";
 import { medidasDaPonteira, ponteira } from "./ponteira";
 import type { NomePeca } from "./protocolo";
+import { camposDaRoldana, roldana } from "./roldana";
+import { camposDaSapata, sapata } from "./sapata";
+import { camposDoTambor, tambor } from "./tambor";
 
 export interface PecaGerada extends MalhaIndexada {
   /** mm³ */
@@ -18,6 +22,14 @@ function construirPeca(m: ManifoldToplevel, peca: NomePeca, g: Geometria): Manif
       return ponteira(m, medidasDaPonteira(g));
     case "passador":
       return passador(m, camposDoPassador(g));
+    case "tambor":
+      return tambor(m, camposDoTambor(g));
+    case "roldana":
+      return roldana(m, camposDaRoldana(g));
+    case "sapata":
+      return sapata(m, camposDaSapata(g));
+    case "cunho":
+      return cunho(m);
   }
 }
 
