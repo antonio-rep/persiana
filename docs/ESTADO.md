@@ -31,7 +31,7 @@ Dividida em três ciclos (D48), um commit cada:
 Arquivos: `web/src/geometria/{segmentos,travessa,emenda}.ts` e testes, `pecas.ts`, `protocolo.ts`, `worker.ts`, `web/src/interface/{escolha-de-peca,diagnostico}.ts`, `web/src/main.ts`, `web/teste/*`, `docs/*`
 - [x] decisão D48
 - [x] F4.6a: `segmentosDaTravessa`, `orelhasDoSegmento`, `pecasDaConfiguracao`; testes contra a referência; recusa da orelha (varredura, diagnóstico); commit (1588 testes)
-- [ ] F4.6b: `travessa`, `emendaDaTravessa`; testes contra Blender e STL; P19; commit
+- [x] F4.6b: `travessa`, `emendaDaTravessa`; testes contra Blender e STL; P19; limpeza de malha (`limparMalha`, `malhaParaImprimir`); commit (1752 testes)
 - [ ] F4.6c: protocolo com `segmento`, worker, escolha de peça; build e navegador; `PLANO.md`; commit
 
 <!-- Modelo para usar ao iniciar um ciclo:

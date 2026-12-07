@@ -1,6 +1,12 @@
 // Só para testes: compara um sólido do Manifold com o STL que o gerar.py gravou.
 import type { Manifold } from "manifold-3d";
-import { emTriangulos, extrairMalha, malhaValida } from "../src/geometria/malha";
+import {
+  emTriangulos,
+  extrairMalha,
+  limparMalha,
+  malhaFechada,
+  malhaValida,
+} from "../src/geometria/malha";
 import {
   areaDaMalha,
   arestasAbertas,
@@ -53,7 +59,8 @@ export interface Diferenca {
  * como o `gravar_stl` do gerar.py grava.
  */
 export function compararComStl(solido: Manifold, referencia: MalhaStl): Diferenca {
-  const malha = extrairMalha(solido);
+  // A mesma malha que a aplicação entrega: soldada e sem abas de área zero.
+  const malha = limparMalha(extrairMalha(solido));
   const defeitos: string[] = [];
   if (!malhaValida(malha)) {
     defeitos.push("malha com índice ou coordenada inválida");
@@ -72,6 +79,7 @@ export function compararComStl(solido: Manifold, referencia: MalhaStl): Diferenc
   if (tri.length === 0) defeitos.push("malha vazia");
   const abertas = arestasAbertas(tri);
   if (abertas !== 0) defeitos.push(`${abertas} arestas abertas`);
+  if (!malhaFechada(malha)) defeitos.push("malha não fechada ou mal orientada");
 
   const volumeDaReferencia = volumeDaMalha(referencia.posicoes);
   const areaDaReferencia = areaDaMalha(referencia.posicoes);
@@ -118,7 +126,8 @@ export function compararComMedidas(
   solido: Manifold,
   referencia: { volume: number; area: number; min: number[]; max: number[] },
 ): DiferencaDeMedidas {
-  const malha = extrairMalha(solido);
+  // A mesma malha que a aplicação entrega: soldada e sem abas de área zero.
+  const malha = limparMalha(extrairMalha(solido));
   const defeitos: string[] = [];
   if (!malhaValida(malha) || malha.indices.length === 0) {
     defeitos.push("malha vazia ou com índice ou coordenada inválida");
@@ -127,6 +136,7 @@ export function compararComMedidas(
   const tri = emTriangulos(malha);
   const abertas = arestasAbertas(tri);
   if (abertas !== 0) defeitos.push(`${abertas} arestas abertas`);
+  if (!malhaFechada(malha)) defeitos.push("malha não fechada ou mal orientada");
   const c = caixaDaMalha(malha.posicoes);
   let caixa = 0;
   for (let eixo = 0; eixo < 3; eixo++) {

@@ -102,3 +102,4 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 - Causa não investigada. Suspeita: booleana do Blender com faces coplanares ou quase tangentes num dos cortes da travessa. Investigar na F4.6, com a peça portada para o Manifold ao lado.
 - Efeito na aplicação web: nenhum até a F4.6. Lá, essas 5 peças não servem de referência de medida (o teste exige malha fechada no Blender antes de comparar); as outras variações e os STL de `saida/` servem.
 - O gerar.py não foi alterado (referência congelada; mudar só a pedido do usuário).
+- F4.6b (2026-12-07): portada para o Manifold, a travessa fecha nesses 5 casos e difere em volume da peça aberta do Blender em menos de 1e-3 relativo. O defeito é do lado do Blender; a causa lá continua sem investigar. Na aplicação apareceu outro artefato, de outra natureza (aba de área zero nas pontas), resolvido na extração da malha (D48).
