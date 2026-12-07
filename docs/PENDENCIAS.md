@@ -110,3 +110,9 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 - A aplicação não sabe onde ficam as nervuras do forro: se uma linha de corte cair sobre nervura, o estilete não passa. Hoje é aviso na página; o usuário confere no forro e ajusta a apara ou `lamina.largura`.
 - A soma da apara com as tiras não é conferida contra a largura real da régua (a largura nominal de 200 mm não inclui macho nem aba, e o perfil real não está na configuração).
 - Para fechar: imprimir o gabarito, cortar uma régua (riscar, virar, riscar), medir as tiras. Se a lâmina não entrar ou folgar, a largura da fenda vira campo ou muda a constante.
+
+### P21 — Gabarito de passo dos cordões: medidas estimadas, sem teste físico (F4.9, 2026-12-07)
+- Estimativas da D51: pente de 5 mm de espessura, lombada de 8 mm, dentes entrando `passador.orelha` + 4 mm, folga do assento igual a `folgas.encaixe`. Decididas sem consulta ao usuário (ele pediu para seguir sem perguntas); rever se ele preferir outra forma.
+- O pente não tem batente ao longo da lâmina: depende de o montador encostá-lo ao lado da fenda do cordão sem cobri-la.
+- Não se sabe se o anel do passador aguenta o pente encaixado enquanto a cola do cordão cura, nem se a folga do assento deixa a lâmina cair de lado.
+- Para fechar: imprimir dois pentes e montar três ou quatro lâminas; medir o passo real e a soma.

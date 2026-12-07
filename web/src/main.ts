@@ -20,7 +20,7 @@ import {
   textoDoGuardadoInvalido,
 } from "./interface/avisos-de-projeto";
 import { criarControleDePose } from "./interface/controle-de-pose";
-import { diagnosticar, textoDasNervuras } from "./interface/diagnostico";
+import { diagnosticar, lembreteDaPeca } from "./interface/diagnostico";
 import {
   PECA_INICIAL,
   criarEscolhaDePeca,
@@ -85,6 +85,7 @@ seletor.tabIndex = -1;
 seletor.setAttribute("aria-hidden", "true");
 /** Configuração válida da tela, para pedir outra peça sem mexer no formulário. */
 let configDaPeca: Config | undefined;
+let gDaPeca: Geometria | undefined;
 const escolhaDePeca = criarEscolhaDePeca(() => {
   if (configDaPeca !== undefined) pedirPeca(configDaPeca);
 });
@@ -274,11 +275,12 @@ worker.addEventListener("message", (evento: MessageEvent<unknown>) => {
   const pedida = pecaPedida(resposta.peca, resposta.segmento);
   pecaAtual = { pedida, malha };
   botaoStl.disabled = false;
-  // A resposta é do pedido mais recente, feito com `configDaPeca`.
-  const lembrete =
-    pedida.peca === "gabarito_corte" && configDaPeca !== undefined
-      ? ` ${textoDasNervuras(configDaPeca.gabaritos.apara_forro, configDaPeca.lamina.largura)}`
+  // A resposta é do pedido mais recente, feito com `configDaPeca` e `gDaPeca`.
+  const texto =
+    configDaPeca !== undefined && gDaPeca !== undefined
+      ? lembreteDaPeca(pedida.peca, configDaPeca, gDaPeca)
       : "";
+  const lembrete = texto === "" ? "" : ` ${texto}`;
   avisar(
     `${rotuloDaPedida(pedida)}: ${(resposta.volume / 1000).toFixed(2).replace(".", ",")} cm³, ` +
       `${resposta.indices.length / 3} triângulos, ` +
@@ -315,6 +317,7 @@ function aplicar(entrada: Record<string, unknown>): Diagnostico {
     idDoPedido += 1;
     invalidarPeca();
     configDaPeca = undefined;
+    gDaPeca = undefined;
     pararAnimacao();
     montagemAtual = undefined;
     // Montagem ou peça de outra configuração ao lado do formulário induz a erro (D38).
@@ -343,6 +346,7 @@ function aplicar(entrada: Record<string, unknown>): Diagnostico {
   }
   desenharMontagem();
   configDaPeca = diagnostico.config;
+  gDaPeca = diagnostico.g;
   // As travessas e a emenda dependem da configuração: a lista acompanha.
   escolhaDePeca.oferecer(
     [

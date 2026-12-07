@@ -116,6 +116,96 @@ export function medidasDoGabaritoDeCorte(
   };
 }
 
+/** Espessura do pente de passo (altura de impressão), mm. */
+export const ESPESSURA_DO_PENTE = 5;
+/** Largura da lombada do pente, mm. */
+export const LOMBADA_DO_PENTE = 8;
+/** Quanto o dente entra além da orelha do passador, mm. */
+export const DENTE_ALEM_DA_ORELHA = 4;
+/** Pente antes do primeiro assento e depois do último, mm. */
+export const PONTA_DO_PENTE = 4;
+/** Menor dente aceito entre dois assentos, mm. */
+export const DENTE_MINIMO = 2;
+
+/** Campos de `g` que o gabarito de passo usa, com os nomes do gerar.py. */
+export type CamposDoGabaritoDePasso = Pick<
+  Geometria,
+  "passo" | "tp" | "folga" | "orelha" | "lmax"
+>;
+
+export function camposDoGabaritoDePasso(g: CamposDoGabaritoDePasso): CamposDoGabaritoDePasso {
+  return { passo: g.passo, tp: g.tp, folga: g.folga, orelha: g.orelha, lmax: g.lmax };
+}
+
+export interface MedidasDoGabaritoDePasso {
+  /** Quantas lâminas o pente segura de uma vez. */
+  readonly assentos: number;
+  /** Ao longo da pilha de lâminas (X), mm. */
+  readonly comprimento: number;
+  /** Lombada mais dente (Y), mm. */
+  readonly largura: number;
+  /** Abertura de cada assento ao longo da pilha: anel do passador mais folga, mm. */
+  readonly assento: number;
+  /** Dente entre dois assentos, mm. */
+  readonly dente: number;
+  /** Quanto o dente sai da lombada, mm. */
+  readonly profundidade: number;
+  /** Início (X) de cada assento, mm. Vizinhos ficam a `passo` um do outro. */
+  readonly inicios: readonly number[];
+}
+
+export type ResultadoDoGabaritoDePasso =
+  | { readonly ok: true; readonly medidas: MedidasDoGabaritoDePasso }
+  | { readonly ok: false; readonly motivo: string };
+
+/**
+ * Medidas do pente que segura lâminas vizinhas a `passo` uma da outra, ou o
+ * motivo de não dar para fazê-lo. Lança se algum campo não for número finito e
+ * positivo.
+ */
+export function medidasDoGabaritoDePasso(
+  campos: CamposDoGabaritoDePasso,
+): ResultadoDoGabaritoDePasso {
+  for (const nome of ["passo", "tp", "folga", "orelha", "lmax"] as const) {
+    const valor = campos[nome];
+    if (typeof valor !== "number" || !Number.isFinite(valor) || valor <= 0) {
+      throw new Error(`gabarito de passo: ${nome} deve ser um número positivo`);
+    }
+  }
+  const { passo, tp, folga, orelha, lmax } = campos;
+  const assento = tp + 2 * folga;
+  const dente = passo - assento;
+  if (dente < DENTE_MINIMO) {
+    return { ok: false, motivo: "as lâminas ficam juntas demais para o dente do gabarito de passo" };
+  }
+  const livre = lmax - 2 * PONTA_DO_PENTE - assento;
+  const assentos = livre < 0 ? 0 : Math.floor(livre / passo) + 1;
+  if (assentos < 2) {
+    return {
+      ok: false,
+      motivo:
+        "o passo entre lâminas é grande demais para um gabarito de passo com dois assentos no comprimento máximo de peça da impressora",
+    };
+  }
+  const inicios = Array.from({ length: assentos }, (_, i) => PONTA_DO_PENTE + i * passo);
+  const profundidade = orelha + DENTE_ALEM_DA_ORELHA;
+  return {
+    ok: true,
+    medidas: {
+      assentos,
+      comprimento: (assentos - 1) * passo + assento + 2 * PONTA_DO_PENTE,
+      largura: LOMBADA_DO_PENTE + profundidade,
+      assento,
+      dente,
+      profundidade,
+      inicios,
+    },
+  };
+}
+
+/** Campos de `g` que os gabaritos usam. */
+export type CamposDosGabaritos = Pick<Geometria, "c" | "t" | "lmax"> & CamposDoGabaritoDePasso;
+
 /** Gabarito que a configuração não permite fazer, e por quê. */
 export interface GabaritoRecusado {
   readonly arquivo: NomeGabarito;
@@ -123,11 +213,11 @@ export interface GabaritoRecusado {
 }
 
 /**
- * Gabaritos de uma configuração: os que dá para imprimir (um de cada) e os
+ * Gabaritos de uma configuração: os que dá para imprimir, com a quantidade, e os
  * que não dá, com o motivo. Gabarito recusado não impede o resto do projeto.
  */
 export function gabaritosDaConfiguracao(
-  g: Pick<Geometria, "c" | "t" | "lmax">,
+  g: CamposDosGabaritos,
   gabaritos: Config["gabaritos"],
 ): { pecas: PecaDaLista[]; recusados: GabaritoRecusado[] } {
   const pecas: PecaDaLista[] = [];
@@ -137,6 +227,13 @@ export function gabaritosDaConfiguracao(
     pecas.push({ arquivo: "gabarito_corte", quantidade: 1 });
   } else {
     recusados.push({ arquivo: "gabarito_corte", motivo: corte.motivo });
+  }
+  const passo = medidasDoGabaritoDePasso(camposDoGabaritoDePasso(g));
+  if (passo.ok) {
+    // Um pente em cada borda da lâmina (D51).
+    pecas.push({ arquivo: "gabarito_passo", quantidade: 2 });
+  } else {
+    recusados.push({ arquivo: "gabarito_passo", motivo: passo.motivo });
   }
   return { pecas, recusados };
 }

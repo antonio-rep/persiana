@@ -4,6 +4,8 @@
  * envolvidos). Sem DOM. Ver D33.
  */
 import { gabaritosDaConfiguracao } from "../geometria/gabaritos";
+import type { CamposDosGabaritos } from "../geometria/gabaritos";
+import type { NomeGabarito, NomePeca } from "../geometria/protocolo";
 import { rasgosDoPassador } from "../geometria/rasgos";
 import { segmentoSemOrelha } from "../geometria/segmentos";
 import { calcular } from "../nucleo/calcular";
@@ -103,7 +105,6 @@ export function recusaDePeca(g: Geometria): { texto: string; campos: readonly st
   return undefined;
 }
 
-/** Nome do campo de texto `nome` nos mapas deste módulo. */
 /** Campos que decidem se o gabarito de corte do forro sai (D50). */
 export const CAMPOS_DO_GABARITO_DE_CORTE: readonly string[] = [
   "gabaritos.apara_forro",
@@ -112,8 +113,51 @@ export const CAMPOS_DO_GABARITO_DE_CORTE: readonly string[] = [
   "impressora.comprimento_max_peca",
 ];
 
-export function textoDoGabaritoRecusado(motivo: string): string {
-  return `O gabarito de corte do forro não será gerado: ${motivo}.`;
+/** Campos que decidem se o gabarito de passo dos cordões sai (D51). */
+export const CAMPOS_DO_GABARITO_DE_PASSO: readonly string[] = [
+  "impressora.comprimento_max_peca",
+  "lamina.espessura",
+  "ponteira.parede",
+  "folgas.encaixe",
+];
+
+const GABARITO_NO_TEXTO: Readonly<Record<NomeGabarito, { nome: string; campos: readonly string[] }>> = {
+  gabarito_corte: { nome: "gabarito de corte do forro", campos: CAMPOS_DO_GABARITO_DE_CORTE },
+  gabarito_passo: { nome: "gabarito de passo dos cordões", campos: CAMPOS_DO_GABARITO_DE_PASSO },
+};
+
+export function textoDoGabaritoRecusado(gabarito: NomeGabarito, motivo: string): string {
+  return `O ${GABARITO_NO_TEXTO[gabarito].nome} não será gerado: ${motivo}.`;
+}
+
+/**
+ * Lembrete mostrado com o gabarito de passo: quantos imprimir, onde encaixar
+ * e a medida de conferência que segura o erro acumulado (D51).
+ */
+export function textoDoPente(g: Pick<Geometria, "n" | "passo">): string {
+  const total = (g.n * g.passo).toFixed(0);
+  return (
+    "Imprima 2, um para cada borda da lâmina. Encaixe no anel do passador ao lado da fenda do " +
+    "cordão, sem cobri-la; a cada reposição, o primeiro assento vai na última lâmina já colada. " +
+    `Confira com trena: da primeira à última lâmina são ${total} mm ` +
+    `(${g.n} passos de ${escreverNumero(Number(g.passo.toFixed(1)))} mm).`
+  );
+}
+
+/** Lembrete de uso da peça mostrada; vazio para as peças que não têm. */
+export function lembreteDaPeca(
+  peca: NomePeca,
+  config: Config,
+  g: Pick<Geometria, "n" | "passo">,
+): string {
+  switch (peca) {
+    case "gabarito_corte":
+      return textoDasNervuras(config.gabaritos.apara_forro, config.lamina.largura);
+    case "gabarito_passo":
+      return textoDoPente(g);
+    default:
+      return "";
+  }
 }
 
 /**
@@ -134,16 +178,17 @@ export function textoDasNervuras(apara: number, largura: number): string {
  * pequena), então este aviso é defesa; ver D50.
  */
 export function avisosDosGabaritos(
-  g: Pick<Geometria, "c" | "t" | "lmax">,
+  g: CamposDosGabaritos,
   gabaritos: Config["gabaritos"],
 ): Problema[] {
   return gabaritosDaConfiguracao(g, gabaritos).recusados.map((recusado) => ({
     tipo: "aviso",
-    texto: textoDoGabaritoRecusado(recusado.motivo),
-    campos: CAMPOS_DO_GABARITO_DE_CORTE,
+    texto: textoDoGabaritoRecusado(recusado.arquivo, recusado.motivo),
+    campos: GABARITO_NO_TEXTO[recusado.arquivo].campos,
   }));
 }
 
+/** Nome do campo de texto `nome` nos mapas deste módulo. */
 export const CAMPO_NOME = "nome";
 
 export interface Problema {

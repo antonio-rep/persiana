@@ -178,6 +178,19 @@ describe("travessa e emenda pelo pedido", () => {
     ).toThrow(/não cabe/);
   });
 
+  it("gabarito de passo: sai só da geometria, sem segmento, e segue o passo", async () => {
+    const m = await carregarManifold();
+    const g = geometriaPadrao();
+    expect(() => gerarPeca(m, "gabarito_passo", g, 1)).toThrow(/não tem segmento/);
+    // Não usa a seção gabaritos: com ela ou sem ela, a mesma peça.
+    const sem = gerarPeca(m, "gabarito_passo", g);
+    const com = gerarPeca(m, "gabarito_passo", g, undefined, GABARITOS_PADRAO);
+    expect(Array.from(com.posicoes)).toEqual(Array.from(sem.posicoes));
+    const outro = gerarPeca(m, "gabarito_passo", { ...g, passo: g.passo + 3 });
+    expect(Array.from(outro.posicoes)).not.toEqual(Array.from(sem.posicoes));
+    expect(() => gerarPeca(m, "gabarito_passo", { ...g, passo: g.lmax })).toThrow(/dois assentos/);
+  });
+
   it("recusa a emenda em travessa de um segmento só", async () => {
     const m = await carregarManifold();
     const umSo: Geometria = { ...geometriaPadrao(), nt: 1 };

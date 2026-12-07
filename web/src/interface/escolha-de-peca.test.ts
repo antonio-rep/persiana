@@ -43,6 +43,13 @@ describe("escolha de peça", () => {
     expect(textoDeGerando({ peca: "gabarito_corte" })).toBe("Gerando gabarito de corte do forro…");
   });
 
+  it("o gabarito de passo tem rótulo e valor próprios", () => {
+    expect(rotuloDaPedida({ peca: "gabarito_passo" })).toBe("Gabarito de passo dos cordões");
+    expect(pedidaComValor("gabarito_passo")).toEqual({ peca: "gabarito_passo" });
+    expect(pedidaComValor("gabarito_passo:1")).toBeUndefined();
+    expect(textoDeGerando({ peca: "gabarito_passo" })).toBe("Gerando gabarito de passo dos cordões…");
+  });
+
   it("rótulo e valor da travessa levam o número do segmento", () => {
     expect(rotuloDaPedida({ peca: "travessa", segmento: 3 })).toBe("Travessa 3");
     expect(valorDaPedida({ peca: "travessa", segmento: 3 })).toBe("travessa:3");

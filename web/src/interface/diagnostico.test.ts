@@ -12,6 +12,7 @@ import {
   CAMPOS_DA_ORELHA_SEM_ESPACO,
   CAMPOS_DOS_RASGOS_SEM_ESPACO,
   CAMPOS_DO_GABARITO_DE_CORTE,
+  CAMPOS_DO_GABARITO_DE_PASSO,
   avisosDosGabaritos,
   CAMPOS_DO_AVISO,
   CAMPOS_DO_ERRO,
@@ -22,7 +23,9 @@ import {
   nomeLegivel,
   recusaDePeca,
   textoDaOrelhaSemEspaco,
+  lembreteDaPeca,
   textoDasNervuras,
+  textoDoPente,
   textoDoGabaritoRecusado,
 } from "./diagnostico";
 import { montarEntrada, secoesDoFormulario, textosDaConfig } from "./modelo-formulario";
@@ -302,6 +305,58 @@ describe("recusa da orelha da travessa (D48)", () => {
   });
 });
 
+describe("gabarito de passo dos cordões (D51)", () => {
+  it("aponta só campos que existem no formulário, sem repetir", () => {
+    expect(new Set(CAMPOS_DO_GABARITO_DE_PASSO).size).toBe(CAMPOS_DO_GABARITO_DE_PASSO.length);
+    for (const campo of CAMPOS_DO_GABARITO_DE_PASSO) expect(nomesDosCampos.has(campo), campo).toBe(true);
+    expect(CAMPOS_DO_GABARITO_DE_PASSO).toContain("impressora.comprimento_max_peca");
+  });
+
+  it("pente que não dá para fazer vira aviso (geometria forçada: a varredura não chega lá)", () => {
+    const d = diagnosticar(entradaCom({}));
+    if (d.g === undefined) throw new Error("configuração padrão não calculou");
+    // Passo de 95 mm com peça máxima de 100 mm: não cabem dois assentos. O
+    // gabarito de corte (120 mm de largura) também não cabe: dois avisos.
+    const avisos = avisosDosGabaritos({ ...d.g, passo: 95, lmax: 100 }, { apara_forro: 15 });
+    expect(avisos.map((a) => a.tipo)).toEqual(["aviso", "aviso"]);
+    const doPente = avisos.filter((a) => /passo dos cordões/.test(a.texto));
+    expect(doPente).toHaveLength(1);
+    expect(doPente[0]!.texto).toMatch(/^O gabarito de passo dos cordões não será gerado: .*dois assentos.*\.$/);
+    expect(doPente[0]!.campos).toBe(CAMPOS_DO_GABARITO_DE_PASSO);
+    // Só o pente recusado: lâminas juntas demais.
+    const juntas = avisosDosGabaritos({ ...d.g, passo: 12 }, { apara_forro: 15 });
+    expect(juntas).toEqual([
+      {
+        tipo: "aviso",
+        texto:
+          "O gabarito de passo dos cordões não será gerado: as lâminas ficam juntas demais para o dente do gabarito de passo.",
+        campos: CAMPOS_DO_GABARITO_DE_PASSO,
+      },
+    ]);
+  });
+
+  it("lembrete do pente: quantidade, onde encaixar e a medida de conferência", () => {
+    expect(textoDoPente({ n: 19, passo: 66.50788393199063 })).toBe(
+      "Imprima 2, um para cada borda da lâmina. Encaixe no anel do passador ao lado da fenda do " +
+        "cordão, sem cobri-la; a cada reposição, o primeiro assento vai na última lâmina já colada. " +
+        "Confira com trena: da primeira à última lâmina são 1264 mm (19 passos de 66,5 mm).",
+    );
+    expect(textoDoPente({ n: 4, passo: 100 })).toMatch(/são 400 mm \(4 passos de 100 mm\)/);
+  });
+
+  it("lembreteDaPeca: cada gabarito tem o seu, as peças do gerar.py não têm", () => {
+    const d = diagnosticar(entradaCom({}));
+    if (d.g === undefined) throw new Error("configuração padrão não calculou");
+    expect(lembreteDaPeca("gabarito_passo", CONFIG_PADRAO, d.g)).toBe(textoDoPente(d.g));
+    expect(lembreteDaPeca("gabarito_corte", CONFIG_PADRAO, d.g)).toBe(
+      textoDasNervuras(CONFIG_PADRAO.gabaritos.apara_forro, CONFIG_PADRAO.lamina.largura),
+    );
+    for (const peca of ["ponteira", "travessa", "tambor", "teste_suporte"] as const) {
+      expect(lembreteDaPeca(peca, CONFIG_PADRAO, d.g)).toBe("");
+    }
+  });
+});
+
 describe("gabarito de corte do forro (D50)", () => {
   it("aponta só campos que existem no formulário, sem repetir", () => {
     expect(new Set(CAMPOS_DO_GABARITO_DE_CORTE).size).toBe(CAMPOS_DO_GABARITO_DE_CORTE.length);
@@ -356,8 +411,11 @@ describe("gabarito de corte do forro (D50)", () => {
   });
 
   it("textos", () => {
-    expect(textoDoGabaritoRecusado("não cabe")).toBe(
+    expect(textoDoGabaritoRecusado("gabarito_corte", "não cabe")).toBe(
       "O gabarito de corte do forro não será gerado: não cabe.",
+    );
+    expect(textoDoGabaritoRecusado("gabarito_passo", "não cabe")).toBe(
+      "O gabarito de passo dos cordões não será gerado: não cabe.",
     );
     expect(textoDasNervuras(22.5, 100)).toBe(
       "Antes de imprimir, confira no forro se os cortes a 22,5 mm e a 100 mm da borda caem " +
