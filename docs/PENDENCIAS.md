@@ -48,6 +48,7 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 ### P12 — CSP sem cabeçalho HTTP: worker e `frame-ancestors` descobertos
 - No GitHub Pages a CSP só existe em `<meta>`: não cobre o Web Worker nem impede a página de ser embutida em `<iframe>` (D25).
 - Decidido em 2026-12-06: GitHub Pages, limites aceitos (D26). Rever se a aplicação passar a guardar dados ou carregar configuração por endereço.
+- Revisto na F2.4 (D36): a aplicação passou a guardar o projeto no `localStorage` (só medidas e nome; lido como entrada não confiável). Limites continuam aceitos. Rever de novo se passar a carregar configuração por endereço.
 - Testar a aplicação com a CSP em Firefox e Safari (só o Chromium foi conferido).
 - Conferir que o download grava o arquivo em disco com a CSP ativa (junto com P11).
 

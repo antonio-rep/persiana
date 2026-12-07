@@ -5,14 +5,28 @@ import { gravarStlBinario } from "./exportacao/stl";
 import type { MalhaIndexada } from "./geometria/malha";
 import { ehResposta } from "./geometria/protocolo";
 import type { NomePeca, Pedido } from "./geometria/protocolo";
+import {
+  TEXTOS_DE_PROJETO,
+  textoDaRecusaDoArquivo,
+  textoDoArquivoAberto,
+  textoDoGuardadoInvalido,
+} from "./interface/avisos-de-projeto";
 import { diagnosticar } from "./interface/diagnostico";
+import type { Diagnostico } from "./interface/diagnostico";
 import { criarFormulario } from "./interface/formulario";
-import { montarEntrada, textosDaConfig } from "./interface/modelo-formulario";
+import { guardar, lerGuardado } from "./interface/guarda";
 import { criarPainelDeResumo } from "./interface/painel-resumo";
 import { criarListaDeProblemas } from "./interface/problemas";
 import { resumoDe } from "./interface/resumo";
 import { CONFIG_PADRAO } from "./nucleo/config-padrao";
 import type { Config } from "./nucleo/config";
+import {
+  lerProjetoDeBytes,
+  recusaPorTamanho,
+  tamanhoAceito,
+  textoDoProjeto,
+} from "./nucleo/projeto";
+import type { ResultadoValidacao } from "./nucleo/validacao";
 import { VERSAO_ESQUEMA } from "./nucleo/versao";
 
 const raiz = document.querySelector<HTMLElement>("#app");
@@ -28,12 +42,35 @@ const estado = document.createElement("p");
 estado.id = "estado-geometria";
 estado.setAttribute("role", "status");
 estado.textContent = "Gerando ponteira…";
-const botaoStl = document.createElement("button");
-botaoStl.type = "button";
-botaoStl.id = "baixar-stl";
-botaoStl.textContent = "Baixar STL";
+const estadoDoProjeto = document.createElement("p");
+estadoDoProjeto.id = "estado-projeto";
+estadoDoProjeto.setAttribute("role", "status");
+
+function criarBotao(id: string, texto: string, classe?: string): HTMLButtonElement {
+  const botao = document.createElement("button");
+  botao.type = "button";
+  botao.id = id;
+  botao.textContent = texto;
+  if (classe !== undefined) botao.className = classe;
+  return botao;
+}
+
+const botaoAbrir = criarBotao("abrir-projeto", "Abrir projeto…", "secundario");
+const botaoSalvar = criarBotao("salvar-projeto", "Salvar projeto", "secundario");
+const botaoStl = criarBotao("baixar-stl", "Baixar STL");
 botaoStl.disabled = true;
-barra.append(titulo, estado, botaoStl);
+// Seletor de arquivo do navegador, acionado pelo botão "Abrir projeto…".
+const seletor = document.createElement("input");
+seletor.type = "file";
+seletor.id = "arquivo-projeto";
+seletor.accept = ".json,application/json";
+seletor.hidden = true;
+seletor.tabIndex = -1;
+seletor.setAttribute("aria-hidden", "true");
+const acoes = document.createElement("div");
+acoes.className = "acoes";
+acoes.append(botaoAbrir, botaoSalvar, botaoStl, seletor);
+barra.append(titulo, estado, estadoDoProjeto, acoes);
 
 const painel = document.createElement("aside");
 painel.className = "painel";
@@ -51,6 +88,13 @@ function avisarErro(texto: string): void {
 function avisar(texto: string): void {
   delete estado.dataset["estado"];
   estado.textContent = texto;
+}
+
+/** Linha de estado do projeto (abrir, salvar, guardar), separada da linha da peça. */
+function avisarProjeto(texto: string, erro = false): void {
+  if (erro) estadoDoProjeto.dataset["estado"] = "erro";
+  else delete estadoDoProjeto.dataset["estado"];
+  estadoDoProjeto.textContent = texto;
 }
 
 const cena = criarCena(visor);
@@ -140,7 +184,7 @@ function pedirPeca(config: Config): void {
 }
 
 /** Valida e calcula na página, mostra erros e avisos e, se der, pede a peça. */
-function aplicar(entrada: Record<string, unknown>): void {
+function aplicar(entrada: Record<string, unknown>): Diagnostico {
   const diagnostico = diagnosticar(entrada);
   formulario.mostrar(diagnostico);
   problemas.mostrar(diagnostico.problemas);
@@ -154,15 +198,112 @@ function aplicar(entrada: Record<string, unknown>): void {
         ? "Há campos com erro: veja a lista de erros."
         : "As medidas não fecham: veja a lista de erros.",
     );
-    return;
+    return diagnostico;
   }
   pedirPeca(diagnostico.config);
+  return diagnostico;
 }
 
-const formulario = criarFormulario(CONFIG_PADRAO, aplicar);
+/** O próprio acesso a `localStorage` pode lançar; `guarda.ts` trata. */
+const armazem = (): Storage => window.localStorage;
+
+let guardaFalhou = false;
+
+/**
+ * Guarda no navegador a configuração válida. Se não der, avisa (uma vez por
+ * sequência de falhas) depois de `texto`, que é o que havia a dizer.
+ */
+function guardarProjeto(config: Config, texto?: string): void {
+  if (guardar(armazem, config)) {
+    // Voltou a guardar: o aviso de falha deixa de valer.
+    if (guardaFalhou || texto !== undefined) avisarProjeto(texto ?? "");
+    guardaFalhou = false;
+    return;
+  }
+  if (!guardaFalhou || texto !== undefined) {
+    avisarProjeto(
+      texto === undefined ? TEXTOS_DE_PROJETO.semGuarda : `${texto} ${TEXTOS_DE_PROJETO.semGuarda}`,
+      true,
+    );
+  }
+  guardaFalhou = true;
+}
+
+// O que está guardado é lido como arquivo de fora: validado por inteiro (D36).
+const guardado = lerGuardado(armazem);
+const inicial = guardado.estado === "ok" ? guardado.config : CONFIG_PADRAO;
+
+const formulario = criarFormulario(inicial, (entrada) => {
+  const diagnostico = aplicar(entrada);
+  // Só mudança feita pelo usuário grava; campo em erro mantém a última válida.
+  if (diagnostico.config !== undefined) guardarProjeto(diagnostico.config);
+});
 const problemas = criarListaDeProblemas((campo) => {
   formulario.focar(campo);
 });
 painel.append(problemas.elemento, formulario.elemento);
 
-aplicar(montarEntrada(CONFIG_PADRAO.nome, textosDaConfig(CONFIG_PADRAO)));
+botaoSalvar.addEventListener("click", () => {
+  // Lê o formulário na hora, sem esperar a pausa da digitação.
+  const { config } = diagnosticar(formulario.entrada());
+  if (config === undefined) {
+    avisarProjeto(TEXTOS_DE_PROJETO.comErro, true);
+    return;
+  }
+  try {
+    baixar(
+      new TextEncoder().encode(textoDoProjeto(config)),
+      nomeDeArquivo(config.nome, "json"),
+      "application/json",
+    );
+    avisarProjeto(TEXTOS_DE_PROJETO.salvo);
+  } catch (erro) {
+    avisarProjeto(erro instanceof Error ? erro.message : String(erro), true);
+  }
+});
+
+botaoAbrir.addEventListener("click", () => {
+  seletor.click();
+});
+
+/** Lê o arquivo escolhido como entrada não confiável; o tamanho é conferido antes de ler. */
+async function lerArquivo(arquivo: File): Promise<ResultadoValidacao> {
+  if (!tamanhoAceito(arquivo.size)) return recusaPorTamanho();
+  return lerProjetoDeBytes(new Uint8Array(await arquivo.arrayBuffer()));
+}
+
+/** Arquivo escolhido mais recente; leitura de escolha anterior é descartada. */
+let idDaAbertura = 0;
+
+seletor.addEventListener("change", () => {
+  const arquivo = seletor.files?.[0];
+  // Limpa a escolha: o mesmo arquivo pode ser aberto de novo depois de corrigido.
+  seletor.value = "";
+  if (arquivo === undefined) return;
+  idDaAbertura += 1;
+  const id = idDaAbertura;
+  lerArquivo(arquivo).then(
+    (lido) => {
+      if (id !== idDaAbertura) return;
+      if (!lido.ok) {
+        avisarProjeto(textoDaRecusaDoArquivo(lido.erros), true);
+        return;
+      }
+      formulario.preencher(lido.config);
+      aplicar(formulario.entrada());
+      guardarProjeto(lido.config, textoDoArquivoAberto(lido.ignorados));
+    },
+    () => {
+      if (id !== idDaAbertura) return;
+      avisarProjeto(TEXTOS_DE_PROJETO.arquivoIlegivel, true);
+    },
+  );
+});
+
+if (guardado.estado === "ok") {
+  avisarProjeto(TEXTOS_DE_PROJETO.reaberto);
+} else if (guardado.estado === "invalido") {
+  avisarProjeto(textoDoGuardadoInvalido(guardado.erros), true);
+}
+
+aplicar(formulario.entrada());

@@ -25,6 +25,11 @@ export interface Formulario {
   mostrar(diagnostico: Diagnostico): void;
   /** Abre a seção do campo e põe o foco nele. Campo desconhecido: não faz nada. */
   focar(campo: string): void;
+  /**
+   * Troca todos os valores pelos de uma configuração já validada e cancela o
+   * aviso de mudança que estiver esperando. Não chama `aoMudar`.
+   */
+  preencher(config: Config): void;
 }
 
 /** Espera sem digitação antes de avisar a mudança. */
@@ -227,5 +232,22 @@ export function criarFormulario(
     }, ESPERA_MS);
   });
 
-  return { elemento, entrada, mostrar, focar };
+  const preencher = (config: Config): void => {
+    // Monta todos os textos antes de tocar na tela: se a config não servir,
+    // `textosDaConfig` lança e o formulário fica como estava.
+    const novos = textosDaConfig(config);
+    if (espera !== undefined) {
+      clearTimeout(espera);
+      espera = undefined;
+    }
+    nome.value = config.nome;
+    for (const [campo, naTela] of campos) {
+      if (campo === CAMPO_NOME) continue;
+      const texto = novos.get(campo);
+      if (texto === undefined) throw new Error(`config sem ${campo}`);
+      naTela.entrada.value = texto;
+    }
+  };
+
+  return { elemento, entrada, mostrar, focar, preencher };
 }

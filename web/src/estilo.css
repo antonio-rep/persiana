@@ -65,8 +65,14 @@ body {
   color: var(--erro);
 }
 
-.barra button {
+.barra .acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   margin-left: auto;
+}
+
+.barra button {
   padding: 0.4rem 0.9rem;
   border: 1px solid var(--acento-escuro);
   border-radius: 6px;
@@ -75,6 +81,15 @@ body {
   font: inherit;
   font-size: 0.875rem;
   cursor: pointer;
+}
+
+.barra button.secundario {
+  background: #fff;
+  color: var(--acento-escuro);
+}
+
+.barra button.secundario:hover:not(:disabled) {
+  background: #eaf2f7;
 }
 
 .barra button:hover:not(:disabled) {

@@ -6,6 +6,7 @@ export type CodigoDeErro =
   | "raiz"
   | "json"
   | "tamanho"
+  | "codificacao"
   | "esquema"
   | "ausente"
   | "nao_numero"
