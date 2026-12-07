@@ -15,6 +15,23 @@ export function lerStlDeReferencia(janela: string, peca: string): MalhaStl {
   return lerStlBinario(new Uint8Array(readFileSync(caminho)));
 }
 
+/** Pastas de `saida/` cuja lista de peças os testes podem ler. */
+const JANELAS_PERMITIDAS = ["janela_exemplo", "janela_233x144"] as const;
+export type JanelaDeReferencia = (typeof JANELAS_PERMITIDAS)[number];
+
+/**
+ * `saida/<janela>/lista_pecas.md`, gravado pelo gerar.py dentro do Blender.
+ * Fim de linha normalizado: o Python no Windows grava CRLF e o git pode
+ * entregar LF em outra máquina; o conteúdo é o mesmo.
+ */
+export function lerListaDeReferencia(janela: JanelaDeReferencia): string {
+  if (!JANELAS_PERMITIDAS.includes(janela)) {
+    throw new Error("janela de referência não permitida");
+  }
+  const caminho = fileURLToPath(new URL(`${janela}/lista_pecas.md`, RAIZ_SAIDA));
+  return readFileSync(caminho, "utf8").replace(/\r\n/g, "\n");
+}
+
 const RAIZ_PROJETO = new URL("../../", import.meta.url);
 
 /** Arquivos de texto da raiz do projeto que os testes podem ler. */
