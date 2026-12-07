@@ -5,8 +5,8 @@ Atualizado em: 2026-12-06
 ## Onde estamos
 
 - **Gerador Python/Blender:** funcionando na versão barra inteira + cabos. Duas configs geram com 0 falhas de malha. Não validado em bancada.
-- **Aplicação web:** projeto criado em `web/` (Vite 8.4.1, TypeScript 7.0.2, Vitest 5.1.2, Node 24.23.0). Manifold 3.5.5 carrega em Web Worker; nenhuma lógica da persiana portada.
-- **Fase atual:** 0 (prova técnica). F0.1 e F0.2 concluídas.
+- **Aplicação web:** projeto criado em `web/` (Vite 8.4.1, TypeScript 7.0.2, Vitest 5.1.2, Node 24.23.0). Manifold 3.5.5 em Web Worker gera a ponteira (igual à referência) e o Three.js 0.187.0 mostra em 3D. `calcular()` ainda não portado.
+- **Fase atual:** 0 (prova técnica). F0.1 a F0.3 concluídas.
 
 ## Tarefa em andamento
 
@@ -25,11 +25,11 @@ Arquivos: <quais serão tocados>
 
 ## Próximo passo
 
-F0.3 em `docs/PLANO.md`: gerar a ponteira no Manifold (portar de `gerar.py`, função `ponteira`), devolver a malha pelo worker e mostrar no Three.js (instalar `three`, versão exata; era 0.187.0). Conferir volume contra o STL de referência em `saida/`.
+F0.4 em `docs/PLANO.md`: exportar a ponteira em STL binário pela página (gravador em `web/src/`, botão de baixar) e provar com teste que o arquivo gravado, lido de volta por `stl-leitura.ts`, tem o mesmo volume e caixa da referência. Depois abrir o arquivo em um fatiador (conferência manual do usuário).
 
 ## Bloqueios
 
-- Nenhum para F0.3 a F0.5. F0.6 depende do envio ao GitHub (P1: autenticação SSH falhou a partir do Claude).
+- Nenhum para F0.4 e F0.5. F0.6 depende do envio ao GitHub (P1: autenticação SSH falhou a partir do Claude).
 
 ## Últimos ciclos
 
@@ -41,3 +41,4 @@ F0.3 em `docs/PLANO.md`: gerar a ponteira no Manifold (portar de `gerar.py`, fun
 | 2026-12-06 | F0.1 projeto web | `npm test` 2/2, `npm run tipos` sem erro (e acusa erro proposital), `npm run build` gera `dist/`, página abre sem erro no console; `npm audit` 0 vulnerabilidades |
 | 2026-12-06 | Repositório git local | commits iniciais; remoto `origin` registrado; envio pendente (P1) |
 | 2026-12-06 | F0.2 Manifold em worker | 34 testes; página em `dev` e build mostra volume 936 mm³ vindo do worker; só mesma origem; console limpo (D21) |
+| 2026-12-06 | F0.3 ponteira em 3D | 72 testes; ponteira do Manifold igual ao STL de referência (volume difere 2e-6 mm³); página em `dev` e build mostra a peça e gira com o mouse; só mesma origem; console limpo (D22, D23) |

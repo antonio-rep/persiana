@@ -54,7 +54,7 @@ Aplicação web, sempre dentro de `web/` (exige Node >= 22.12; em uso: 24.23.0 p
 cd C:\Users\pcname\persiana-3d\web
 npm ci          # instala exatamente o que esta no package-lock.json
 npm test        # Vitest, uma passada
-npm run tipos   # verificacao de tipos (tsc --noEmit)
+npm run tipos   # verificacao de tipos: aplicacao (sem tipos do Node) e testes
 npm run build   # tipos + build de producao em web/dist
 npm run dev     # servidor de desenvolvimento
 ```

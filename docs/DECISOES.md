@@ -116,5 +116,26 @@ Uma entrada por decisão. Não apagar: decisão revista ganha entrada nova que c
 - **Memória:** objetos do Manifold exigem `delete()`. Medido: 20 000 sólidos de prova sem `delete()` = ~250 MB; com `delete()` < 1 MB. O teste mede `process.memoryUsage().external`. Regra para o código de peças: todo intermediário liberado em `finally`.
 - **Gênero:** `genus()` devolve -1 para cavidade interna fechada (duas superfícies separadas), 1 por furo passante. Serve de conferência das peças na fase 4.
 - **Mensagens do worker** são `unknown` até passar pelas funções de `protocolo.ts`, dos dois lados.
+- **Sólido de prova** (cubo com cavidade) removido na F0.3: a ponteira real ocupa o lugar dele.
 - **Aviso do build, aceito:** `Module "node:module" has been externalized for browser compatibility`. Vem de um ramo do `manifold.js` que só roda em Node (`ENVIRONMENT_IS_NODE`); no navegador não é executado.
-- **Sem `@types/node`:** o único uso de `process` é em um teste, com tipo local, para os tipos do Node não ficarem visíveis ao código da aplicação.
+- **Sem `@types/node`** (revisto em D22).
+
+### D22 — Tipos do Node só nos testes (F0.3, 2026-12-06)
+- **Escolha:** `@types/node` 24.19.4 como dependência de desenvolvimento, visível só em `tsconfig.teste.json` (arquivos `*.test.ts` e `vite.config.ts`). `tsconfig.json` cobre o código da aplicação sem tipos do Node. `npm run tipos` roda os dois.
+- **Motivo:** testes de equivalência leem os arquivos de referência em `saida/` com `node:fs`. Código da aplicação roda no navegador; usar `process` ou `fs` nele tem de ser erro de compilação.
+- **Verificado:** `process.pid` em arquivo de `src/` falha em `tsc -p tsconfig.json` (TS2591).
+- **Armadilha encontrada:** `vite.config.ts` importa `vitest/config`, que traz os tipos do Node. Se entrar no `include` do `tsconfig.json`, os tipos vazam para toda a aplicação. Por isso ele fica no projeto de testes.
+- **Descartado:** tipo local por teste (não escala para leitura de arquivos); importar STL com `?inline` do Vite (depende de liberar leitura fora de `web/`).
+
+### D23 — Peças no Manifold e visualização no Three.js (F0.3, 2026-12-06)
+- **Equivalência provada na ponteira** (janela 233x144), contra `saida/janela_233x144/stl/ponteira.stl`: volume 4046,81697 mm³ nos dois (diferença de 2e-6 mm³), área 7949,9433 mm² nos dois, mesma caixa envolvente, 0 arestas abertas. Triângulos: 414 no Manifold, 412 no Blender (triangulação diferente, mesma superfície).
+- **`torneado`** usa `Manifold.revolve` com 48 lados; primeiro vértice sobre +X, igual ao gerar.py.
+- **Memória:** `construir()` + `Escopo` em `primitivas.ts`. Toda primitiva registra o que cria; no fim tudo é liberado menos o resultado, inclusive se a construção lançar. Testes medem a memória do WASM nos dois casos.
+- **Peça sai do worker como malha indexada** (`Float32Array` de posições, `Uint32Array` de índices), com os buffers transferidos. A página valida tipo, tamanho (teto de 2 milhões de vértices e 4 milhões de triângulos) e índices antes de desenhar.
+- **Three.js 0.187.0** (MIT, sem dependências em produção). Tipos em `@types/three` 0.187.0, só desenvolvimento; traz 6 pacotes de tipos e utilitários que não entram no build.
+- **Cena:** Z para cima, `OrbitControls`, desenho só quando algo muda (sem laço contínuo), `flatShading` (a malha não traz normais), `encerrar()` libera GPU e observadores.
+- **Estilo em arquivo CSS**, sem `style` em linha: prepara a CSP da F0.5.
+- **Tamanho do build:** entrada 556 kB (138 kB com gzip), quase tudo Three.js; worker 48 kB; WASM 543 kB (209 kB com gzip). O Vite avisa do pacote acima de 500 kB. Aceito por enquanto; dividir o carregamento fica para a fase 6 (acabamento), se o tempo de abertura incomodar.
+- **Medidas fixas na fase 0:** `PONTEIRA_JANELA_233X144` em `ponteira.ts`. Na fase 1 passam a vir de `calcular()`.
+- **Arquivos de teste que usam Node** ficam em `web/teste/`, fora de `src/`.
+

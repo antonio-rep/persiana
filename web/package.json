@@ -8,17 +8,20 @@
   },
   "scripts": {
     "dev": "vite",
-    "tipos": "tsc --noEmit",
+    "tipos": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.teste.json",
     "test": "vitest run",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run tipos && vite build",
     "preview": "vite preview"
   },
   "devDependencies": {
+    "@types/node": "24.19.4",
+    "@types/three": "0.187.0",
     "typescript": "7.0.2",
     "vite": "8.4.1",
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "manifold-3d": "3.5.5"
+    "manifold-3d": "3.5.5",
+    "three": "0.187.0"
   }
 }

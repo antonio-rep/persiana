@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { carregarManifold, solidoDeProva } from "./manifold";
-import { PROVA_VOLUME_ESPERADO } from "./manifold-prova";
+import { carregarManifold } from "./manifold";
 
 describe("carregarManifold", () => {
   it("carrega uma única vez", async () => {
@@ -89,40 +88,5 @@ describe("Manifold: operações básicas", () => {
       broca.delete();
       bloco.delete();
     }
-  });
-});
-
-describe("solidoDeProva", () => {
-  it("devolve o volume esperado", async () => {
-    const m = await carregarManifold();
-    const r = solidoDeProva(m);
-    expect(r.volume).toBeCloseTo(PROVA_VOLUME_ESPERADO, 6);
-    // Cavidade interna: duas superfícies fechadas separadas, gênero -1.
-    expect(r.genero).toBe(-1);
-    expect(r.triangulos).toBe(24);
-  });
-
-  it("libera a memória que alocou no WASM", async () => {
-    const m = await carregarManifold();
-    // A memória do WASM aparece em `external`. Medido em 2026-12-06 (Node 24,
-    // manifold-3d 3.5.5): 20 000 repetições sem delete() somam ~250 MB; com
-    // delete() ficam abaixo de 1 MB. O limite de 20 MB separa os dois casos
-    // com folga.
-    // Tipo local em vez de @types/node: os tipos do Node não devem ficar
-    // visíveis para o código da aplicação, que roda no navegador.
-    const processo = (
-      globalThis as unknown as {
-        process: { memoryUsage(): { external: number } };
-      }
-    ).process;
-    const mb = (): number => processo.memoryUsage().external / 1_048_576;
-    for (let i = 0; i < 100; i++) {
-      solidoDeProva(m);
-    }
-    const antes = mb();
-    for (let i = 0; i < 20_000; i++) {
-      solidoDeProva(m);
-    }
-    expect(mb() - antes).toBeLessThan(20);
   });
 });

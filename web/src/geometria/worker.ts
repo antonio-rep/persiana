@@ -1,13 +1,15 @@
 /// <reference lib="webworker" />
 // Endereço do manifold.wasm emitido pelo build: sempre da mesma origem da página.
 import urlWasm from "manifold-3d/manifold.wasm?url";
-import { carregarManifold, solidoDeProva } from "./manifold";
+import { carregarManifold } from "./manifold";
+import { gerarPeca } from "./pecas";
 import { ehPedido } from "./protocolo";
-import type { Resposta } from "./protocolo";
+import type { RespostaErro, RespostaPeca } from "./protocolo";
 
 const contexto = self as unknown as DedicatedWorkerGlobalScope;
 
-function responder(resposta: Resposta): void {
+function responderErro(id: number, mensagem: string): void {
+  const resposta: RespostaErro = { tipo: "erro", id, mensagem };
   contexto.postMessage(resposta);
 }
 
@@ -18,23 +20,29 @@ function textoDoErro(erro: unknown): string {
 contexto.addEventListener("message", (evento: MessageEvent<unknown>) => {
   const pedido = evento.data;
   if (!ehPedido(pedido)) {
-    responder({ tipo: "erro", id: -1, mensagem: "pedido inválido" });
+    responderErro(-1, "pedido inválido");
     return;
   }
   const inicio = performance.now();
   carregarManifold(urlWasm)
     .then((m) => {
-      const r = solidoDeProva(m);
-      responder({
-        tipo: "prova",
+      const peca = gerarPeca(m, pedido.peca);
+      const resposta: RespostaPeca = {
+        tipo: "peca",
         id: pedido.id,
-        volume: r.volume,
-        triangulos: r.triangulos,
-        genero: r.genero,
+        peca: pedido.peca,
+        posicoes: peca.posicoes,
+        indices: peca.indices,
+        volume: peca.volume,
         milissegundos: performance.now() - inicio,
-      });
+      };
+      // Os buffers são transferidos, não copiados.
+      contexto.postMessage(resposta, [
+        peca.posicoes.buffer,
+        peca.indices.buffer,
+      ]);
     })
     .catch((erro: unknown) => {
-      responder({ tipo: "erro", id: pedido.id, mensagem: textoDoErro(erro) });
+      responderErro(pedido.id, textoDoErro(erro));
     });
 });

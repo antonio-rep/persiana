@@ -1,6 +1,5 @@
 import Module from "manifold-3d";
 import type { ManifoldToplevel } from "manifold-3d";
-import { PROVA_FURO, PROVA_LADO } from "./manifold-prova";
 
 let carregamento: Promise<ManifoldToplevel> | undefined;
 let urlUsada: string | undefined;
@@ -38,44 +37,4 @@ export function carregarManifold(urlWasm?: string): Promise<ManifoldToplevel> {
     },
   );
   return carregamento;
-}
-
-export interface ResultadoProva {
-  /** mm³ */
-  volume: number;
-  triangulos: number;
-  /** 0 = sem furo passante; 1 por furo passante; -1 por cavidade interna fechada */
-  genero: number;
-}
-
-/**
- * Sólido de prova da fase 0: exercita criação, booleana e medição, e libera
- * toda a memória que alocou no WASM (objetos do Manifold não são coletados
- * pelo coletor de lixo do JavaScript).
- */
-export function solidoDeProva(m: ManifoldToplevel): ResultadoProva {
-  const cubo = m.Manifold.cube(PROVA_LADO, true);
-  try {
-    const furo = m.Manifold.cube(PROVA_FURO, true);
-    try {
-      const peca = cubo.subtract(furo);
-      try {
-        const estado = peca.status();
-        if (estado !== "NoError") {
-          throw new Error(`Manifold devolveu estado ${estado}`);
-        }
-        return {
-          volume: peca.volume(),
-          triangulos: peca.numTri(),
-          genero: peca.genus(),
-        };
-      } finally {
-        peca.delete();
-      }
-    } finally {
-      furo.delete();
-    }
-  } finally {
-    cubo.delete();
-  }
 }
