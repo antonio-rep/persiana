@@ -145,6 +145,19 @@ Uma entrada por decisão. Não apagar: decisão revista ganha entrada nova que c
 - **Provado por teste de ida e volta:** ponteira gravada e lida de volta tem volume, área e caixa da referência e 0 arestas abertas; o fluxo das normais gravadas reproduz o volume (todas para fora).
 - **Download 100% local:** `Blob` + endereço `blob:` revogado em seguida; nada sai do navegador. Nome de arquivo passa por `nomeDeArquivo` (sem caminho, sem ponto inicial, sem acento, tamanho limitado).
 - **Conferido na página** (`dev` e build): botão entrega `ponteira.stl`, tipo `model/stl`, 20 784 bytes = 84 + 414 x 50.
-- **A conferir na F0.5 (hipótese, não verificada):** se o download por `<a download>` com endereço `blob:` funciona sob a CSP sem liberar `blob:` em alguma diretiva.
+- **Download sob a CSP:** ver D25 (geração do arquivo conferida; gravação em disco ainda não).
 - **Não conferido:** abrir o arquivo em um fatiador. Depende do usuário (ver P11).
+
+### D25 — Content Security Policy em `<meta>` (F0.5, 2026-12-06)
+- **Política** (`web/seguranca/csp.ts`): `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'`. Também `<meta name="referrer" content="no-referrer">`.
+- **Injetada só no build**, por plugin em `vite.config.ts`, como primeiro elemento do `<head>`. No servidor de desenvolvimento não entra: o Vite injeta estilo em linha e usa WebSocket, e liberar isso enfraqueceria a política. Conferência de CSP é sempre sobre o build.
+- **Trava automática:** `csp.test.ts` falha se alguém acrescentar `unsafe-inline`, `unsafe-eval`, curinga, esquema solto (`data:`, `blob:`, `https:`) ou origem externa, ou tirar `default-src 'none'`.
+- **Conferido no build (Chromium do painel):** peça aparece, WASM carrega, botão gera `ponteira.stl` (20 784 bytes), zero violações em uso normal.
+- **Conferido que bloqueia:** `eval`, `new Function`, script em linha, evento em atributo, estilo em linha, `fetch` externo, `fetch` de `data:`, imagem externa, script externo, worker por `data:`, troca de `<base>`. Cada um gerou o evento de violação da diretiva esperada.
+- **Limite 1 — o worker fica fora da política.** Em navegadores atuais o Web Worker dedicado toma a CSP do cabeçalho HTTP do próprio script, não da página. Provado aqui: com uma segunda política sem `'wasm-unsafe-eval'`, a página deixou de compilar WASM e o worker continuou compilando. No GitHub Pages (sem cabeçalhos próprios) o worker roda sem CSP. `worker-src 'self'` ainda garante que só script da mesma origem vira worker. Fechar isso exige hospedagem com cabeçalhos (P12).
+- **Limite 2 — `<meta>` ignora `frame-ancestors`, `sandbox` e `report-uri`.** Sem proteção contra a página ser embutida em `<iframe>` de terceiros. Risco baixo hoje (sem login, sem dado do usuário, sem ação que valha clique forjado); também só fecha com cabeçalho (P12).
+- **`'wasm-unsafe-eval'` mantido** embora o Chromium não precise dele (WASM só roda no worker): navegador que faça o worker herdar a política da página precisaria. Firefox e Safari não testados (P12).
+- **Não conferido:** gravação do arquivo em disco sob a CSP (o clique foi interceptado para não baixar arquivo na máquina do usuário). A política não tem diretiva que governe download por `<a download>`; conferir manualmente junto com P11.
+- **Não adotado agora:** Trusted Types (`require-trusted-types-for 'script'`). Exigiria política própria para criar o worker; a aplicação não usa `innerHTML`. Reavaliar na fase 6.
+- **Fontes:** https://developer.mozilla.org/docs/Web/HTTP/Headers/Content-Security-Policy/script-src · https://www.w3.org/TR/CSP/latest/ · https://chromium.googlesource.com/chromium/src/+/f7c475b89dc0281b63133497efefa6b6cc007c64 · https://bugzilla.mozilla.org/show_bug.cgi?id=1740263 · https://caniuse.com/mdn-http_headers_content-security-policy_script-src_wasm-unsafe-eval
 

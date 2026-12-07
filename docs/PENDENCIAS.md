@@ -14,9 +14,6 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 ### P2 — 3MF com várias peças nos fatiadores
 - Fontes encontradas são antigas ou não oficiais. Testar em Cura, PrusaSlicer e OrcaSlicer antes de planejar a exportação 3MF.
 
-### P4 — CSP com `'wasm-unsafe-eval'` em `<meta>`
-- Não achei exemplo confirmado com Manifold. A fase 0 (F0.5) prova.
-
 ### P5 — Última versão do Three.js e das ferramentas
 - Versões anotadas em D7 e D11 são de 2026-12-06. Conferir de novo ao iniciar a fase 0.
 
@@ -47,4 +44,10 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 ### P11 — Abrir o STL exportado em um fatiador
 - `ponteira.stl` baixado pela página ainda não foi aberto em Cura, PrusaSlicer ou OrcaSlicer. Os testes provam formato, volume e malha fechada, não o comportamento do fatiador.
 - Conferir: abre sem aviso de reparo, 102,2 x 10 x 27,2 mm, pousada no centro da mesa com o pino para cima.
+
+### P12 — CSP sem cabeçalho HTTP: worker e `frame-ancestors` descobertos
+- No GitHub Pages a CSP só existe em `<meta>`: não cobre o Web Worker nem impede a página de ser embutida em `<iframe>` (D25).
+- **Decisão do usuário, antes da F0.6:** manter GitHub Pages aceitando esses dois limites, ou publicar no Cloudflare Pages (arquivo `_headers` permite CSP completa, `frame-ancestors 'none'`, `X-Content-Type-Options`, e a mesma política no script do worker).
+- Testar a aplicação com a CSP em Firefox e Safari (só o Chromium foi conferido).
+- Conferir que o download grava o arquivo em disco com a CSP ativa (junto com P11).
 

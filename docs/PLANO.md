@@ -12,7 +12,7 @@ Objetivo: eliminar os riscos de infraestrutura antes de portar qualquer lógica.
 - [x] F0.2 Manifold carregado em Web Worker, `manifold.js` e `manifold.wasm` servidos da mesma origem (tratar `locateFile`) (2026-12-06)
 - [x] F0.3 Uma peça real (ponteira) gerada no Manifold e mostrada no Three.js (2026-12-06)
 - [x] F0.4 Exportar essa peça em STL binário; conferir que é estanque (2026-12-06)
-- [ ] F0.5 CSP por `<meta>`: `'self'` + `'wasm-unsafe-eval'`; console sem violação
+- [x] F0.5 CSP por `<meta>`: `'self'` + `'wasm-unsafe-eval'`; console sem violação (2026-12-06; limite no worker, ver D25 e P12)
 - [ ] F0.6 Publicar no GitHub Pages por Actions (ações fixadas por SHA, permissões mínimas, `base` ajustado)
 
 Pronto quando: página publicada mostra a ponteira, exporta STL estanque e não registra violação de CSP.
