@@ -48,6 +48,34 @@ body {
   color: #a3261d;
 }
 
+.barra button {
+  margin-left: auto;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #2f6485;
+  border-radius: 6px;
+  background: #3d7ea6;
+  color: #fff;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.barra button:hover:not(:disabled) {
+  background: #2f6485;
+}
+
+.barra button:focus-visible {
+  outline: 2px solid #1f2a30;
+  outline-offset: 2px;
+}
+
+.barra button:disabled {
+  border-color: #c3c0b8;
+  background: #e4e2dc;
+  color: #7b858b;
+  cursor: default;
+}
+
 .visor {
   position: relative;
   min-height: 0;

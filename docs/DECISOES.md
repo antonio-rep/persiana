@@ -139,3 +139,12 @@ Uma entrada por decisão. Não apagar: decisão revista ganha entrada nova que c
 - **Medidas fixas na fase 0:** `PONTEIRA_JANELA_233X144` em `ponteira.ts`. Na fase 1 passam a vir de `calcular()`.
 - **Arquivos de teste que usam Node** ficam em `web/teste/`, fora de `src/`.
 
+### D24 — Exportação em STL binário (F0.4, 2026-12-06)
+- **Formato igual ao do gerar.py:** cabeçalho de 80 bytes com `persiana-3d` e espaços (nunca começa com `solid`), contagem em uint32, normal + 3 vértices em float32, atributo zerado, tudo little-endian. Peça centrada em X e Y e apoiada em Z = 0 (`pousarNaMesa`, ligado por padrão).
+- **Normal calculada dos vértices já arredondados para float32**, para ficar coerente com o que vai no arquivo. Triângulo degenerado recebe normal nula.
+- **Provado por teste de ida e volta:** ponteira gravada e lida de volta tem volume, área e caixa da referência e 0 arestas abertas; o fluxo das normais gravadas reproduz o volume (todas para fora).
+- **Download 100% local:** `Blob` + endereço `blob:` revogado em seguida; nada sai do navegador. Nome de arquivo passa por `nomeDeArquivo` (sem caminho, sem ponto inicial, sem acento, tamanho limitado).
+- **Conferido na página** (`dev` e build): botão entrega `ponteira.stl`, tipo `model/stl`, 20 784 bytes = 84 + 414 x 50.
+- **A conferir na F0.5 (hipótese, não verificada):** se o download por `<a download>` com endereço `blob:` funciona sob a CSP sem liberar `blob:` em alguma diretiva.
+- **Não conferido:** abrir o arquivo em um fatiador. Depende do usuário (ver P11).
+

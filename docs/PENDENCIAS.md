@@ -43,3 +43,8 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 
 ### P10 — Público da aplicação
 - Uso próprio ou publicação para terceiros. Não decidido. Se publicar: avisos de vento, ancoragem e peso precisam de destaque, e os termos do GitHub Pages restringem uso comercial.
+
+### P11 — Abrir o STL exportado em um fatiador
+- `ponteira.stl` baixado pela página ainda não foi aberto em Cura, PrusaSlicer ou OrcaSlicer. Os testes provam formato, volume e malha fechada, não o comportamento do fatiador.
+- Conferir: abre sem aviso de reparo, 102,2 x 10 x 27,2 mm, pousada no centro da mesa com o pino para cima.
+
