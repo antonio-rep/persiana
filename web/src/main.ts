@@ -9,6 +9,7 @@ import { caixasDaMontagem, volumeDaMontagem } from "./cena/montagem";
 import { baixar, nomeDeArquivo } from "./exportacao/baixar";
 import { verificarMesa } from "./exportacao/mesa";
 import type { VerificacaoDeMesa } from "./exportacao/mesa";
+import { arquivosComLista } from "./exportacao/lista";
 import { criarColetor } from "./exportacao/pacote";
 import type { Coletor } from "./exportacao/pacote";
 import { gravarZip } from "./exportacao/zip";
@@ -44,6 +45,7 @@ import {
 import { criarPainelDeResumo } from "./interface/painel-resumo";
 import { criarListaDeProblemas } from "./interface/problemas";
 import { resumoDe } from "./interface/resumo";
+import { calcular } from "./nucleo/calcular";
 import type { Geometria } from "./nucleo/calcular";
 import { CONFIG_PADRAO } from "./nucleo/config-padrao";
 import type { Config } from "./nucleo/config";
@@ -367,13 +369,15 @@ function pedirPeca(config: Config): void {
 botaoZip.addEventListener("click", () => {
   if (pacote?.ativo() === true) return;
   const config = configDaPeca;
-  const g = gDaPeca;
-  if (config === undefined || g === undefined) return;
+  if (config === undefined) return;
+  // Calcula de novo para ter os avisos da lista; a conta é a mesma da tela.
+  const calculo = calcular(config);
+  if (!calculo.ok) return;
+  const g = calculo.g;
+  const avisos = calculo.avisos.map((aviso) => aviso.codigo);
   // Gabarito recusado já está nos avisos e fica fora do pacote.
-  const pedidas = [
-    ...pecasDaConfiguracao(g),
-    ...gabaritosDaConfiguracao(g, config.gabaritos).pecas,
-  ].map(pedidaDaLista);
+  const itens = [...pecasDaConfiguracao(g), ...gabaritosDaConfiguracao(g, config.gabaritos).pecas];
+  const pedidas = itens.map(pedidaDaLista);
   const mesa = config.impressora.mesa;
   botaoZip.disabled = true;
   const coletor = criarColetor({
@@ -383,12 +387,13 @@ botaoZip.addEventListener("click", () => {
     progresso: (feitas, total, pedida) => {
       avisarProjeto(textoDoProgressoDoPacote(feitas, total, rotuloDaPedida(pedida)));
     },
-    pronto: (arquivos) => {
+    pronto: (arquivos, medidas) => {
       pacote = undefined;
       botaoZip.disabled = false;
       try {
-        baixar(gravarZip(arquivos, new Date()), nomeDeArquivo(config.nome, "zip"), "application/zip");
-        avisarProjeto(`Pacote gravado: ${arquivos.length} arquivos STL em um zip.`);
+        const completos = arquivosComLista(g, avisos, itens, arquivos, medidas);
+        baixar(gravarZip(completos, new Date()), nomeDeArquivo(config.nome, "zip"), "application/zip");
+        avisarProjeto(`Pacote gravado: ${arquivos.length} arquivos STL e a lista de peças em um zip.`);
       } catch (erro) {
         avisarProjeto(erro instanceof Error ? erro.message : String(erro), true);
       }

@@ -150,5 +150,9 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 
 ### P26 — Zip de todas as peças: clique e arquivo baixado não conferidos (F5.2, 2026-12-07)
 - O gravador de zip e o coletor têm teste, e um zip de teste abre no Python e no Info-ZIP. O caminho dentro da página (clicar em "Baixar tudo (zip)", progresso, download) não foi exercitado: o teste no navegador não baixa arquivo.
-- Conferir (usuário): clicar no botão com a janela padrão; o zip `janela_233x144.zip` abre no Explorador do Windows, tem `stl/` com 15 arquivos e `gabaritos/` com 7; um STL de cada pasta abre no fatiador.
+- Conferir (usuário): clicar no botão com a janela padrão; o zip `janela_233x144.zip` abre no Explorador do Windows, tem `stl/` com 15 arquivos e `gabaritos/` com 7; um STL de cada pasta abre no fatiador. Desde a F5.3 o zip também traz `lista_pecas.md` na raiz: abre como texto, com a seção dos gabaritos no fim.
 - Conferir também: mudar um campo do formulário durante a geração cancela o pacote com aviso.
+
+### P27 — Lista do zip cita imagem e passo que só existem no `gerar.py` (F5.3, 2026-12-07)
+- `lista_pecas.md` do zip é o texto do `gerar.py` (D58): manda ver `preview_corte_aberta.png`, que o zip não traz, e "gerar de novo" ao mudar a régua. Sem acento.
+- Decidir (usuário): manter igual ao `gerar.py`, ou a aplicação ganhar uma lista própria com acentos e sem essas referências.

@@ -10,7 +10,9 @@ import { calcular } from "../nucleo/calcular";
 import type { Geometria } from "../nucleo/calcular";
 import { CONFIG_PADRAO } from "../nucleo/config-padrao";
 import { criarColetor, nomeNoPacote } from "./pacote";
-import type { Coletor, FalhaDoPacote } from "./pacote";
+import type { Coletor, FalhaDoPacote, MedidaDaPeca } from "./pacote";
+import { ARQUIVO_DA_LISTA, arquivosComLista } from "./lista";
+import { lerListaDeReferencia } from "../../teste/referencia";
 import { gravarStlBinario } from "./stl";
 import { gravarZip, nomeNoZipValido } from "./zip";
 import type { ArquivoDoZip } from "./zip";
@@ -39,11 +41,12 @@ interface Bancada {
   pedidos: { pedida: PecaPedida; id: number }[];
   progresso: string[];
   prontos: ArquivoDoZip[][];
+  medidas: MedidaDaPeca[][];
   falhas: FalhaDoPacote[];
 }
 
 function bancada(pedidas: readonly PecaPedida[], mesa = 300, primeiroId = 100): Bancada {
-  const b: Bancada = { coletor: undefined as never, pedidos: [], progresso: [], prontos: [], falhas: [] };
+  const b: Bancada = { coletor: undefined as never, pedidos: [], progresso: [], prontos: [], medidas: [], falhas: [] };
   let id = primeiroId;
   b.coletor = criarColetor({
     pedidas,
@@ -54,7 +57,10 @@ function bancada(pedidas: readonly PecaPedida[], mesa = 300, primeiroId = 100): 
       return id;
     },
     progresso: (feitas, total, pedida) => b.progresso.push(`${feitas}/${total} ${nomeNoPacote(pedida)}`),
-    pronto: (arquivos) => b.prontos.push(arquivos),
+    pronto: (arquivos, medidas) => {
+      b.prontos.push(arquivos);
+      b.medidas.push(medidas);
+    },
     falhou: (falha) => b.falhas.push(falha),
   });
   return b;
@@ -114,6 +120,20 @@ describe("criarColetor", () => {
     b.prontos[0]!.forEach((arquivo, i) => {
       const r = resposta(0, TRES[i]!, 7 * i, 10 + i);
       expect(arquivo.bytes).toEqual(gravarStlBinario({ posicoes: r.posicoes, indices: r.indices }));
+    });
+  });
+
+  it("junto vêm as medidas de cada peça, na ordem: tamanho, volume do worker e área da malha", () => {
+    const b = bancada(TRES);
+    b.coletor.iniciar();
+    TRES.forEach((pedida, i) => b.coletor.receber(resposta(101 + i, pedida, 7 * i, 10 + i)));
+    expect(b.medidas.length).toBe(1);
+    expect(b.medidas[0]!.map((m) => m.pedida)).toEqual(TRES);
+    b.medidas[0]!.forEach((medida, i) => {
+      const lado = 10 + i;
+      expect(medida.tamanho).toEqual([lado, lado, lado]);
+      expect(medida.volume).toBeCloseTo((lado * lado * lado) / 6, 9);
+      expect(medida.area).toBeCloseTo((lado * lado * (3 + Math.sqrt(3))) / 2, 3);
     });
   });
 
@@ -238,11 +258,12 @@ describe("pacote da configuração padrão, com as peças de verdade", () => {
     ...gabaritosDaConfiguracao(g, CONFIG_PADRAO.gabaritos).pecas,
   ].map(pedidaDaLista);
 
-  it("stl/ tem os arquivos de saida/janela_233x144/stl; gabaritos/ tem os sete gabaritos; o zip fecha", async () => {
+  it("stl/ tem os arquivos de saida/janela_233x144/stl; gabaritos/ tem os sete; a lista começa igual à do gerar.py; o zip fecha", async () => {
     const m = await carregarManifold();
     const fila: Resposta[] = [];
     let id = 0;
     let arquivos: ArquivoDoZip[] | undefined;
+    let medidas: MedidaDaPeca[] | undefined;
     const falhas: FalhaDoPacote[] = [];
     const coletor = criarColetor({
       pedidas,
@@ -254,8 +275,9 @@ describe("pacote da configuração padrão, com as peças de verdade", () => {
         return id;
       },
       progresso: () => undefined,
-      pronto: (prontos) => {
+      pronto: (prontos, medidos) => {
         arquivos = prontos;
+        medidas = medidos;
       },
       falhou: (falha) => falhas.push(falha),
     });
@@ -275,6 +297,23 @@ describe("pacote da configuração padrão, com as peças de verdade", () => {
       GABARITOS.map((gabarito) => `gabaritos/${gabarito}.stl`).sort(),
     );
     expect(nomes.length).toBe(pedidas.length);
+
+    // Com a lista: o zip inteiro da janela, como a página o monta.
+    const r = calcular(CONFIG_PADRAO);
+    if (!r.ok) throw new Error(r.erro.mensagem);
+    const itens = [
+      ...pecasDaConfiguracao(g),
+      ...gabaritosDaConfiguracao(g, CONFIG_PADRAO.gabaritos).pecas,
+    ];
+    const completos = arquivosComLista(g, r.avisos.map((a) => a.codigo), itens, arquivos!, medidas!);
+    expect(completos.slice(0, -1)).toEqual(arquivos);
+    const lista = completos.at(-1)!;
+    expect(lista.nome).toBe(ARQUIVO_DA_LISTA);
+    expect(nomeNoZipValido(lista.nome)).toBe(true);
+    const texto = new TextDecoder("utf-8", { fatal: true }).decode(lista.bytes);
+    expect(texto.startsWith(lerListaDeReferencia("janela_233x144"))).toBe(true);
+    expect(texto).toContain("## Gabaritos (so da aplicacao web)");
+    arquivos = completos;
 
     const zip = gravarZip(arquivos!, new Date(2026, 11, 7, 12, 0, 0));
     const soma = arquivos!.reduce((s, a) => s + 76 + 2 * a.nome.length + a.bytes.length, 22);

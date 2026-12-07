@@ -4,6 +4,7 @@
  * O coletor não fala com o worker nem com a página: quem chama entrega as
  * respostas e recebe o progresso, os arquivos prontos ou o motivo da falha.
  */
+import { areaDaMalhaIndexada } from "../geometria/malha";
 import { GABARITOS } from "../geometria/protocolo";
 import type { PecaPedida, Resposta } from "../geometria/protocolo";
 import { arquivoDaPedida } from "../geometria/segmentos";
@@ -21,6 +22,16 @@ export const PASTA_DOS_GABARITOS = "gabaritos";
 export function nomeNoPacote(pedida: PecaPedida): string {
   const gabarito = (GABARITOS as readonly string[]).includes(pedida.peca);
   return `${gabarito ? PASTA_DOS_GABARITOS : PASTA_DOS_STL}/${arquivoDaPedida(pedida)}.stl`;
+}
+
+/** O que a lista de peças precisa saber de cada STL do pacote. */
+export interface MedidaDaPeca {
+  pedida: PecaPedida;
+  tamanho: TamanhoNaMesa;
+  /** mm³, como o worker mediu no sólido */
+  volume: number;
+  /** mm², da malha recebida */
+  area: number;
 }
 
 export type FalhaDoPacote =
@@ -43,7 +54,8 @@ export interface OpcoesDoColetor {
   pedir: (pedida: PecaPedida) => number;
   /** Chamada antes de cada pedido: `feitas` de `total`, e a peça que vai ser pedida. */
   progresso: (feitas: number, total: number, pedida: PecaPedida) => void;
-  pronto: (arquivos: ArquivoDoZip[]) => void;
+  /** Os STL e, na mesma ordem, as medidas de cada peça. */
+  pronto: (arquivos: ArquivoDoZip[], medidas: MedidaDaPeca[]) => void;
   falhou: (falha: FalhaDoPacote) => void;
 }
 
@@ -71,6 +83,7 @@ function textoDoErro(erro: unknown): string {
 export function criarColetor(opcoes: OpcoesDoColetor): Coletor {
   const { pedidas, mesa } = opcoes;
   const arquivos: ArquivoDoZip[] = [];
+  const medidas: MedidaDaPeca[] = [];
   let estado: "novo" | "ativo" | "fim" = "novo";
   let indice = 0;
   let idEsperado: number | undefined;
@@ -127,24 +140,33 @@ export function criarColetor(opcoes: OpcoesDoColetor): Coletor {
         return true;
       }
       let bytes: Uint8Array;
+      let medida: MedidaDaPeca;
       try {
+        const malha = { posicoes: resposta.posicoes, indices: resposta.indices };
         const naMesa = verificarMesa(resposta.posicoes, mesa);
         if (!naMesa.cabe) {
           falhar({ motivo: "mesa", pedida, tamanho: naMesa.tamanho });
           return true;
         }
-        bytes = gravarStlBinario({ posicoes: resposta.posicoes, indices: resposta.indices });
+        bytes = gravarStlBinario(malha);
+        medida = {
+          pedida,
+          tamanho: naMesa.tamanho,
+          volume: resposta.volume,
+          area: areaDaMalhaIndexada(malha),
+        };
       } catch (erro) {
         falhar({ motivo: "malha", pedida, mensagem: textoDoErro(erro) });
         return true;
       }
       arquivos.push({ nome: nomeNoPacote(pedida), bytes });
+      medidas.push(medida);
       indice += 1;
       if (indice < pedidas.length) {
         pedirAtual();
       } else {
         encerrar();
-        opcoes.pronto(arquivos);
+        opcoes.pronto(arquivos, medidas);
       }
       return true;
     },

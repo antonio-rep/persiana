@@ -175,3 +175,22 @@ export function malhaParaImprimir(solido: Manifold): MalhaIndexada {
   }
   return malha;
 }
+
+/** Área da superfície, mm²: soma das áreas dos triângulos. */
+export function areaDaMalhaIndexada(malha: MalhaIndexada): number {
+  const { posicoes, indices } = malha;
+  let dobro = 0;
+  for (let i = 0; i + 2 < indices.length; i += 3) {
+    const a = indices[i]! * 3;
+    const b = indices[i + 1]! * 3;
+    const c = indices[i + 2]! * 3;
+    const ux = posicoes[b]! - posicoes[a]!;
+    const uy = posicoes[b + 1]! - posicoes[a + 1]!;
+    const uz = posicoes[b + 2]! - posicoes[a + 2]!;
+    const vx = posicoes[c]! - posicoes[a]!;
+    const vy = posicoes[c + 1]! - posicoes[a + 1]!;
+    const vz = posicoes[c + 2]! - posicoes[a + 2]!;
+    dobro += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
+  }
+  return dobro / 2;
+}
