@@ -161,3 +161,19 @@ Uma entrada por decisão. Não apagar: decisão revista ganha entrada nova que c
 - **Não adotado agora:** Trusted Types (`require-trusted-types-for 'script'`). Exigiria política própria para criar o worker; a aplicação não usa `innerHTML`. Reavaliar na fase 6.
 - **Fontes:** https://developer.mozilla.org/docs/Web/HTTP/Headers/Content-Security-Policy/script-src · https://www.w3.org/TR/CSP/latest/ · https://chromium.googlesource.com/chromium/src/+/f7c475b89dc0281b63133497efefa6b6cc007c64 · https://bugzilla.mozilla.org/show_bug.cgi?id=1740263 · https://caniuse.com/mdn-http_headers_content-security-policy_script-src_wasm-unsafe-eval
 
+### D26 — Hospedagem: GitHub Pages, aceitando os limites da CSP em `<meta>` (2026-12-06)
+- **Decisão do usuário**, depois de ver os dois limites de D25 (worker fora da política; sem `frame-ancestors`). Recomendação do Claude era Cloudflare Pages; o usuário escolheu GitHub Pages.
+- **Risco aceito:** página pode ser embutida em `<iframe>` de terceiros; o worker roda sem CSP. Hoje a aplicação não tem login, dado do usuário nem ação sensível.
+- **Rever se** a aplicação passar a guardar dados, aceitar arquivo de terceiros ou carregar configuração por endereço (link compartilhável): aí os dois limites pesam mais.
+- **Saída:** trocar para Cloudflare Pages é só acrescentar `web/public/_headers` e ligar o repositório lá; o build é o mesmo.
+
+### D27 — Workflow de publicação (F0.6, 2026-12-06)
+- **Arquivo:** `.github/workflows/publicar.yml`. Dispara em push para `main` e manualmente.
+- **Permissões:** nenhuma no topo. Job `construir`: `contents: read`. Job `publicar`: `pages: write` e `id-token: write`, sem baixar nem executar código do repositório. `persist-credentials: false` no checkout.
+- **Ações fixadas por SHA de commit** (conferidos com `git ls-remote` em 2026-12-06): `actions/checkout` v7.0.1 `3d3c42e5aac5ba805825da76410c181273ba90b1`; `actions/setup-node` v7.2.0 `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`; `actions/upload-pages-artifact` v5.0.0 `fc324d3547104276b827a68afc52ff2a11cc49c9`; `actions/deploy-pages` v5.0.1 `368f82528645a54fb793d4d04e342629a3f51346`.
+- **Sem `actions/configure-pages`:** só serviria para descobrir o caminho base, e o build usa caminhos relativos (`base: "./"`). Uma ação e uma permissão a menos.
+- **Sem cache de dependências:** instalação sempre limpa com `npm ci`; evita cache envenenado em job que publica. Custo: alguns segundos por execução.
+- **Portões antes de publicar:** `npm ci` (com `ignore-scripts`), `npm audit signatures`, `npm audit --omit=dev --audit-level=high`, testes, tipos e build. Falhou um, não publica.
+- **Simulado localmente** a partir de `git archive` do último commit, em instalação limpa (Windows): tudo passou; 31 pacotes com atestado verificado.
+- **Não verificado até a primeira execução real:** sintaxe do YAML pelo GitHub (não há `actionlint` nem leitor de YAML na máquina), `npm ci` em Linux, e o site em subpasta.
+

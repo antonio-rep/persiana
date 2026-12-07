@@ -1,0 +1,75 @@
+name: Publicar no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Nenhuma permissão por padrão; cada job declara só o que usa.
+permissions: {}
+
+# Uma publicação por vez; a que está em andamento termina antes da próxima.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construir:
+    name: Testar e construir
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      # Ações fixadas pelo SHA do commit; a versão fica no comentário.
+      - name: Baixar o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar o Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.23.0"
+          # Sem cache de dependências: instalação sempre limpa a partir do lock.
+
+      # web/.npmrc tem ignore-scripts=true: nenhum script de pacote roda aqui.
+      - name: Instalar dependências exatamente como no package-lock.json
+        run: npm ci
+
+      - name: Conferir assinaturas dos pacotes no registro
+        run: npm audit signatures
+
+      - name: Auditar dependências que vão para o site
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Rodar os testes
+        run: npm test
+
+      - name: Verificar tipos e construir
+        run: npm run build
+
+      - name: Guardar o site construído
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: web/dist
+
+  publicar:
+    name: Publicar
+    needs: construir
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Só este job pode publicar, e ele não baixa nem executa código do repositório.
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - name: Publicar no GitHub Pages
+        id: publicacao
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

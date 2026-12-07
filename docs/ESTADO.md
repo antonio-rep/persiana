@@ -10,7 +10,18 @@ Atualizado em: 2026-12-06
 
 ## Tarefa em andamento
 
-Nenhuma.
+### F0.6 Publicar no GitHub Pages por Actions — EM ANDAMENTO (iniciada em 2026-12-06)
+Critério de pronto: push em `main` dispara o workflow, que instala, testa, constrói e publica `web/dist`; site abre no endereço do GitHub Pages em subpasta, peça aparece, download funciona, console sem erro nem violação de CSP.
+Arquivos: `.github/workflows/publicar.yml`, `docs/*`
+- [x] decisão de hospedagem: GitHub Pages (usuário, 2026-12-06; D26)
+- [x] levantar SHA das ações oficiais (última versão de cada)
+- [x] escrever o workflow (permissões mínimas, ações por SHA, sem cache)
+- [x] simular localmente os passos do job (`npm ci`, assinaturas, auditoria, testes, build) a partir de instalação limpa
+- [ ] commit local
+- [ ] USUÁRIO: `git push -u origin main` (P1)
+- [ ] USUÁRIO: no GitHub, Settings > Pages > Source = "GitHub Actions"
+- [ ] conferir a execução do workflow e o site publicado (em subpasta)
+- [ ] marcar F0.6 em `PLANO.md`, registrar em `DECISOES.md`, commit
 
 <!-- Modelo para usar ao iniciar um ciclo:
 
@@ -25,17 +36,15 @@ Arquivos: <quais serão tocados>
 
 ## Próximo passo
 
-Antes da F0.6, decisão do usuário (P12): GitHub Pages (CSP só em `<meta>`, worker e `frame-ancestors` descobertos) ou Cloudflare Pages (cabeçalhos completos).
+F0.6 está parada esperando o usuário: (1) `git push -u origin main`; (2) no GitHub, Settings > Pages > Source = "GitHub Actions". Depois: conferir a execução do workflow (aba Actions) e o site publicado, e fechar a tarefa.
 
-F0.6 em `docs/PLANO.md`: publicar por GitHub Actions (ações fixadas por SHA, permissões mínimas, `npm ci` + testes + build, artefato `web/dist`). Exige o repositório no GitHub com os commits enviados (P1) e Pages ligado nas configurações do repositório, ambos do usuário.
-
-Se a publicação ficar bloqueada, a fase 1 (F1.1, portar `LIMITES` e validação de `gerar.py`) pode começar: não depende da hospedagem.
+Enquanto isso pode começar a fase 1: F1.1 em `docs/PLANO.md` (portar `LIMITES` e a validação de configuração de `gerar.py`). Ao iniciar, deixar F0.6 anotada como AGUARDANDO USUÁRIO em vez de EM ANDAMENTO.
 
 Do usuário: abrir `ponteira.stl` em um fatiador (P11).
 
 ## Bloqueios
 
-- F0.6: decisão de hospedagem (P12) e envio ao GitHub (P1). F0.6 depende do envio ao GitHub (P1: autenticação SSH falhou a partir do Claude).
+- F0.6: envio ao GitHub (P1) e ligar Pages com fonte "GitHub Actions". Ambos do usuário. F0.6 depende do envio ao GitHub (P1: autenticação SSH falhou a partir do Claude).
 
 ## Últimos ciclos
 
@@ -50,3 +59,4 @@ Do usuário: abrir `ponteira.stl` em um fatiador (P11).
 | 2026-12-06 | F0.3 ponteira em 3D | 72 testes; ponteira do Manifold igual ao STL de referência (volume difere 2e-6 mm³); página em `dev` e build mostra a peça e gira com o mouse; só mesma origem; console limpo (D22, D23) |
 | 2026-12-06 | F0.4 exportar STL | 103 testes; ida e volta igual à referência; botão entrega `ponteira.stl` de 20 784 bytes em `dev` e build; falta abrir em fatiador (P11) (D24) |
 | 2026-12-06 | F0.5 CSP em `<meta>` | 119 testes; build com CSP funciona sem violação e bloqueia `eval`, código em linha e origem externa; worker fica fora da política sem cabeçalho HTTP (D25, P12) |
+| 2026-12-06 | F0.6 workflow (parcial) | hospedagem decidida (D26); `publicar.yml` escrito e simulado localmente (D27); falta push e ligar Pages |

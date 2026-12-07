@@ -7,7 +7,7 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 ### P1 — Envio ao GitHub
 - Repositório local criado (ramo `main`), remoto `origin` = `git@github.com:antonio-rep/persiana.git`.
 - `git push` pelo Claude falhou em 2026-12-06: `Permission denied (publickey)` com o ssh do Git; com o `ssh.exe` do Windows, `agent refused operation` na chave `antonio-rep`. Usuário precisa enviar pelo próprio terminal ou destravar a chave no agente.
-- Necessário para F0.6.
+- Necessário para F0.6. Depois do push: no GitHub, Settings > Pages > Source = "GitHub Actions" (sem isso o job `publicar` falha).
 
 ## Técnicas
 
@@ -47,7 +47,7 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 
 ### P12 — CSP sem cabeçalho HTTP: worker e `frame-ancestors` descobertos
 - No GitHub Pages a CSP só existe em `<meta>`: não cobre o Web Worker nem impede a página de ser embutida em `<iframe>` (D25).
-- **Decisão do usuário, antes da F0.6:** manter GitHub Pages aceitando esses dois limites, ou publicar no Cloudflare Pages (arquivo `_headers` permite CSP completa, `frame-ancestors 'none'`, `X-Content-Type-Options`, e a mesma política no script do worker).
+- Decidido em 2026-12-06: GitHub Pages, limites aceitos (D26). Rever se a aplicação passar a guardar dados ou carregar configuração por endereço.
 - Testar a aplicação com a CSP em Firefox e Safari (só o Chromium foi conferido).
 - Conferir que o download grava o arquivo em disco com a CSP ativa (junto com P11).
 

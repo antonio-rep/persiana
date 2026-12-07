@@ -35,6 +35,7 @@ Gerador paramétrico de persiana externa com lâminas inteiras de forro de PVC. 
 | `ver.py` | Abre a montagem no Blender com cores e vista enquadrada |
 | `LEIA-ME.md` | Uso do gerador e explicação do mecanismo |
 | `web/` | Aplicação web (fase 0) |
+| `.github/workflows/publicar.yml` | Testa, constrói e publica `web/dist` no GitHub Pages |
 | `docs/ESTADO.md` | Onde estamos e próximo passo |
 | `docs/PLANO.md` | Fases e tarefas da aplicação web |
 | `docs/DECISOES.md` | Decisões com motivo e fontes |
