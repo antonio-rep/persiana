@@ -138,26 +138,13 @@ describe("limpeza na travessa (caso real)", () => {
     }
   });
 
-  it("segmentos que o Blender deixou abertos (P19): a aplicação fecha, e o volume fica perto", async () => {
-    const m = await carregarManifold();
-    const diferencas: number[] = [];
+  it("nenhuma peça da referência chega aberta: o gerar.py fecha as costuras do Blender (P19, D54)", () => {
+    const abertas: string[] = [];
     for (const variacao of lerReferenciaDePecas().variacoes) {
       for (const [arquivo, peca] of Object.entries(variacao.pecas)) {
-        if (peca.abertas === 0) continue;
-        const gv = geometriaDaVariacao(variacao);
-        const grupo = segmentosDaTravessa(gv).grupos.find((x) => x.arquivo === arquivo);
-        if (grupo === undefined) throw new Error(`grupo ausente: ${arquivo}`);
-        const s = travessa(m, camposDaTravessa(gv), gv.Ltseg, grupo.pontaEsq, grupo.pontaDir, grupo.estacoes);
-        try {
-          expect(malhaFechada(malhaParaImprimir(s))).toBe(true);
-          diferencas.push(Math.abs(s.volume() - peca.volume) / peca.volume);
-        } finally {
-          s.delete();
-        }
+        if (peca.abertas !== 0) abertas.push(`${variacao.nome} / ${arquivo}`);
       }
     }
-    expect(diferencas).toHaveLength(5);
-    // A malha aberta do Blender ainda mede quase o mesmo volume: o defeito é local.
-    for (const d of diferencas) expect(d).toBeLessThan(1e-3);
+    expect(abertas).toEqual([]);
   });
 });

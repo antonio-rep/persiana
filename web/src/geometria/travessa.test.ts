@@ -36,10 +36,10 @@ const SEGMENTOS = REFERENCIA.variacoes.flatMap((variacao) =>
 );
 
 describe("travessa: cada segmento contra o do Blender", () => {
-  it("a referência tem segmentos que o Blender fechou e os que deixou abertos (P19)", () => {
+  it("todo segmento da referência chega fechado: o gerar.py fecha as costuras do Blender (P19, D54)", () => {
     const abertos = SEGMENTOS.filter(([, v, arquivo]) => v.pecas[arquivo]?.abertas !== 0);
     expect(SEGMENTOS.length).toBeGreaterThanOrEqual(100);
-    expect(abertos).toHaveLength(5);
+    expect(abertos.map(([rotulo]) => rotulo)).toEqual([]);
   });
 
   it.each(SEGMENTOS)("%s", async (_rotulo, variacao, arquivo) => {
@@ -60,8 +60,8 @@ describe("travessa: cada segmento contra o do Blender", () => {
         expect(d.defeitos).toEqual([]);
         expect(partesDe(s)).toBe(1);
         expect(d.caixa).toBeLessThan(2e-4);
-        // Vale também nos 5 segmentos que o Blender deixa com arestas abertas
-        // (P19): o defeito de lá é de costura, sem área; as medidas batem (D49).
+        // Vale também nos segmentos em que a booleana do Blender deixa um furo
+        // sem área, que o gerar.py fecha (P19, D54): as medidas batem (D49).
         expect(d.volumeRelativo).toBeLessThan(1e-4);
         expect(d.areaRelativa).toBeLessThan(1e-4);
       } finally {

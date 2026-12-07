@@ -225,6 +225,30 @@ describe("caixasDaMontagem", () => {
     expect(conta("cabo")).toBe(g.ncabos);
   });
 
+  it("travessa e ponteiras ficam fora do perfil U, às folgas declaradas da boca (D54)", () => {
+    for (const arquivo of ["config.json", "config_janela_233x144.json"] as const) {
+      const gj = geometriaDe(arquivo);
+      const caixas = caixasDaMontagem(gj, poseFechada(gj));
+      const emX = (c: CaixaDaMontagem): [number, number] => [
+        c.centro[0] - c.tamanho[0] / 2,
+        c.centro[0] + c.tamanho[0] / 2,
+      ];
+      const perfis = caixas.filter((c) => c.tipo === "perfil").map(emX);
+      const bocaEsq = Math.min(...perfis.map(([, b]) => b));
+      const bocaDir = Math.max(...perfis.map(([a]) => a));
+      expect(bocaEsq, arquivo).toBeCloseTo(gj.boca, 9);
+      expect(bocaDir, arquivo).toBeCloseTo(gj.W - gj.boca, 9);
+      const travessas = caixas.filter((c) => c.tipo === "travessa").map(emX);
+      expect(Math.min(...travessas.map(([a]) => a)) - bocaEsq, arquivo).toBeCloseTo(gj.tr_folga_ponta, 9);
+      expect(bocaDir - Math.max(...travessas.map(([, b]) => b)), arquivo).toBeCloseTo(gj.tr_folga_ponta, 9);
+      // Corpo da ponteira (a caixa larga; o pino é a estreita, que entra no perfil).
+      const corpos = caixas.filter((c) => c.tipo === "ponteira" && c.tamanho[1] > gj.pino + 1).map(emX);
+      expect(corpos).toHaveLength(2 * gj.n_lam);
+      expect(Math.min(...corpos.map(([a]) => a)) - bocaEsq, arquivo).toBeCloseTo(gj.folga_p, 9);
+      expect(bocaDir - Math.max(...corpos.map(([, b]) => b)), arquivo).toBeCloseTo(gj.folga_p, 9);
+    }
+  });
+
   it("todo tipo tem cor, com componentes de 0 a 1", () => {
     for (const caixa of caixasDaMontagem(g, poseFechada(g))) {
       const cor = CORES[caixa.tipo];

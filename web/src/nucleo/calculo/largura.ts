@@ -15,6 +15,8 @@ export type Estacao = readonly [x: number, cabo: boolean];
 export interface GLargura {
   /** costas do perfil U esquerdo */
   x0: number;
+  /** boca do perfil U esquerdo (`canal` é a profundidade interna) */
+  boca: number;
   /** distância entre apoios contra o vento */
   Wm: number;
   /** lâmina montada, entre faces das ponteiras */
@@ -41,14 +43,15 @@ export interface GLargura {
 
 export function calcularLargura(g: GBase & GGuia & GTravessa): GLargura {
   const x0 = g.afast + g.g_fundo;
+  const boca = x0 + g.u_alt;
   const interno = g.W - 2 * x0;
   const Wm = interno / g.m;
-  const Lp = interno - 2 * g.canal - 2 * g.folga_p;
+  const Lp = g.W - 2 * boca - 2 * g.folga_p;
   const Lf = Lp - 2 * g.pf - 1.0;
-  const Lt = interno - 2 * g.canal - 2 * g.tr_folga_ponta;
-  const xe = x0 + g.canal + g.folga_p;
+  const Lt = g.W - 2 * boca - 2 * g.tr_folga_ponta;
+  const xe = boca + g.folga_p;
   const xd = g.W - xe;
-  const xtr0 = x0 + g.canal + g.tr_folga_ponta;
+  const xtr0 = boca + g.tr_folga_ponta;
   const balanco = 120.0;
   if (Lf < 2 * balanco + 150) {
     throw new ErroDeCalculo("vao_estreito", "Vão estreito demais para este projeto.");
@@ -85,5 +88,5 @@ export function calcularLargura(g: GBase & GGuia & GTravessa): GLargura {
     );
   }
 
-  return { x0, Wm, Lp, Lf, Lt, xe, xd, xtr0, balanco, est, pe, pd, est_local };
+  return { x0, boca, Wm, Lp, Lf, Lt, xe, xd, xtr0, balanco, est, pe, pd, est_local };
 }

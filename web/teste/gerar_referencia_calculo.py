@@ -66,8 +66,8 @@ DIRIGIDOS = [
     # Parte 3: largura, estacoes, altura, suportes, segmentos.
     ("vao estreito", {("vao", "largura"): 200}),
     ("lamina maior que a regua de forro", {("lamina", "regua_comprimento"): 2000}),
-    ("lamina cabe justa na regua", {("lamina", "regua_comprimento"): 2254.1}),
-    ("lamina nao cabe por pouco na regua", {("lamina", "regua_comprimento"): 2254}),
+    ("lamina cabe justa na regua", {("lamina", "regua_comprimento"): 2252.1}),
+    ("lamina nao cabe por pouco na regua", {("lamina", "regua_comprimento"): 2252}),
     ("cabos demais para a largura", {("vao", "cabos"): 7, ("vao", "largura"): 470}),
     ("sete cabos em vao largo", {("vao", "cabos"): 7, ("vao", "largura"): 4000, ("lamina", "regua_comprimento"): 6000,
                                  ("lamina", "variacao_temperatura_c"): 10}),

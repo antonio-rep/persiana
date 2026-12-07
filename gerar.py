@@ -288,14 +288,15 @@ def calcular(c):
 
     # Largura: afastamento, suporte e perfil U nas duas paredes; a lamina vai de canal a canal.
     g.x0 = g.afast + g.g_fundo                  # costas do perfil U esquerdo
+    g.boca = g.x0 + g.u_alt                     # boca do perfil U esquerdo (g.canal e a profundidade interna)
     interno = g.W - 2 * g.x0
     g.Wm = interno / g.m                        # distancia entre apoios contra o vento
-    g.Lp = interno - 2 * g.canal - 2 * g.folga_p     # lamina montada, entre faces das ponteiras
+    g.Lp = g.W - 2 * g.boca - 2 * g.folga_p     # lamina montada, entre faces das ponteiras
     g.Lf = g.Lp - 2 * g.pf - 1.0                # comprimento de corte da tira de forro
-    g.Lt = interno - 2 * g.canal - 2 * g.tr_folga_ponta
-    g.xe = g.x0 + g.canal + g.folga_p           # face da ponteira esquerda
+    g.Lt = g.W - 2 * g.boca - 2 * g.tr_folga_ponta
+    g.xe = g.boca + g.folga_p                   # face da ponteira esquerda
     g.xd = g.W - g.xe
-    g.xtr0 = g.x0 + g.canal + g.tr_folga_ponta  # inicio da travessa
+    g.xtr0 = g.boca + g.tr_folga_ponta          # inicio da travessa
     g.balanco = 120.0                           # da ponta da lamina ate a primeira estacao
     if g.Lf < 2 * g.balanco + 150:
         erro("vao estreito demais para este projeto")
@@ -383,7 +384,7 @@ def calcular(c):
     q_vento = g.pressao_vento * 1e-6 * g.passo
     xs = [x for x, _ in g.est]
     g.vao_peso = max(b - a for a, b in zip(xs, xs[1:]))       # entre cordoes de espacamento
-    apoios = [g.x0 + g.canal] + [x + g.dx_cabo for x, cabo in g.est if cabo] + [g.W - g.x0 - g.canal]
+    apoios = [g.boca] + [x + g.dx_cabo for x, cabo in g.est if cabo] + [g.W - g.boca]
     g.vao_vento = max(b - a for a, b in zip(apoios, apoios[1:]))   # entre pinos e cabos
     k = 5 / (384 * g.E * inercia)
     g.flecha_peso = k * q_peso * g.vao_peso ** 4     # lamina horizontal
@@ -851,12 +852,66 @@ def construir(g):
     }
     if g.ncabos:
         extras["cabo"] = cilindro(g.cabo, (0, 0, 0), (0, 0, g.H), lados=12)
+    for nome, ob, _qtd, _obs in pecas:
+        fechados = fechar_costuras(ob)
+        if fechados:
+            print(f"COSTURA: {nome}: {fechados} furo(s) sem area fechado(s)")
     return pecas, ferragens, extras
 
 
 # --------------------------------------------------------------------------
 # Verificacao e exportacao
 # --------------------------------------------------------------------------
+
+AREA_DE_COSTURA = 1e-3  # mm2; furo de malha menor que isto e costura, nao defeito de forma
+
+
+def fechar_costuras(ob):
+    """Fecha furos sem area deixados pela booleana do Blender; devolve quantos fechou.
+
+    A booleana exata as vezes descarta um triangulo quase degenerado (tres
+    vertices quase alinhados numa face plana) e a malha fica com tres arestas
+    abertas em volta de um furo de area desprezivel. So esses furos sao
+    fechados; um furo com area continua aberto e a exportacao acusa a peca.
+    """
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    soltas = {e for e in bm.edges if len(e.link_faces) == 1}
+    fechados = 0
+    while soltas:
+        # Uma volta fechada de arestas abertas, seguindo de vertice em vertice.
+        primeira = soltas.pop()
+        volta = [primeira]
+        inicio, atual = primeira.verts
+        while atual != inicio:
+            seguinte = next((e for e in atual.link_edges if e in soltas), None)
+            if seguinte is None:
+                volta = None
+                break
+            soltas.discard(seguinte)
+            volta.append(seguinte)
+            atual = seguinte.other_vert(atual)
+        if volta is None:
+            continue
+        # Area do poligono da volta (vetor de Newell); so fecha se for desprezivel.
+        pontos = []
+        v = inicio
+        for e in volta:
+            pontos.append(v.co.copy())
+            v = e.other_vert(v)
+        normal = Vector((0.0, 0.0, 0.0))
+        for a, b in zip(pontos, pontos[1:] + pontos[:1]):
+            normal += a.cross(b)
+        if normal.length / 2 < AREA_DE_COSTURA:
+            bmesh.ops.holes_fill(bm, edges=volta, sides=len(volta))
+            fechados += 1
+    if fechados:
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        bm.to_mesh(ob.data)
+        ob.data.update()
+    bm.free()
+    return fechados
+
 
 def analisar(ob):
     bm = bmesh.new()

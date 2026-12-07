@@ -194,14 +194,14 @@ describe("calcular(): igual ao gerar.py", () => {
 });
 
 describe("calcular(): cobertura da porta", () => {
-  it("os 159 campos de g do Python, nem um a mais", () => {
+  it("os 160 campos de g do Python, nem um a mais", () => {
     const caso = referencia.casos.find((c) => c.origem === "config_janela_233x144.json")!;
     const r = calcularCaso(caso);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     const portados = Object.keys(r.g);
-    expect(Object.keys(caso.g).length).toBe(159);
-    expect(portados.length).toBe(159);
+    expect(Object.keys(caso.g).length).toBe(160);
+    expect(portados.length).toBe(160);
     expect(portados.filter((k) => !Object.hasOwn(caso.g, k))).toEqual([]);
     // Últimos campos de cada parte, para o corte ficar explícito.
     expect(portados).toContain("pass_comp");
@@ -383,5 +383,34 @@ describe("verificações que a referência não alcança", () => {
     expect(codigoDe(() => calcularAltura(c, { ...g, sup_comp: 700 }))).toBe(
       "vao_baixo_para_suportes",
     );
+  });
+});
+
+describe("boca do perfil U (D54)", () => {
+  it("em todo caso que calcula: a boca é o fim do perfil, e lâmina, travessa e apoios saem dela", () => {
+    let calculados = 0;
+    for (const caso of referencia.casos) {
+      const r = calcularCaso(caso);
+      if (!r.ok) continue;
+      calculados += 1;
+      const g = r.g;
+      const onde = caso.origem;
+      // O perfil vai das costas (x0) até x0 + u_alt; o canal é só a parte de dentro.
+      expect(g.boca, onde).toBeCloseTo(g.x0 + g.u_alt, 12);
+      expect(g.boca - g.x0 - g.canal, onde).toBeCloseTo(g.u_par, 12);
+      // Folgas declaradas, medidas da boca de verdade.
+      expect(g.xe - g.boca, onde).toBeCloseTo(g.folga_p, 9);
+      expect(g.xtr0 - g.boca, onde).toBeCloseTo(g.tr_folga_ponta, 9);
+      // Simétrico: o mesmo do lado direito.
+      expect(g.W - g.boca - g.xd, onde).toBeCloseTo(g.folga_p, 9);
+      expect(g.W - g.boca - (g.xtr0 + g.Lt), onde).toBeCloseTo(g.tr_folga_ponta, 9);
+      expect(g.xd - g.xe, onde).toBeCloseTo(g.Lp, 9);
+      // A travessa não entra no perfil; só a língua, e menos que o canal.
+      expect(g.xtr0, onde).toBeGreaterThan(g.boca);
+      expect(g.tr_lingua - g.tr_folga_ponta, onde).toBeLessThanOrEqual(g.canal - 3);
+      // No calor a ponteira ainda não encosta na boca.
+      expect(g.folga_p - g.dilat / 2, onde).toBeCloseTo(1.5, 9);
+    }
+    expect(calculados).toBeGreaterThanOrEqual(2);
   });
 });

@@ -19,7 +19,7 @@ import type { GTravessa } from "./calculo/travessa";
 import type { Config } from "./config";
 
 /**
- * Geometria derivada da configuração: o `g` do gerar.py. Tem os mesmos 159 campos,
+ * Geometria derivada da configuração: o `g` do gerar.py. Tem os mesmos 160 campos,
  * com os mesmos nomes; cada parte de `calcular()` contribui com um bloco.
  */
 export type Geometria = GBase &

@@ -54,9 +54,9 @@ export function calcularEstimativas(
   const q_vento = g.pressao_vento * 1e-6 * g.passo;
   const vao_peso = maiorIntervalo(g.est.map(([x]) => x));
   const apoios = [
-    g.x0 + g.canal,
+    g.boca,
     ...g.est.filter(([, cabo]) => cabo).map(([x]) => x + g.dx_cabo),
-    g.W - g.x0 - g.canal,
+    g.W - g.boca,
   ];
   const vao_vento = maiorIntervalo(apoios);
   const k = 5 / (384 * g.E * inercia);

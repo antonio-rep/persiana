@@ -109,7 +109,7 @@ describe("números conhecidos das listas (escritos à mão, do arquivo)", () => 
     expect(g.barras).toBe(1);
     expect(g.custo_forro + g.custo_perfil).toBeCloseTo(294.58, 9);
     expect(g.passo).toBeCloseTo(66.51, 2);
-    expect(g.Lf).toBeCloseTo(2251, 0);
+    expect(g.Lf).toBeCloseTo(2249, 0);
     expect(g.Hg).toBe(1438);
   });
 
@@ -120,8 +120,8 @@ describe("números conhecidos das listas (escritos à mão, do arquivo)", () => 
     expect(g.n_sup).toBe(3);
     expect(g.nt).toBe(5);
     expect(g.passo).toBeCloseTo(68.64, 2);
-    expect(g.Lf).toBeCloseTo(1124, 0);
-    expect(g.Ltseg).toBeCloseTo(226.6, 9);
+    expect(g.Lf).toBeCloseTo(1122, 0);
+    expect(g.Ltseg).toBeCloseTo(226.2, 9);
   });
 });
 
