@@ -33,7 +33,7 @@ import {
 } from "./enquadramento";
 import type { Caixa, NomeDaVista, Vetor, Vista } from "./enquadramento";
 import type { FaceDoCorte } from "./corte";
-import { CORES, ehCordao, envolvente } from "./montagem";
+import { CORES, MAX_CAIXAS, ehCordao, envolvente } from "./montagem";
 import type { CaixaDaMontagem, TipoDeCaixa } from "./montagem";
 
 /** Vista com nome, ou "enquadrar": mesma direção, conteúdo inteiro no visor. */
@@ -103,8 +103,6 @@ const LEGENDA: readonly (readonly [TipoDeCaixa, string])[] = [
   ["espacamento", "Cordão de espaçamento"],
 ];
 
-/** Teto de caixas desenhadas: muito acima de qualquer configuração dentro dos limites. */
-const MAX_CAIXAS = 50_000;
 
 const MODOS: readonly (readonly [ModoDaCena, string, string])[] = [
   ["montagem", "Montagem", "Persiana montada no vão, simplificada em caixas"],

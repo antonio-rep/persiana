@@ -40,6 +40,12 @@ export interface CaixaDaMontagem {
   readonly giroX: number;
 }
 
+/**
+ * Teto de caixas que a cena aceita desenhar. A maior montagem que os limites
+ * aceitam tem 8210 (254 lâminas; ver tamanho.test.ts e D42).
+ */
+export const MAX_CAIXAS = 50_000;
+
 /** Posição das lâminas: inclinação e quanto a de baixo já subiu. */
 export interface Pose {
   /** Radianos; 0 = lâminas abertas (horizontais), `g.fech` = fechadas. */

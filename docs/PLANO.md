@@ -47,6 +47,7 @@ Pronto quando: dá para configurar uma janela e ler resumo, avisos e custo sem 3
 - [x] F3.3 Animação fechada / aberta / recolhida (2026-12-06)
 - [x] F3.4 Corte transversal (2026-12-06)
 - [x] F3.5 Cordões de elevação e de espaçamento na montagem e no corte, com legenda (2026-12-06)
+- [x] F3.6 Medir a atualização da montagem na maior persiana que os limites aceitam (critério da fase) (2026-12-07)
 
 Pronto quando: mexer num campo atualiza a montagem sem travar a tela.
 
