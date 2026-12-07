@@ -36,7 +36,7 @@ Arquivos: <quais serão tocados>
 
 ## Próximo passo
 
-Fase 3 concluída (F3.1 a F3.5). Antes da fase 4 (peças reais, que depende do protótipo físico, P3), decidir com o usuário: (a) medir o critério da fase 3 "mexer num campo atualiza a montagem sem travar a tela" (tempo de atualização ainda não medido); (b) qual peça da fase 4 portar primeiro. Rever junto: câmera entra na peça no zoom mais próximo; `touch-action` do visor em tela estreita (D37).
+Fase 3 concluída (F3.1 a F3.5). Antes da fase 4 (peças reais, que depende do protótipo físico, P3), decidir com o usuário: (a) medir o critério da fase 3 "mexer num campo atualiza a montagem sem travar a tela" (tempo de atualização ainda não medido); (b) qual peça da fase 4 portar primeiro. (c) duas propostas de mudança de projeto do usuário, que mexem no gerar.py e esperam decisão: estações intermediárias sem cabo guia (P17) e âncora do cabo colada no peitoril (P18). Rever junto: câmera entra na peça no zoom mais próximo; `touch-action` do visor em tela estreita (D37).
 
 F0.6 continua esperando o usuário: `git push -u origin main` e, no GitHub, Settings > Pages > Source = "GitHub Actions".
 

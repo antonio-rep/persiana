@@ -69,3 +69,31 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 - A montagem simplificada (e o `montagem.blend` do gerar.py) desenha só o cabo guia de aço, que é fixo entre verga e peitoril e não se move ao recolher. Os cordões de elevação (um por estação, que recolhem a cortina) e os de espaçamento (dois por estação) não são desenhados.
 - Usuário estranhou, em 2026-12-06, o "cabo" não recolher junto com as lâminas: sem os cordões na tela, o cabo guia parece ser o de elevação.
 - A decidir com o usuário: desenhar os cordões (elevação encurtando ao recolher; espaçamento dobrando entre lâminas empilhadas) ou só nomear o cabo guia na tela (legenda de cores). Desenhar vai além da referência: não há objeto no `montagem.blend` para conferir, a prova teria de ser contra `g` (`y_cord`, `dx_cord`, `r_cord`).
+
+### P17 — Estações intermediárias sem cabo guia (proposta do usuário, 2026-12-06)
+- **Motivo:** o usuário não quer cabo à vista no vão aberto nem furar verga e peitoril. Proposta: deixar o vento por conta das guias em U e pôr estações no meio (passador + cordões de espaçamento e de elevação) sem cabo guia, só para a lâmina não embarrigar com o próprio peso.
+- **O que os números da aplicação dizem** (janela 233x144, 300 Pa, 500 N por cabo; simulado no build em 2026-12-06):
+
+  | Cabos | Estações | Apoio a cada | Flecha por peso (aberta) | Flecha por vento (fechada) | Cabo cede |
+  |---|---|---|---|---|---|
+  | 0 | 2 | 2264 mm | 107,7 mm | 1944,6 mm | — |
+  | 1 | 3 | 1132 mm | 7,1 mm | 121,3 mm | 168 mm |
+  | 2 | 4 | 769 mm | 2,3 mm | 25,8 mm | 112 mm |
+  | 3 | 5 | 576 mm | 0,7 mm | 8,2 mm | 84 mm |
+
+- **Peso próprio:** a proposta vale. Quem sustenta a lâmina é a estação, não o cabo; a flecha por peso depende só do número de estações.
+- **Vento só com guia em U:** não segura com as lâminas fechadas. A estimativa de 1,9 m significa que a lâmina não resiste; conta grosseira (não validada): com uns 110 mm de flecha o pino sai do perfil U, o que a estimativa linear põe perto de 17 Pa (vento de uns 20 km/h). Abertas ou recolhidas, o vento pega a lâmina de quina e a guia basta. Dividir o vão em dois não resolve (flecha cai 16 vezes, ainda cerca de 120 mm).
+- **Caminhos:** (1) estações sem cabo mais regra de uso "com vento, abrir ou recolher" (aceita o risco de rajada com a persiana fechada); (2) estações sem cabo mais lâmina reforçada (barra ou tubo de alumínio nos alvéolos; recalcular peso e flecha); (3) um cabo guia no centro mais estações extras sem cabo.
+- **O que muda:** hoje estações intermediárias = número de cabos. Precisa de campo novo (estações intermediárias sem cabo) no gerar.py e na aplicação; avisos de vento e de peso passam a depender de coisas diferentes; listas e referências dos testes regeradas. O gerar.py é referência congelada: só com pedido explícito do usuário. **Aguardando decisão do usuário** (caminho e autorização).
+- Descartado na conversa, com motivo: cordão de elevação ou de espaçamento no papel de cabo guia (presos só em cima, tensão de 9 a 18 N contra 500 N do cabo; ancorá-los e esticá-los impede recolher e inclinar).
+
+### P18 — Âncora do cabo guia colada no peitoril, sem furar (proposta do usuário, 2026-12-06)
+- **Proposta:** em vez de dois chumbadores no peitoril por cabo, uma peça impressa colada, já com o apoio do cabo.
+- **Pontos a resolver antes de adotar:**
+  - Carga permanente de 500 N por cabo para cima, mais o vento. Cola em tração e descascamento sob carga contínua, sol e água é o ponto fraco. Ordem de grandeza genérica (não é de ficha técnica): adesivo flexível de construção em 0,05 a 0,1 MPa sob carga permanente pede 50 a 100 cm² de base por cabo. Epóxi permite menos área, mas depende do substrato (tinta e pedra polida soltam antes da cola).
+  - Peça única com desvio e esticador: as forças horizontais se fecham dentro dela e a cola vê só os 500 N para cima; o cabo deve sair pelo centro da base, para não fazer alavanca.
+  - Plástico sob carga contínua cede: PETG ou ASA (PLA não), camadas orientadas para a carga não separá-las, cabo preso em metal (olhal com porca e arruela embutida).
+- **Variante recomendada:** barra chata ou cantoneira de alumínio colada ao longo do peitoril, de guia a guia, com os cabos enganchados nela. Área de cola perto de 450 cm² (2264 x 20 mm); com 3 cabos (1500 N) a tensão na cola fica perto de 0,03 MPa. As pontas podem travar nos suportes das guias.
+- **Ensaio antes de confiar:** colar, curar pelo tempo do fabricante e carregar com 2 vezes a tensão por alguns dias. Nada validado em bancada.
+- **O que muda:** peça ou barra nova no gerar.py (peças, ferragens, texto de instalação) e depois na aplicação. Referência congelada: só com pedido explícito do usuário. **Aguardando decisão do usuário** (peça por cabo ou barra; adesivo).
+
