@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
+import {
+  JANELAS_DE_REFERENCIA,
+  compararComStl,
+  geometriaDeReferencia,
+} from "../../teste/comparacao";
 import { lerStlDeReferencia } from "../../teste/referencia";
-import { emTriangulos, extrairMalha, malhaValida } from "./malha";
+import { extrairMalha } from "./malha";
 import { carregarManifold } from "./manifold";
 import { calcular } from "../nucleo/calcular";
 import { CONFIG_PADRAO } from "../nucleo/config-padrao";
 import { medidasDaPonteira, ponteira } from "./ponteira";
 import type { MedidasPonteira } from "./ponteira";
-import {
-  areaDaMalha,
-  arestasAbertas,
-  caixaDaMalha,
-  volumeDaMalha,
-} from "./stl-leitura";
+import { caixaDaMalha } from "./stl-leitura";
 
 /** Medidas vindas de `calcular()` sobre a configuração da janela 233x144. */
 const PONTEIRA_JANELA_233X144: MedidasPonteira = (() => {
@@ -36,44 +36,40 @@ describe("medidasDaPonteira", () => {
   });
 });
 
-describe("ponteira: equivalência com o gerar.py (janela 233x144)", () => {
-  it("STL de referência é fechado", () => {
-    const ref = lerStlDeReferencia("janela_233x144", "ponteira");
-    expect(arestasAbertas(ref.posicoes)).toBe(0);
-  });
-
-  it("mesmo volume, área e caixa envolvente", async () => {
-    const m = await carregarManifold();
-    const ref = lerStlDeReferencia("janela_233x144", "ponteira");
-    const s = ponteira(m, PONTEIRA_JANELA_233X144);
-    try {
-      const malha = extrairMalha(s);
-      expect(malhaValida(malha)).toBe(true);
-      const tri = emTriangulos(malha);
-
-      expect(arestasAbertas(tri)).toBe(0);
-      // Sólido único, sem furo passante nem cavidade fechada.
-      expect(s.genus()).toBe(0);
-
-      const volumeRef = volumeDaMalha(ref.posicoes);
-      const areaRef = areaDaMalha(ref.posicoes);
-      // As duas malhas guardam coordenadas em float32; a diferença esperada é
-      // só de arredondamento.
-      expect(Math.abs(volumeDaMalha(tri) - volumeRef)).toBeLessThan(0.01);
-      expect(Math.abs(s.volume() - volumeRef)).toBeLessThan(0.01);
-      expect(Math.abs(areaDaMalha(tri) - areaRef)).toBeLessThan(0.01);
-
-      const c = caixaDaMalha(malha.posicoes);
-      const cRef = caixaDaMalha(ref.posicoes);
-      for (let eixo = 0; eixo < 3; eixo++) {
-        expect(c.min[eixo]).toBeCloseTo(cRef.min[eixo]!, 4);
-        expect(c.max[eixo]).toBeCloseTo(cRef.max[eixo]!, 4);
+describe.each(JANELAS_DE_REFERENCIA)(
+  "ponteira: equivalência com o gerar.py (%s, %s)",
+  (arquivo, janela) => {
+    it("mesmo volume, área e caixa envolvente do STL; malha fechada", async () => {
+      const m = await carregarManifold();
+      const ref = lerStlDeReferencia(janela, "ponteira");
+      const s = ponteira(m, medidasDaPonteira(geometriaDeReferencia(arquivo)));
+      try {
+        const d = compararComStl(s, ref);
+        expect(d.defeitos).toEqual([]);
+        expect(d.abertasNaReferencia).toBe(0);
+        // Sólido único, sem furo passante nem cavidade fechada.
+        expect(s.genus()).toBe(0);
+        const partes = s.decompose();
+        try {
+          expect(partes).toHaveLength(1);
+        } finally {
+          for (const parte of partes) parte.delete();
+        }
+        expect(d.volumeDaReferencia).toBeGreaterThan(1000);
+        // As duas malhas guardam coordenadas em float32; a diferença esperada
+        // é só de arredondamento.
+        expect(d.volume).toBeLessThan(0.01);
+        expect(d.volumeDoSolido).toBeLessThan(0.01);
+        expect(d.area).toBeLessThan(0.01);
+        expect(d.caixa).toBeLessThan(5e-5);
+      } finally {
+        s.delete();
       }
-    } finally {
-      s.delete();
-    }
-  });
+    });
+  },
+);
 
+describe("ponteira: medidas externas (janela 233x144)", () => {
   it("medidas externas batem com a lista de peças (102 x 10 x 27)", async () => {
     const m = await carregarManifold();
     const s = ponteira(m, PONTEIRA_JANELA_233X144);

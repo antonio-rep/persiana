@@ -56,7 +56,7 @@ Pronto quando: mexer num campo atualiza a montagem sem travar a tela.
 Depende do protótipo físico (ver `PENDENCIAS.md`, P3).
 
 - [x] F4.1 Primitivas (prisma, cilindro, revolução, oblongo) sobre Manifold, com liberação de memória (2026-12-07)
-- [ ] F4.2 Ponteira
+- [x] F4.2 Ponteira (2026-12-07)
 - [ ] F4.3 Passador (inclui `faixa_rasgo`)
 - [ ] F4.4 Roldana, tambor, sapata, cunho
 - [ ] F4.5 Suporte da guia

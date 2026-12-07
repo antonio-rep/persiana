@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { compararComMedidas, geometriaDaVariacao } from "../../teste/comparacao";
+import { hashDoGerarPy, lerReferenciaDePecas } from "../../teste/referencia";
+import { carregarManifold } from "./manifold";
+import { solidoDaPeca } from "./pecas";
+import { PECAS } from "./protocolo";
+
+/**
+ * Cada peça da aplicação contra a mesma peça construída pelo Blender com o
+ * `construir(g)` do gerar.py, em configurações variadas (D44).
+ */
+
+const REFERENCIA = lerReferenciaDePecas();
+
+describe("referência de peças", () => {
+  it("foi gerada com o gerar.py atual", () => {
+    expect(REFERENCIA.sha256_gerar_py).toBe(hashDoGerarPy());
+  });
+
+  it("tem as duas janelas de referência e variações de cada grupo de medidas", () => {
+    const nomes = REFERENCIA.variacoes.map((v) => v.nome);
+    expect(nomes).toContain("janela_exemplo");
+    expect(nomes).toContain("janela_233x144");
+    expect(new Set(nomes).size).toBe(nomes.length);
+    expect(nomes.length).toBeGreaterThanOrEqual(19);
+  });
+
+  it.each(PECAS)("%s: as variações produzem peças diferentes entre si", (peca) => {
+    const volumes = new Set(REFERENCIA.variacoes.map((v) => v.pecas[peca]?.volume));
+    expect(volumes.has(undefined)).toBe(false);
+    expect(volumes.size).toBeGreaterThanOrEqual(5);
+  });
+
+  it.each(PECAS)("%s: o Blender fechou a malha em todas as variações", (peca) => {
+    for (const v of REFERENCIA.variacoes) {
+      expect(v.pecas[peca]?.abertas, v.nome).toBe(0);
+    }
+  });
+});
+
+describe.each(PECAS)("%s: igual à do Blender em cada variação", (peca) => {
+  it.each(REFERENCIA.variacoes.map((v) => [v.nome, v] as const))("%s", async (_nome, variacao) => {
+    const m = await carregarManifold();
+    const referencia = variacao.pecas[peca];
+    if (referencia === undefined) throw new Error("peça ausente na referência");
+    const s = solidoDaPeca(m, peca, geometriaDaVariacao(variacao));
+    try {
+      const d = compararComMedidas(s, referencia);
+      expect(d.defeitos).toEqual([]);
+      expect(d.volumeRelativo).toBeLessThan(1e-4);
+      expect(d.areaRelativa).toBeLessThan(1e-4);
+      expect(d.caixa).toBeLessThan(2e-4);
+    } finally {
+      s.delete();
+    }
+  });
+});

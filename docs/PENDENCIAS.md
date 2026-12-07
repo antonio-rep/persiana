@@ -97,3 +97,8 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 - **Ensaio antes de confiar:** colar, curar pelo tempo do fabricante e carregar com 2 vezes a tensão por alguns dias. Nada validado em bancada.
 - **O que muda:** peça ou barra nova no gerar.py (peças, ferragens, texto de instalação) e depois na aplicação. Referência congelada: só com pedido explícito do usuário. **Aguardando decisão do usuário** (peça por cabo ou barra; adesivo).
 
+### P19 — Travessa com malha aberta em algumas configurações (defeito do gerar.py, 2026-12-07)
+- Ao gerar a referência de peças (D44), o `construir(g)` do gerar.py deixou um segmento de travessa com 3 arestas abertas em 5 das 19 configurações: `travessa_3` (cordões de 2,2 e 4 mm com cabo de 3,5 mm; e perfil U de 16 x 30), `travessa_5` (cordões de 1 e 2 mm com cabo de 1,2 mm), `travessa_1` (sem cabo) e `travessa_6` (peça de até 380 mm). Nas duas janelas de referência não acontece. Rodando o gerar.py nessas configurações, o `exportar` contaria a peça como falha de malha.
+- Causa não investigada. Suspeita: booleana do Blender com faces coplanares ou quase tangentes num dos cortes da travessa. Investigar na F4.6, com a peça portada para o Manifold ao lado.
+- Efeito na aplicação web: nenhum até a F4.6. Lá, essas 5 peças não servem de referência de medida (o teste exige malha fechada no Blender antes de comparar); as outras variações e os STL de `saida/` servem.
+- O gerar.py não foi alterado (referência congelada; mudar só a pedido do usuário).

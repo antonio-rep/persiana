@@ -191,3 +191,39 @@ export function hashDoGerarPy(): string {
   return createHash("sha256").update(texto, "latin1").digest("hex");
 }
 
+
+export interface PecaDeReferencia {
+  quantidade: number;
+  /** Arestas abertas no Blender; diferente de 0 = booleana falhou, não usar as medidas. */
+  abertas: number;
+  volume: number;
+  area: number;
+  /** Caixa envolvente na posição de impressão: centrada em XY, apoiada em Z = 0. */
+  min: [number, number, number];
+  max: [number, number, number];
+  triangulos: number;
+}
+
+export interface VariacaoDePecas {
+  nome: string;
+  partida: string;
+  config: unknown;
+  pecas: Record<string, PecaDeReferencia>;
+}
+
+export interface ReferenciaDePecas {
+  sha256_gerar_py: string;
+  blender: string;
+  segmentos: number;
+  casas: number;
+  variacoes: VariacaoDePecas[];
+}
+
+/**
+ * Peças que o `construir(g)` do gerar.py produz no Blender em configurações
+ * variadas (`web/teste/gerar_referencia_pecas.py`).
+ */
+export function lerReferenciaDePecas(): ReferenciaDePecas {
+  const caminho = fileURLToPath(new URL("./referencia_pecas.json", import.meta.url));
+  return JSON.parse(readFileSync(caminho, "utf8")) as ReferenciaDePecas;
+}

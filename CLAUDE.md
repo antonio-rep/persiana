@@ -82,6 +82,12 @@ Referência das primitivas dos testes (rodar de novo se o `gerar.py` mudar; exec
 & "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" --background --factory-startup --disable-autoexec --python-exit-code 1 --python "C:\Users\pcname\persiana-3d\web\teste\gerar_referencia_primitivas.py"
 ```
 
+Referência das peças dos testes (rodar de novo se o `gerar.py` mudar; roda o `calcular()` e o `construir(g)` dele dentro do Blender em configurações variadas, sem alterá-lo; cerca de 1 minuto; o teste acusa pelo hash):
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" --background --factory-startup --disable-autoexec --python-exit-code 1 --python "C:\Users\pcname\persiana-3d\web\teste\gerar_referencia_pecas.py"
+```
+
 ## Prioridades
 
 Segurança > desempenho > manutenção. Aplicação web sem backend, sem login, sem coleta, sem script de terceiros; dependências mínimas e com versão fixada.
