@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+
+# Aplicacao web
+node_modules/
+dist/
+web/node_modules/
+web/dist/
+
+# Saidas do Blender que podem ser geradas de novo. Ficam no repositorio
+# apenas stl/ e lista_pecas.md, usados pelos testes de equivalencia.
+saida/**/montagem.blend
+saida/**/montagem.blend1
+saida/**/preview_*.png
+
+# Configuracao local e segredos
+web/.claude/
+.claude/settings.local.json
+.env
+.env.*

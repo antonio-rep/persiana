@@ -1,0 +1,84 @@
+# Plano da aplicação web
+
+Aplicação estática, 100% no cliente, que recebe as medidas do vão, mostra a persiana em 3D e exporta STL das peças e lista de compra. Decisões e motivos em `DECISOES.md`.
+
+Marcar `[x]` só com teste automático passando (ou critério da fase 0 conferido).
+
+## Fase 0 — Prova técnica
+
+Objetivo: eliminar os riscos de infraestrutura antes de portar qualquer lógica.
+
+- [x] F0.1 Projeto Vite + TypeScript; Vitest rodando um teste trivial (2026-12-06)
+- [ ] F0.2 Manifold carregado em Web Worker, `manifold.js` e `manifold.wasm` servidos da mesma origem (tratar `locateFile`)
+- [ ] F0.3 Uma peça real (ponteira) gerada no Manifold e mostrada no Three.js
+- [ ] F0.4 Exportar essa peça em STL binário; conferir que é estanque
+- [ ] F0.5 CSP por `<meta>`: `'self'` + `'wasm-unsafe-eval'`; console sem violação
+- [ ] F0.6 Publicar no GitHub Pages por Actions (ações fixadas por SHA, permissões mínimas, `base` ajustado)
+
+Pronto quando: página publicada mostra a ponteira, exporta STL estanque e não registra violação de CSP.
+
+## Fase 1 — Núcleo de cálculo
+
+Objetivo: `config → medidas, avisos, custo`, em TypeScript puro, sem tela nem malha.
+
+- [ ] F1.1 Tipos da config e tabela de limites (porta de `LIMITES`)
+- [ ] F1.2 Validação da config (porta de `carregar_config`), com mensagens de erro
+- [ ] F1.3 `calcular()`: lâmina, cordões, ponteira, passador
+- [ ] F1.4 `calcular()`: guia, suporte, fixação, travessa
+- [ ] F1.5 `calcular()`: largura, estações, altura, suportes, segmentos da travessa
+- [ ] F1.6 `calcular()`: recolhida, forro, estimativas estruturais, cabo, força de puxada, avisos
+- [ ] F1.7 Testes de equivalência: `config.json` e `config_janela_233x144.json` contra os números de `saida/*/lista_pecas.md`
+
+Pronto quando: os dois casos batem com o Python dentro de 0,01 mm / 0,01 kg.
+
+## Fase 2 — Interface sem 3D
+
+- [ ] F2.1 Formulário por seção, gerado a partir da tabela de limites
+- [ ] F2.2 Erros e avisos ao vivo
+- [ ] F2.3 Painel de resumo e custo
+- [ ] F2.4 Salvar e abrir projeto (`.json` e `localStorage`); entrada tratada como não confiável
+
+Pronto quando: dá para configurar uma janela e ler resumo, avisos e custo sem 3D.
+
+## Fase 3 — Montagem simplificada
+
+- [ ] F3.1 Cena Three.js com câmera orbital
+- [ ] F3.2 Lâminas, guias, travessa e cabos como caixas instanciadas
+- [ ] F3.3 Animação fechada / aberta / recolhida
+- [ ] F3.4 Corte transversal
+
+Pronto quando: mexer num campo atualiza a montagem sem travar a tela.
+
+## Fase 4 — Peças reais
+
+Depende do protótipo físico (ver `PENDENCIAS.md`, P3).
+
+- [ ] F4.1 Primitivas (prisma, cilindro, revolução, oblongo) sobre Manifold, com liberação de memória
+- [ ] F4.2 Ponteira
+- [ ] F4.3 Passador (inclui `faixa_rasgo`)
+- [ ] F4.4 Roldana, tambor, sapata, cunho
+- [ ] F4.5 Suporte da guia
+- [ ] F4.6 Travessa (pontas, estações, orelhas) e emenda
+- [ ] F4.7 Teste por peça: estanque; volume e caixa envolvente dentro de tolerância do STL do Blender
+
+Pronto quando: todas as peças do gerador de referência saem da aplicação web com as mesmas medidas.
+
+## Fase 5 — Exportação
+
+- [ ] F5.1 Verificação de mesa da impressora por peça
+- [ ] F5.2 Zip com STL (fflate)
+- [ ] F5.3 Lista de compra e corte em Markdown, igual à `lista_pecas.md`
+
+Pronto quando: o zip de uma janela é equivalente à pasta `saida/<nome>/` do Python.
+
+## Fase 6 — Acabamento
+
+- [ ] F6.1 Avisos de vento, ancoragem e peso visíveis na tela
+- [ ] F6.2 Uso em celular
+- [ ] F6.3 Funcionamento offline
+- [ ] F6.4 Link compartilhável (config na URL, sem dado pessoal)
+
+## Depois (não planejado em detalhe)
+
+- Exportação 3MF com todas as peças (depende de P2).
+- Motorização: guincho interno com rosca sem-fim, ESP32, fins de curso, sensor de vento.

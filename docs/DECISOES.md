@@ -1,0 +1,109 @@
+# Decisões
+
+Uma entrada por decisão. Não apagar: decisão revista ganha entrada nova que cita a antiga.
+
+## Produto
+
+### D1 — Lâmina de forro de PVC (2026-12)
+- **Escolha:** tiras de 100 x 8 mm cortadas de régua de forro de 200 mm x 3 m.
+- **Motivo:** menor custo por área sombreada entre os materiais pesquisados; caixa de 10 réguas por R$ 189–290.
+- **Descartado:** barra chata de alumínio 34 x 1 mm (flexível demais), palheta VZ006 (~R$ 975), VZ047 (~R$ 1.400, fixa), lâmina de persiana vertical de PVC (UV incerto), bambu (não é mais barato, ruim ao tempo), lambris (fechado e pesado).
+- **Não confirmado:** medidas reais da tira; medir uma régua antes de comprar tudo.
+
+### D2 — Guia lateral em perfil U de alumínio (2026-12)
+- **Escolha:** PU1122 (Bogoni), 11 x 22 x 1 mm, R$ 54,58 por barra de 6 m. Canal interno ~9 x 21 mm, casa com pino de 8 mm.
+- **Motivo:** substitui guias impressas; contínuo, não deforma ao sol.
+- **Descartado:** PU1422 (canal de 12 mm, pino folgado), PU1313 (canal raso), guia impressa (0,84 kg de filamento).
+- **Atenção:** anúncio diz parede 0,90 e desenho 1,00 mm; medir ao receber.
+
+### D3 — Lâmina inteira com cabos guia, sem montantes (2026-12)
+- **Escolha:** uma lâmina de 2251 mm por fileira, 3 cabos de aço inox de 2 mm tensionados a 500 N, 5 estações por lâmina.
+- **Motivo:** filamento caiu de 6,64 kg para 2,32 kg; total de R$ 705 para R$ 457; visual sem divisórias.
+- **Custo aceito pelo usuário:** cabo cede ~84 mm com 300 Pa e lâmina fechada (recolher antes de temporal); cortina de 9 kg sobe de uma vez (~12 kgf direto, ~7 kgf com moitão 2:1); ancoragem com chumbador metálico.
+- **Descartado:** 4 módulos com montante (mais robusto ao vento, mais caro), 3 módulos.
+
+### D4 — Manter 5 estações com cordão (2026-12)
+- **Escolha:** cordões de espaçamento e de elevação nas 5 estações.
+- **Motivo:** 3 estações dão barriga visível (~13–20 mm com fluência); 4 economizam pouco e exigem separar estação de cabo no gerador.
+
+## Aplicação web
+
+### D5 — Aplicação estática, 100% no cliente (2026-12)
+- **Motivo:** sem servidor não há superfície de ataque nem custo; hospedagem gratuita; dados não saem do navegador.
+- **Descartado:** servidor rodando Blender (entrada de usuário vira execução remota, lento, custo), add-on do Blender (não compartilhável), OpenSCAD com customizador (sem cálculos nem lista de compra).
+
+### D6 — Núcleo de geometria: Manifold (`manifold-3d`) (2026-12)
+- **Motivo:** malha estanque garantida por construção; `manifold.wasm` 543 kB + `manifold.js` 82 kB (versão 3.5.5); tem `extrude` e `revolve`; Apache-2.0.
+- **Descartado:** replicad/OpenCascade.js (WASM de 22,9 MB, núcleo LGPL-2.1), JSCAD (booleanas BSP, perde detalhe pequeno), three-bvh-csg (mantenedor reconhece malha aberta), OpenSCAD WASM (GPL, obriga outra linguagem).
+- **Cuidados:** importar só o núcleo (o pacote instala 11 dependências usadas pelo exportador 3MF/GLB e pela linha de comando); servir `manifold.js` e `manifold.wasm` da mesma origem e tratar `locateFile`, senão ele busca no unpkg.com; chamar `delete()` em cada sólido; WASM é de thread única.
+- **Fontes:** https://npmjs.com/package/manifold-3d · https://github.com/elalish/manifold · https://gh.r-mj.com/flipcomputing/flock/pull/396
+
+### D7 — Visualização: Three.js (2026-12)
+- **Motivo:** MIT, zero dependências (0.187.0), exemplos oficiais de integração com Manifold.
+- **Descartado:** Babylon.js (mais pesado, voltado a jogos; comparação feita de memória, sem pesquisa).
+- **Regra:** exportação sai do Manifold, nunca da cena Three.js.
+
+### D8 — Interface em TypeScript puro, sem framework (2026-12)
+- **Motivo:** formulário simples; menos dependências, menos superfície de ataque.
+- **Rever se:** a interface crescer além de formulário + painel + 3D.
+
+### D9 — Validação: tabela de limites portada à mão (2026-12)
+- **Motivo:** `LIMITES` já existe no Python; zero dependência.
+- **Descartado:** Zod, Valibot.
+
+### D10 — Exportação v1: STL binário em zip (2026-12)
+- **Escolha:** escritor de STL próprio + fflate (0.8.3, zero dependências).
+- **Motivo:** o exportador 3MF do Manifold puxa as 11 dependências.
+- **Depois:** 3MF, condicionado a teste nos fatiadores (P2).
+
+### D11 — Ferramentas: Vite, TypeScript, Vitest (2026-12)
+- **Versões vistas em 2026-12-06:** Vite 8.4.1, TypeScript 7.0.2, Vitest 5.1.2. Fixar as versões no início da fase 0.
+
+### D12 — Hospedagem: GitHub Pages (2026-12)
+- **Motivo:** gratuito, código e site no mesmo lugar, publicação por Actions.
+- **Limites oficiais:** 100 GB/mês (flexível), site até 1 GB.
+- **Limitação:** não permite cabeçalhos HTTP próprios; CSP só por `<meta>` (não cobre `frame-ancestors`). COOP/COEP não são necessários porque o Manifold WASM é de thread única.
+- **Alternativa pronta:** Cloudflare Pages (arquivo `_headers`, uso comercial permitido; grátis: 500 builds/mês, 20.000 arquivos, 25 MiB por arquivo). Migrar é copiar a pasta.
+- **Fontes:** https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits · https://github.com/orgs/community/discussions/54257 · https://developers.cloudflare.com/pages/platform/limits/
+
+### D13 — Segurança da aplicação (2026-12)
+- Sem backend, sem login, sem coleta, sem script de terceiros nem CDN.
+- Três dependências de produção (Manifold, Three.js, fflate), versões fixadas, `npm ci` no build.
+- Ações do workflow fixadas por SHA; permissões mínimas.
+- Config importada é entrada não confiável: validar antes de calcular.
+
+### D17 — Código da aplicação web em `web/`, neste repositório (2026-12-06)
+- **Motivo:** testes de equivalência leem `saida/` e `config*.json` direto; um histórico só.
+- **Descartado:** repositório separado.
+- **Consequência:** workflow do GitHub Pages constrói a partir de `web/`; `base` do Vite aponta para o nome do repositório.
+
+### D18 — O que entra no repositório de `saida/` (2026-12-06)
+- **Entra:** `stl/` e `lista_pecas.md` das duas configs de referência (~1 MB por config). São a base dos testes de equivalência.
+- **Fica fora (`.gitignore`):** `montagem.blend` e `preview_*.png` (~10 MB por config, geráveis de novo).
+
+### D19 — Node 24 LTS para desenvolver (2026-12-06)
+- **Escolha:** Node 24.23.0, instalado pelo nvm-windows. `web/package.json` exige `>=22.12.0`.
+- **Motivo:** Vitest 5.1.2 não roda no Node 20; 24 é LTS com correções de segurança.
+- **Descartado:** ficar no Node 20 com Vitest 4.1.12.
+- **Efeito colateral:** `nvm use` troca o Node da máquina inteira. Voltar com `nvm use 20.20.2`.
+
+### D20 — Scripts de instalação de dependências desligados (2026-12-06)
+- **Escolha:** `web/.npmrc` com `ignore-scripts=true`, `save-exact=true`, `engine-strict=true`.
+- **Motivo:** script de instalação é o caminho mais comum de ataque por dependência. Vite 8.4.1, TypeScript 7.0.2 e Vitest 5.1.2 instalaram e rodaram sem eles.
+
+## Processo
+
+### D14 — Rastreabilidade por arquivos no repositório (2026-12)
+- **Escolha:** `CLAUDE.md` + `docs/ESTADO.md`, `PLANO.md`, `DECISOES.md`, `PENDENCIAS.md`; estado gravado antes e durante o ciclo, não só no fim.
+- **Motivo:** sessão pode acabar por limite de tokens; leitura de duas telas custa menos que redescobrir o projeto.
+- **Descartado:** GitHub Issues (exagero para um desenvolvedor), só histórico do git (não diz o que falta), memória de sessão (não versionada).
+- **Depois:** ganchos `PreCompact`/`Stop` gravando `git status` e testes, quando o repositório existir.
+
+### D15 — `gerar.py` é referência congelada (2026-12)
+- **Motivo:** testes de equivalência da aplicação web comparam contra a saída dele.
+
+### D16 — Commits locais feitos por Claude neste projeto (revista em 2026-12-06)
+- **Antes:** regra global, commits só pelo usuário.
+- **Agora:** usuário pediu "faça os commits localmente". Neste projeto Claude executa `git add` e `git commit` ao fechar cada tarefa do plano.
+- **Continua proibido:** `git push`, criar pull request, reescrever histórico. Sem atribuição a Claude/Anthropic na mensagem.
+- **Formato:** um commit por tarefa, mensagem começando pelo código (`F0.2 ...`). Nunca commitar tarefa com teste falhando.
