@@ -34,7 +34,7 @@ Pronto quando: os dois casos batem com o Python dentro de 0,01 mm / 0,01 kg.
 ## Fase 2 — Interface sem 3D
 
 - [x] F2.1 Formulário por seção, gerado a partir da tabela de limites (2026-12-06)
-- [ ] F2.2 Erros e avisos ao vivo
+- [x] F2.2 Erros e avisos ao vivo (2026-12-06)
 - [ ] F2.3 Painel de resumo e custo
 - [ ] F2.4 Salvar e abrir projeto (`.json` e `localStorage`); entrada tratada como não confiável
 

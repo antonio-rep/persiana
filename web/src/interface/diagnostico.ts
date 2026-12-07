@@ -1,0 +1,196 @@
+/**
+ * Diagnóstico do que está digitado no formulário: valida, calcula e devolve o
+ * que a interface mostra (texto por campo, lista de problemas, campos
+ * envolvidos). Sem DOM. Ver D33.
+ */
+import { calcular } from "../nucleo/calcular";
+import type { Geometria } from "../nucleo/calcular";
+import type { CodigoAviso, CodigoErroCalculo } from "../nucleo/calculo/erros";
+import type { Config } from "../nucleo/config";
+import { validarConfig } from "../nucleo/validacao";
+import type { ErroDeConfig } from "../nucleo/validacao";
+import { secoesDoFormulario } from "./modelo-formulario";
+import type { CampoDoFormulario } from "./modelo-formulario";
+
+/** Campos (`secao.chave`) que o usuário pode mexer para sair de cada erro de cálculo. */
+export const CAMPOS_DO_ERRO: Readonly<Record<CodigoErroCalculo, readonly string[]>> = {
+  lmax_maior_que_mesa: ["impressora.comprimento_max_peca", "impressora.mesa"],
+  casca_do_forro_grossa: ["lamina.casca_mm", "lamina.espessura"],
+  pino_grosso_para_ponteira: ["ponteira.pino_diametro", "lamina.espessura", "ponteira.parede"],
+  pino_justo_no_perfil: ["ponteira.pino_diametro", "guia.perfil_largura", "guia.perfil_parede"],
+  pino_curto_para_dilatacao: ["ponteira.pino_comprimento", "lamina.variacao_temperatura_c"],
+  pino_encosta_no_fundo: ["guia.perfil_altura", "ponteira.pino_comprimento"],
+  afastamento_pequeno: ["fixacao.afastamento_nominal"],
+  porca_alta_para_suporte: ["fixacao.porca_altura", "guia.suporte_fundo"],
+  perfil_raso_para_lingua: ["guia.perfil_altura", "guia.perfil_parede"],
+  travessa_baixa_para_tambor: ["travessa.altura"],
+  cordoes_se_cruzam: ["travessa.altura", "cordoes.elevacao_diametro"],
+  lamina_estreita_para_travessa: ["lamina.largura", "travessa.parede"],
+  vao_estreito: ["vao.largura"],
+  lamina_maior_que_regua: ["lamina.regua_comprimento", "vao.largura"],
+  estacoes_proximas: ["vao.cabos", "vao.largura"],
+  vao_estreito_para_estacoes_das_pontas: ["vao.largura"],
+  sobreposicao_grande: ["lamina.sobreposicao_min", "lamina.largura"],
+  vao_baixo: ["vao.altura"],
+  vao_baixo_para_suportes: ["vao.altura"],
+  barra_curta_para_guia: ["guia.barra_comprimento", "vao.altura"],
+  travessa_sem_divisao: ["impressora.comprimento_max_peca", "vao.cabos"],
+  regua_menor_que_lamina: ["lamina.regua_largura", "lamina.largura"],
+};
+
+/** Campos ligados a cada aviso. Vazio quando o aviso não se resolve em um campo. */
+export const CAMPOS_DO_AVISO: Readonly<Record<CodigoAviso, readonly string[]>> = {
+  pino_folgado_no_perfil: ["ponteira.pino_diametro"],
+  flecha_por_vento: ["vao.cabos"],
+  flecha_por_peso: ["vao.cabos"],
+  fresta_pequena: ["lamina.sobreposicao_min"],
+  cabo_cede_com_vento: ["cabo.tensao_n", "vento.pressao_pa"],
+  puxada_pesada: [],
+  mais_fundo_que_o_vao: ["vao.profundidade"],
+};
+
+/** Nome do campo de texto `nome` nos mapas deste módulo. */
+export const CAMPO_NOME = "nome";
+
+export interface Problema {
+  readonly tipo: "erro" | "aviso";
+  readonly texto: string;
+  /** Campos envolvidos (`secao.chave` ou `nome`), para levar o usuário até eles. */
+  readonly campos: readonly string[];
+}
+
+export interface Diagnostico {
+  /** Erros primeiro, depois avisos, na ordem em que o núcleo os produziu. */
+  readonly problemas: readonly Problema[];
+  /** Texto do erro de validação de cada campo que tem um. */
+  readonly porCampo: ReadonlyMap<string, string>;
+  /** Campos válidos sozinhos, mas envolvidos no erro de cálculo. */
+  readonly envolvidos: ReadonlySet<string>;
+  /** Presente quando todos os campos são válidos. */
+  readonly config: Config | undefined;
+  /** Presente quando o cálculo terminou: há persiana para mostrar. */
+  readonly g: Geometria | undefined;
+}
+
+let indice: ReadonlyMap<string, CampoDoFormulario & { titulo: string }> | undefined;
+
+function campos(): ReadonlyMap<string, CampoDoFormulario & { titulo: string }> {
+  if (indice === undefined) {
+    const mapa = new Map<string, CampoDoFormulario & { titulo: string }>();
+    for (const secao of secoesDoFormulario()) {
+      for (const campo of secao.campos) mapa.set(campo.nome, { ...campo, titulo: secao.titulo });
+    }
+    indice = mapa;
+  }
+  return indice;
+}
+
+/** "Largura (Vão da janela)", ou "Nome do projeto". */
+export function nomeLegivel(campo: string): string {
+  if (campo === CAMPO_NOME) return "Nome do projeto";
+  const c = campos().get(campo);
+  if (c === undefined) throw new Error(`campo desconhecido: ${campo}`);
+  return `${c.rotulo} (${c.titulo})`;
+}
+
+function textoDigitado(entrada: unknown, campo: CampoDoFormulario): unknown {
+  if (typeof entrada !== "object" || entrada === null) return undefined;
+  const secao: unknown = (entrada as Record<string, unknown>)[campo.secao];
+  if (typeof secao !== "object" || secao === null) return undefined;
+  return (secao as Record<string, unknown>)[campo.chave];
+}
+
+/** Texto curto, para ficar junto do campo: diz o que fazer. */
+function textoDoErroDeCampo(erro: ErroDeConfig, entrada: unknown): string {
+  if (erro.campo === CAMPO_NOME) {
+    return 'Use de 1 a 60 caracteres, sem espaços, pontos nem \\ / : * ? " < > |.';
+  }
+  const campo = campos().get(erro.campo);
+  if (campo === undefined) return erro.mensagem;
+  const inteiro = campo.limite.inteiro === true;
+  switch (erro.codigo) {
+    case "ausente":
+      return "Preencha este campo.";
+    case "nao_numero": {
+      const digitado = textoDigitado(entrada, campo);
+      if (typeof digitado === "string" && digitado.trim() === "") return "Preencha este campo.";
+      return inteiro ? "Digite um número inteiro." : "Digite um número, por exemplo 12,5.";
+    }
+    case "nao_inteiro":
+      return "Digite um número inteiro.";
+    case "fora_do_intervalo":
+      return `Fora do intervalo: ${campo.intervalo}.`;
+    default:
+      return erro.mensagem;
+  }
+}
+
+function campoConhecido(campo: string): boolean {
+  return campo === CAMPO_NOME || campos().has(campo);
+}
+
+/**
+ * @param entrada o que `montarEntrada` devolve (ou qualquer coisa: é validada)
+ */
+export function diagnosticar(entrada: unknown): Diagnostico {
+  const validada = validarConfig(entrada);
+  if (!validada.ok) {
+    const porCampo = new Map<string, string>();
+    const problemas: Problema[] = [];
+    for (const erro of validada.erros) {
+      if (campoConhecido(erro.campo)) {
+        const texto = textoDoErroDeCampo(erro, entrada);
+        // Um texto por campo: o primeiro erro que a validação apontou.
+        if (!porCampo.has(erro.campo)) {
+          porCampo.set(erro.campo, texto);
+          problemas.push({
+            tipo: "erro",
+            texto: `${nomeLegivel(erro.campo)}: ${texto}`,
+            campos: [erro.campo],
+          });
+        }
+      } else {
+        // Erro do arquivo todo (raiz, esquema...): não acontece pelo formulário.
+        problemas.push({ tipo: "erro", texto: erro.mensagem, campos: [] });
+      }
+    }
+    return { problemas, porCampo, envolvidos: new Set(), config: undefined, g: undefined };
+  }
+
+  const config = validada.config;
+  const calculo = calcular(config);
+  const avisos: Problema[] = calculo.avisos.map((aviso) => ({
+    tipo: "aviso",
+    texto: aviso.mensagem,
+    campos: CAMPOS_DO_AVISO[aviso.codigo],
+  }));
+  if (!calculo.ok) {
+    const envolvidos = CAMPOS_DO_ERRO[calculo.erro.codigo];
+    return {
+      problemas: [{ tipo: "erro", texto: calculo.erro.mensagem, campos: envolvidos }, ...avisos],
+      porCampo: new Map(),
+      envolvidos: new Set(envolvidos),
+      config,
+      g: undefined,
+    };
+  }
+  return { problemas: avisos, porCampo: new Map(), envolvidos: new Set(), config, g: calculo.g };
+}
+
+/** "1 erro", "2 erros"; vazio quando não há. */
+export function contagemDeErros(quantos: number): string {
+  if (quantos <= 0) return "";
+  return quantos === 1 ? "1 erro" : `${quantos} erros`;
+}
+
+/** Quantos campos de cada seção têm erro de validação ou estão envolvidos no erro de cálculo. */
+export function errosPorSecao(d: Diagnostico): Map<string, number> {
+  const contagem = new Map<string, number>();
+  const marcados = new Set<string>([...d.porCampo.keys(), ...d.envolvidos]);
+  for (const nome of marcados) {
+    const campo = campos().get(nome);
+    if (campo === undefined) continue;
+    contagem.set(campo.secao, (contagem.get(campo.secao) ?? 0) + 1);
+  }
+  return contagem;
+}

@@ -5,10 +5,12 @@ import { gravarStlBinario } from "./exportacao/stl";
 import type { MalhaIndexada } from "./geometria/malha";
 import { ehResposta } from "./geometria/protocolo";
 import type { NomePeca, Pedido } from "./geometria/protocolo";
+import { diagnosticar } from "./interface/diagnostico";
 import { criarFormulario } from "./interface/formulario";
+import { montarEntrada, textosDaConfig } from "./interface/modelo-formulario";
+import { criarListaDeProblemas } from "./interface/problemas";
 import { CONFIG_PADRAO } from "./nucleo/config-padrao";
 import type { Config } from "./nucleo/config";
-import { validarConfig } from "./nucleo/validacao";
 import { VERSAO_ESQUEMA } from "./nucleo/versao";
 
 const raiz = document.querySelector<HTMLElement>("#app");
@@ -134,22 +136,29 @@ function pedirPeca(config: Config): void {
   worker.postMessage(pedido);
 }
 
-const formulario = criarFormulario(CONFIG_PADRAO, (entrada) => {
-  const validada = validarConfig(entrada);
-  if (!validada.ok) {
+/** Valida e calcula na página, mostra erros e avisos e, se der, pede a peça. */
+function aplicar(entrada: Record<string, unknown>): void {
+  const diagnostico = diagnosticar(entrada);
+  formulario.mostrar(diagnostico);
+  problemas.mostrar(diagnostico.problemas);
+  if (diagnostico.config === undefined || diagnostico.g === undefined) {
     // Pedido em curso deixa de interessar: a configuração na tela não é mais a dele.
     idDoPedido += 1;
     invalidarPeca();
-    const primeiro = validada.erros[0];
-    const resto = validada.erros.length - 1;
     avisarErro(
-      (primeiro?.mensagem ?? "Configuração inválida.") +
-        (resto > 0 ? ` (e mais ${resto} campo${resto > 1 ? "s" : ""})` : ""),
+      diagnostico.config === undefined
+        ? "Há campos com erro: veja a lista de erros."
+        : "As medidas não fecham: veja a lista de erros.",
     );
     return;
   }
-  pedirPeca(validada.config);
-});
-painel.append(formulario.elemento);
+  pedirPeca(diagnostico.config);
+}
 
-pedirPeca(CONFIG_PADRAO);
+const formulario = criarFormulario(CONFIG_PADRAO, aplicar);
+const problemas = criarListaDeProblemas((campo) => {
+  formulario.focar(campo);
+});
+painel.append(problemas.elemento, formulario.elemento);
+
+aplicar(montarEntrada(CONFIG_PADRAO.nome, textosDaConfig(CONFIG_PADRAO)));

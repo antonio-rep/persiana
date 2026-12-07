@@ -1,0 +1,187 @@
+import { describe, expect, it } from "vitest";
+import { lerConfigDeReferencia, lerReferenciaDeCalculo } from "../../teste/referencia";
+import { calcular } from "../nucleo/calcular";
+import { CONFIG_PADRAO } from "../nucleo/config-padrao";
+import { validarConfig } from "../nucleo/validacao";
+import {
+  CAMPOS_DO_AVISO,
+  CAMPOS_DO_ERRO,
+  contagemDeErros,
+  diagnosticar,
+  errosPorSecao,
+  nomeLegivel,
+} from "./diagnostico";
+import { montarEntrada, secoesDoFormulario, textosDaConfig } from "./modelo-formulario";
+
+const nomesDosCampos = new Set(secoesDoFormulario().flatMap((s) => s.campos.map((c) => c.nome)));
+
+function entradaCom(trocas: Record<string, string>, nome = "teste"): Record<string, unknown> {
+  const textos = textosDaConfig(CONFIG_PADRAO);
+  for (const [campo, texto] of Object.entries(trocas)) textos.set(campo, texto);
+  return montarEntrada(nome, textos);
+}
+
+describe("mapas código -> campos", () => {
+  it("só apontam para campos que existem no formulário, sem repetir", () => {
+    for (const [codigo, lista] of [
+      ...Object.entries(CAMPOS_DO_ERRO),
+      ...Object.entries(CAMPOS_DO_AVISO),
+    ]) {
+      expect(new Set(lista).size, codigo).toBe(lista.length);
+      for (const campo of lista) expect(nomesDosCampos.has(campo), `${codigo}: ${campo}`).toBe(true);
+    }
+  });
+
+  it("todo erro de cálculo aponta pelo menos um campo", () => {
+    for (const [codigo, lista] of Object.entries(CAMPOS_DO_ERRO)) {
+      expect(lista.length, codigo).toBeGreaterThan(0);
+    }
+  });
+
+  it("casos dirigidos com erro: algum campo trocado está entre os envolvidos", () => {
+    const base = lerConfigDeReferencia("config_janela_233x144.json") as Record<
+      string,
+      Record<string, unknown>
+    >;
+    const dirigidos = lerReferenciaDeCalculo().casos.filter(
+      (c) => c.origem.startsWith("dirigido") && c.erro !== null,
+    );
+    expect(dirigidos.length).toBeGreaterThanOrEqual(20);
+    for (const caso of dirigidos) {
+      const config = caso.config as Record<string, Record<string, unknown>>;
+      const trocados: string[] = [];
+      for (const nome of nomesDosCampos) {
+        const [secao, chave] = nome.split(".") as [string, string];
+        if (config[secao]![chave] !== base[secao]![chave]) trocados.push(nome);
+      }
+      const validada = validarConfig(caso.config);
+      if (!validada.ok) throw new Error("config inválida");
+      const r = calcular(validada.config);
+      expect(r.ok, caso.origem).toBe(false);
+      if (r.ok) continue;
+      const envolvidos = CAMPOS_DO_ERRO[r.erro.codigo];
+      expect(
+        trocados.some((campo) => envolvidos.includes(campo)),
+        `${caso.origem}: ${r.erro.codigo} aponta ${envolvidos.join(", ")}; trocados: ${trocados.join(", ")}`,
+      ).toBe(true);
+    }
+  });
+});
+
+describe("diagnosticar()", () => {
+  it("config padrão: sem erro, com os dois avisos e a geometria", () => {
+    const d = diagnosticar(entradaCom({}, CONFIG_PADRAO.nome));
+    expect(d.config).toEqual(CONFIG_PADRAO);
+    expect(d.g?.n_lam).toBe(20);
+    expect(d.porCampo.size).toBe(0);
+    expect(d.envolvidos.size).toBe(0);
+    expect(d.problemas.map((p) => p.tipo)).toEqual(["aviso", "aviso"]);
+    expect(d.problemas[0]!.texto).toContain("cada cabo cede");
+    expect(d.problemas[0]!.campos).toEqual(["cabo.tensao_n", "vento.pressao_pa"]);
+    expect(d.problemas[1]!.campos).toEqual([]);
+  });
+
+  it("erros de validação: texto curto por campo, sem nome técnico", () => {
+    const d = diagnosticar(
+      entradaCom({
+        "vao.largura": "abc",
+        "vao.altura": "5000",
+        "vao.cabos": "1,5",
+        "vao.profundidade": "  ",
+        "lamina.reguas_por_caixa": "dez",
+      }),
+    );
+    expect(d.config).toBeUndefined();
+    expect(d.g).toBeUndefined();
+    expect(Object.fromEntries(d.porCampo)).toEqual({
+      "vao.largura": "Digite um número, por exemplo 12,5.",
+      "vao.altura": "Fora do intervalo: 300 a 4000 mm.",
+      "vao.profundidade": "Preencha este campo.",
+      "vao.cabos": "Digite um número inteiro.",
+      "lamina.reguas_por_caixa": "Digite um número inteiro.",
+    });
+    expect(d.problemas.length).toBe(5);
+    for (const p of d.problemas) {
+      expect(p.tipo).toBe("erro");
+      expect(p.campos.length).toBe(1);
+      expect(p.texto).not.toMatch(/[a-z]+\.[a-z_]+/);
+    }
+    expect(d.problemas.find((p) => p.campos[0] === "vao.largura")!.texto).toBe(
+      "Largura (Vão da janela): Digite um número, por exemplo 12,5.",
+    );
+  });
+
+  it("nome inválido", () => {
+    const d = diagnosticar(entradaCom({}, "com espaço"));
+    expect(d.porCampo.get("nome")).toContain("sem espaços");
+    expect(d.problemas).toEqual([
+      { tipo: "erro", texto: `Nome do projeto: ${d.porCampo.get("nome")}`, campos: ["nome"] },
+    ]);
+  });
+
+  it("texto do usuário não entra em nenhuma mensagem", () => {
+    const hostil = '<img src=x onerror="alert(1)">';
+    const d = diagnosticar(entradaCom({ "vao.largura": hostil, "vao.altura": hostil }, hostil));
+    expect(d.problemas.length).toBe(3);
+    const tudo = [...d.problemas.map((p) => p.texto), ...d.porCampo.values()].join("\n");
+    expect(tudo).not.toContain("img");
+    expect(tudo).not.toContain("alert");
+  });
+
+  it("erro de cálculo: mensagem do núcleo, campos envolvidos, sem erro por campo", () => {
+    const d = diagnosticar(entradaCom({ "ponteira.pino_diametro": "9,5" }));
+    expect(d.config).toBeDefined();
+    expect(d.g).toBeUndefined();
+    expect(d.porCampo.size).toBe(0);
+    expect([...d.envolvidos]).toEqual(CAMPOS_DO_ERRO.pino_grosso_para_ponteira);
+    expect(d.problemas[0]!.tipo).toBe("erro");
+    expect(d.problemas[0]!.texto).toContain("ponteira.pino_diametro deve ser pelo menos 1 mm menor");
+    expect(d.problemas[0]!.campos).toEqual(CAMPOS_DO_ERRO.pino_grosso_para_ponteira);
+  });
+
+  it("aviso emitido antes do erro de cálculo continua na lista, depois do erro", () => {
+    // Perfil largo: pino folgado (aviso); vão de 200: estreito (erro).
+    const d = diagnosticar(entradaCom({ "guia.perfil_largura": "13", "vao.largura": "200" }));
+    expect(d.problemas.map((p) => p.tipo)).toEqual(["erro", "aviso"]);
+    expect(d.problemas[1]!.campos).toEqual(["ponteira.pino_diametro"]);
+  });
+
+  it("entrada que nem é objeto vira problema geral, sem lançar", () => {
+    for (const entrada of [null, undefined, 3, "x", [], () => 1]) {
+      const d = diagnosticar(entrada);
+      expect(d.config).toBeUndefined();
+      expect(d.problemas.length).toBe(1);
+      expect(d.problemas[0]!.campos).toEqual([]);
+    }
+  });
+
+  it("sem campo algum: um problema por campo, todos 'Preencha'", () => {
+    const d = diagnosticar(montarEntrada("teste", new Map()));
+    expect(d.porCampo.size).toBe(55);
+    expect(new Set(d.porCampo.values())).toEqual(new Set(["Preencha este campo."]));
+  });
+});
+
+describe("apoio à interface", () => {
+  it("nomeLegivel", () => {
+    expect(nomeLegivel("vao.largura")).toBe("Largura (Vão da janela)");
+    expect(nomeLegivel("nome")).toBe("Nome do projeto");
+    expect(() => nomeLegivel("vao.inventado")).toThrow();
+  });
+
+  it("contagemDeErros", () => {
+    expect(contagemDeErros(0)).toBe("");
+    expect(contagemDeErros(1)).toBe("1 erro");
+    expect(contagemDeErros(3)).toBe("3 erros");
+  });
+
+  it("errosPorSecao conta validação e envolvidos; nome não pertence a seção", () => {
+    const validacao = diagnosticar(
+      entradaCom({ "vao.largura": "x", "vao.altura": "x", "cabo.diametro": "" }, "nome ruim"),
+    );
+    expect(Object.fromEntries(errosPorSecao(validacao))).toEqual({ vao: 2, cabo: 1 });
+    const calculo = diagnosticar(entradaCom({ "ponteira.pino_diametro": "9,5" }));
+    expect(Object.fromEntries(errosPorSecao(calculo))).toEqual({ ponteira: 2, lamina: 1 });
+    expect(errosPorSecao(diagnosticar(entradaCom({}))).size).toBe(0);
+  });
+});

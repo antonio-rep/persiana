@@ -10,6 +10,9 @@
   --acento: #3d7ea6;
   --acento-escuro: #2f6485;
   --erro: #a3261d;
+  --fundo-erro: #fbeceb;
+  --aviso: #7a4b00;
+  --fundo-aviso: #fdf3df;
 }
 
 * {
@@ -148,6 +151,90 @@ body {
   justify-self: end;
 }
 
+.campo .erro {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--erro);
+}
+
+.campo input[aria-invalid="true"] {
+  border-color: var(--erro);
+  background: var(--fundo-erro);
+}
+
+.campo input[data-estado="envolvido"] {
+  border-color: var(--erro);
+  border-style: dashed;
+}
+
+.problemas {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--borda);
+  font-size: 0.8125rem;
+}
+
+.problemas ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.problemas li {
+  padding: 0.5rem 0.6rem;
+  border-left: 4px solid var(--aviso);
+  border-radius: 4px;
+  background: var(--fundo-aviso);
+  overflow-wrap: anywhere;
+}
+
+.problemas li[data-tipo="erro"] {
+  border-left-color: var(--erro);
+  background: var(--fundo-erro);
+}
+
+.problemas li[data-tipo="erro"] strong {
+  color: var(--erro);
+}
+
+.problemas li[data-tipo="aviso"] strong {
+  color: var(--aviso);
+}
+
+.problemas .sem-problemas {
+  margin: 0;
+  color: var(--texto-fraco);
+}
+
+.problemas .atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.4rem;
+  margin: 0.35rem 0 0;
+}
+
+.problemas button {
+  padding: 0.15rem 0.5rem;
+  border: 1px solid #b9b5ac;
+  border-radius: 999px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.problemas button:hover {
+  border-color: var(--acento-escuro);
+}
+
+.problemas button:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 1px;
+}
+
 .campo-nome {
   grid-template-columns: 1fr;
   padding-bottom: 0.75rem;
@@ -174,6 +261,16 @@ body {
   padding: 0.6rem 0;
   font-weight: 600;
   cursor: pointer;
+}
+
+.secao .contagem {
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--erro);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 .secao summary:focus-visible {
