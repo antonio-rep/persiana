@@ -10,14 +10,14 @@ Atualizado em: 2026-12-06
 
 ## Tarefa em andamento
 
-### F0.6 Publicar no GitHub Pages por Actions — EM ANDAMENTO (iniciada em 2026-12-06)
+### F0.6 Publicar no GitHub Pages por Actions — AGUARDANDO USUÁRIO (iniciada em 2026-12-06)
 Critério de pronto: push em `main` dispara o workflow, que instala, testa, constrói e publica `web/dist`; site abre no endereço do GitHub Pages em subpasta, peça aparece, download funciona, console sem erro nem violação de CSP.
 Arquivos: `.github/workflows/publicar.yml`, `docs/*`
 - [x] decisão de hospedagem: GitHub Pages (usuário, 2026-12-06; D26)
 - [x] levantar SHA das ações oficiais (última versão de cada)
 - [x] escrever o workflow (permissões mínimas, ações por SHA, sem cache)
 - [x] simular localmente os passos do job (`npm ci`, assinaturas, auditoria, testes, build) a partir de instalação limpa
-- [ ] commit local
+- [x] commit local
 - [ ] USUÁRIO: `git push -u origin main` (P1)
 - [ ] USUÁRIO: no GitHub, Settings > Pages > Source = "GitHub Actions"
 - [ ] conferir a execução do workflow e o site publicado (em subpasta)
@@ -44,7 +44,7 @@ Do usuário: abrir `ponteira.stl` em um fatiador (P11).
 
 ## Bloqueios
 
-- F0.6: envio ao GitHub (P1) e ligar Pages com fonte "GitHub Actions". Ambos do usuário. F0.6 depende do envio ao GitHub (P1: autenticação SSH falhou a partir do Claude).
+- F0.6: envio ao GitHub (P1) e ligar Pages com fonte "GitHub Actions". Ambos do usuário.
 
 ## Últimos ciclos
 
