@@ -30,7 +30,7 @@ Arquivos: `web/src/geometria/gabarito-corte.ts` e teste, `protocolo.ts`, `pecas.
 - [x] USUÁRIO: decisões de desenho (2026-12-07): duas fendas (apara + largura), riscar e virar, nervura por aviso no texto
 - [x] D50 registrada; tarefa dividida em três ciclos
 - [x] F4.8a (1853 testes): seção opcional `gabaritos` na configuração (`apara_forro`, padrão 15): tipo, `LIMITES_DA_APLICACAO`, validação com padrão, salvar e abrir, formulário e rótulos; conferir que o gerar.py aceita o arquivo salvo; commit
-- [ ] F4.8b: `gabaritoDeCorte` sobre o Manifold, com teste próprio (estanque, cabe na mesa, distâncias batente-fenda, nenhum objeto vivo); commit
+- [x] F4.8b (1899 testes): `gabaritoDeCorte` sobre o Manifold, com teste próprio (estanque, cabe na mesa, distâncias batente-fenda, nenhum objeto vivo); commit
 - [ ] F4.8c: lista de gabaritos à parte, protocolo, worker, página e aviso de nervura; build e navegador; `PLANO.md`; commit
 
 <!-- Modelo para usar ao iniciar um ciclo:

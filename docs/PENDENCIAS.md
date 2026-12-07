@@ -104,3 +104,9 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 - O gerar.py não foi alterado (referência congelada; mudar só a pedido do usuário).
 - F4.6b (2026-12-07): portada para o Manifold, a travessa fecha nesses 5 casos e difere em volume da peça aberta do Blender em menos de 1e-3 relativo. O defeito é do lado do Blender; a causa lá continua sem investigar. Na aplicação apareceu outro artefato, de outra natureza (aba de área zero nas pontas), resolvido na extração da malha (D48).
 - F4.7 (2026-12-07): medido caso a caso (D49). Nos 5 segmentos a peça da aplicação e a do Blender diferem em 7e-8 a 1,4e-7 de volume e menos de 4e-8 de área: o defeito do Blender é de costura, sem área, e a forma está certa. Passaram a valer como referência de medida. Continua em aberto só para o gerar.py: nessas configurações o `exportar` dele contaria a peça como falha de malha; causa não investigada.
+
+### P20 — Gabarito de corte do forro: medidas estimadas, sem teste físico (F4.8, 2026-12-07)
+- Estimativas da D50 que só a bancada confirma: largura da fenda de 0,8 mm (lâmina de estilete de 0,5 mm; fenda impressa costuma sair mais estreita que o desenho), placa de 6 mm como guia da lâmina, batente 0,5 mm mais curto que o forro, comprimento de 150 mm, apara padrão de 15 mm.
+- A aplicação não sabe onde ficam as nervuras do forro: se uma linha de corte cair sobre nervura, o estilete não passa. Hoje é aviso na página; o usuário confere no forro e ajusta a apara ou `lamina.largura`.
+- A soma da apara com as tiras não é conferida contra a largura real da régua (a largura nominal de 200 mm não inclui macho nem aba, e o perfil real não está na configuração).
+- Para fechar: imprimir o gabarito, cortar uma régua (riscar, virar, riscar), medir as tiras. Se a lâmina não entrar ou folgar, a largura da fenda vira campo ou muda a constante.
