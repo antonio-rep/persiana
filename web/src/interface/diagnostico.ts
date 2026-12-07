@@ -4,6 +4,7 @@
  * envolvidos). Sem DOM. Ver D33.
  */
 import { rasgosDoPassador } from "../geometria/rasgos";
+import { segmentoSemOrelha } from "../geometria/segmentos";
 import { calcular } from "../nucleo/calcular";
 import type { Geometria } from "../nucleo/calcular";
 import type { CodigoAviso, CodigoErroCalculo } from "../nucleo/calculo/erros";
@@ -67,6 +68,39 @@ export const CAMPOS_DOS_RASGOS_SEM_ESPACO: readonly string[] = [
   "cordoes.elevacao_diametro",
   "cabo.diametro",
 ];
+
+/**
+ * Recusa que no gerar.py nasce em `posicao_orelha()`, ao construir a travessa:
+ * um segmento sem lugar para a orelha de fixação na verga (D48). Não foi
+ * atingida em varredura, mas se acontecer o usuário precisa saber.
+ */
+export const CAMPOS_DA_ORELHA_SEM_ESPACO: readonly string[] = [
+  "impressora.comprimento_max_peca",
+  "vao.cabos",
+];
+
+export function textoDaOrelhaSemEspaco(arquivo: string): string {
+  return (
+    `O segmento ${arquivo} da travessa ficou sem espaço para a orelha de fixação na verga: ` +
+    "mude o comprimento máximo de peça da impressora ou o número de cabos guia."
+  );
+}
+
+/**
+ * Recusas que o gerar.py só dá ao construir as peças, depois do cálculo.
+ * Devolve a primeira, na ordem em que o `construir(g)` chegaria a ela
+ * (passador antes da travessa), ou `undefined` se todas as peças saem.
+ */
+export function recusaDePeca(g: Geometria): { texto: string; campos: readonly string[] } | undefined {
+  if (!rasgosDoPassador(g).ok) {
+    return { texto: TEXTO_DOS_RASGOS_SEM_ESPACO, campos: CAMPOS_DOS_RASGOS_SEM_ESPACO };
+  }
+  const semOrelha = segmentoSemOrelha(g);
+  if (semOrelha !== undefined) {
+    return { texto: textoDaOrelhaSemEspaco(semOrelha.arquivo), campos: CAMPOS_DA_ORELHA_SEM_ESPACO };
+  }
+  return undefined;
+}
 
 /** Nome do campo de texto `nome` nos mapas deste módulo. */
 export const CAMPO_NOME = "nome";
@@ -197,18 +231,12 @@ export function diagnosticar(entrada: unknown): Diagnostico {
     };
   }
   // O cálculo fechou, mas uma peça pode não sair: conferir antes de mostrar a persiana.
-  if (!rasgosDoPassador(calculo.g).ok) {
+  const recusa = recusaDePeca(calculo.g);
+  if (recusa !== undefined) {
     return {
-      problemas: [
-        {
-          tipo: "erro",
-          texto: TEXTO_DOS_RASGOS_SEM_ESPACO,
-          campos: CAMPOS_DOS_RASGOS_SEM_ESPACO,
-        },
-        ...avisos,
-      ],
+      problemas: [{ tipo: "erro", texto: recusa.texto, campos: recusa.campos }, ...avisos],
       porCampo: new Map(),
-      envolvidos: new Set(CAMPOS_DOS_RASGOS_SEM_ESPACO),
+      envolvidos: new Set(recusa.campos),
       config,
       g: undefined,
     };

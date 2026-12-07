@@ -23,6 +23,17 @@ Arquivos: `.github/workflows/publicar.yml`, `docs/*`
 - [ ] conferir a execução do workflow e o site publicado (em subpasta)
 - [ ] marcar F0.6 em `PLANO.md`, registrar em `DECISOES.md`, commit
 
+### F4.6 Travessa (pontas, estações, orelhas) e emenda — EM ANDAMENTO (iniciada em 2026-12-07)
+Dividida em três ciclos (D48), um commit cada:
+- **F4.6a contas:** agrupamento dos segmentos (`travessa_1` a `travessa_N`), posição das orelhas e lista de peças da configuração, sem geometria. Pronto quando: nomes, quantidades e ordem das peças iguais aos da referência do Blender nas 19 variações; a recusa da orelha medida e tratada.
+- **F4.6b geometria:** `travessa` e `emendaDaTravessa` sobre o Manifold. Pronto quando: todo segmento de toda variação bate com o Blender (onde o Blender fechou a malha) e com os STL das duas janelas; nos 5 casos de P19 a malha da aplicação é fechada.
+- **F4.6c protocolo e página:** pedir o segmento N ao worker; caixa de seleção com os segmentos da configuração. Pronto quando: conferido no build com CSP.
+Arquivos: `web/src/geometria/{segmentos,travessa,emenda}.ts` e testes, `pecas.ts`, `protocolo.ts`, `worker.ts`, `web/src/interface/{escolha-de-peca,diagnostico}.ts`, `web/src/main.ts`, `web/teste/*`, `docs/*`
+- [x] decisão D48
+- [x] F4.6a: `segmentosDaTravessa`, `orelhasDoSegmento`, `pecasDaConfiguracao`; testes contra a referência; recusa da orelha (varredura, diagnóstico); commit (1588 testes)
+- [ ] F4.6b: `travessa`, `emendaDaTravessa`; testes contra Blender e STL; P19; commit
+- [ ] F4.6c: protocolo com `segmento`, worker, escolha de peça; build e navegador; `PLANO.md`; commit
+
 <!-- Modelo para usar ao iniciar um ciclo:
 
 ## Tarefa em andamento

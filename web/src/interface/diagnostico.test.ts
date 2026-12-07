@@ -5,9 +5,11 @@ import {
   lerReferenciaDePecas,
 } from "../../teste/referencia";
 import { calcular } from "../nucleo/calcular";
+import type { Estacao } from "../nucleo/calculo/largura";
 import { CONFIG_PADRAO } from "../nucleo/config-padrao";
 import { validarConfig } from "../nucleo/validacao";
 import {
+  CAMPOS_DA_ORELHA_SEM_ESPACO,
   CAMPOS_DOS_RASGOS_SEM_ESPACO,
   CAMPOS_DO_AVISO,
   CAMPOS_DO_ERRO,
@@ -16,6 +18,8 @@ import {
   diagnosticar,
   errosPorSecao,
   nomeLegivel,
+  recusaDePeca,
+  textoDaOrelhaSemEspaco,
 } from "./diagnostico";
 import { montarEntrada, secoesDoFormulario, textosDaConfig } from "./modelo-formulario";
 
@@ -257,5 +261,38 @@ describe("recusa dos rasgos do passador (D45)", () => {
     expect(TEXTO_DOS_RASGOS_SEM_ESPACO).toMatch(/cordão de elevação/);
     expect(TEXTO_DOS_RASGOS_SEM_ESPACO).toMatch(/cabo guia/);
     expect(TEXTO_DOS_RASGOS_SEM_ESPACO).toMatch(/aumente a largura/);
+  });
+});
+
+describe("recusa da orelha da travessa (D48)", () => {
+  const r = calcular(CONFIG_PADRAO);
+  if (!r.ok) throw new Error("config padrão não calcula");
+  const g = r.g;
+
+  it("aponta só campos que existem no formulário, sem repetir", () => {
+    expect(new Set(CAMPOS_DA_ORELHA_SEM_ESPACO).size).toBe(CAMPOS_DA_ORELHA_SEM_ESPACO.length);
+    for (const campo of CAMPOS_DA_ORELHA_SEM_ESPACO) {
+      expect(nomesDosCampos.has(campo), campo).toBe(true);
+    }
+  });
+
+  it("configuração padrão: nenhuma recusa de peça", () => {
+    expect(recusaDePeca(g)).toBeUndefined();
+  });
+
+  it("segmento sem lugar para a orelha vira recusa, com o nome do arquivo", () => {
+    // Geometria forçada (o cálculo não chega nela): segmentos de 60 mm com
+    // uma estação no meio do segundo; a ponta esquerda ainda tem um candidato (44 mm).
+    const apertado = { ...g, nt: 3, Ltseg: 60, est_local: [[90, true]] as Estacao[] };
+    expect(recusaDePeca(apertado)).toEqual({
+      texto: textoDaOrelhaSemEspaco("travessa_2"),
+      campos: CAMPOS_DA_ORELHA_SEM_ESPACO,
+    });
+    expect(textoDaOrelhaSemEspaco("travessa_2")).toMatch(/travessa_2.*orelha de fixação.*comprimento máximo/);
+  });
+
+  it("a recusa dos rasgos vem antes da recusa da orelha, como no construir(g)", () => {
+    const apertado = { ...g, nt: 3, Ltseg: 60, est_local: [[90, true]] as Estacao[], c: 30 };
+    expect(recusaDePeca(apertado)?.texto).toBe(TEXTO_DOS_RASGOS_SEM_ESPACO);
   });
 });
