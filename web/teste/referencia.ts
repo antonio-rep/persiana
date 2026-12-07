@@ -1,6 +1,6 @@
 // Só para testes: lê arquivos de referência gerados pelo gerar.py em saida/.
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { lerStlBinario } from "../src/geometria/stl-leitura";
 import type { MalhaStl } from "../src/geometria/stl-leitura";
@@ -101,4 +101,43 @@ export function hashDoTrechoDeCalculo(): string {
     throw new Error("trecho de cálculo não encontrado no gerar.py");
   }
   return createHash("sha256").update(fonte.slice(inicio, fim), "utf8").digest("hex");
+}
+
+/** Um objeto da coleção "Montagem" de `saida/<janela>/montagem.blend`. */
+export interface ObjetoDaMontagem {
+  /** Nome da peça: `forro`, `ponteira`, `travessa_2`... */
+  peca: string;
+  /** Caixa local da malha, antes de posição e rotação. */
+  min: [number, number, number];
+  max: [number, number, number];
+  quadros: Record<
+    "fechada" | "aberta" | "recolhida",
+    { posicao: [number, number, number]; matriz: [number, number, number][] }
+  >;
+}
+
+export interface ReferenciaDeMontagem {
+  blender: string;
+  quadros: Record<"fechada" | "aberta" | "recolhida", number>;
+  janelas: Record<JanelaDeReferencia, { sha256_montagem_blend: string; objetos: ObjetoDaMontagem[] }>;
+}
+
+/** `web/teste/referencia_montagem.json`, exportado do Blender por gerar_referencia_montagem.py. */
+export function lerReferenciaDeMontagem(): ReferenciaDeMontagem {
+  const caminho = fileURLToPath(new URL("./referencia_montagem.json", import.meta.url));
+  return JSON.parse(readFileSync(caminho, "utf8")) as ReferenciaDeMontagem;
+}
+
+/**
+ * sha256 de `saida/<janela>/montagem.blend`, para acusar referência
+ * desatualizada. O `.blend` não vai para o git (`.gitignore`): onde ele não
+ * existe (CI, outra máquina) devolve `undefined`.
+ */
+export function hashDaMontagem(janela: JanelaDeReferencia): string | undefined {
+  if (!JANELAS_PERMITIDAS.includes(janela)) {
+    throw new Error("janela de referência não permitida");
+  }
+  const caminho = fileURLToPath(new URL(`${janela}/montagem.blend`, RAIZ_SAIDA));
+  if (!existsSync(caminho)) return undefined;
+  return createHash("sha256").update(readFileSync(caminho)).digest("hex");
 }

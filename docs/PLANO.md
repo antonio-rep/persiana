@@ -43,7 +43,7 @@ Pronto quando: dá para configurar uma janela e ler resumo, avisos e custo sem 3
 ## Fase 3 — Montagem simplificada
 
 - [x] F3.1 Cena Three.js com câmera orbital (2026-12-06)
-- [ ] F3.2 Lâminas, guias, travessa e cabos como caixas instanciadas
+- [x] F3.2 Lâminas, guias, travessa e cabos como caixas instanciadas (2026-12-06)
 - [ ] F3.3 Animação fechada / aberta / recolhida
 - [ ] F3.4 Corte transversal
 

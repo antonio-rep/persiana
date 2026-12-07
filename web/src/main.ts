@@ -1,6 +1,7 @@
 import "./estilo.css";
 import { criarCena } from "./cena/cena";
 import type { Cena } from "./cena/cena";
+import { caixasDaMontagem, poseFechada } from "./cena/montagem";
 import { baixar, nomeDeArquivo } from "./exportacao/baixar";
 import { gravarStlBinario } from "./exportacao/stl";
 import type { MalhaIndexada } from "./geometria/malha";
@@ -168,7 +169,7 @@ worker.addEventListener("message", (evento: MessageEvent<unknown>) => {
     indices: resposta.indices,
   };
   try {
-    cena?.mostrar(malha);
+    cena?.mostrarPeca(malha);
   } catch (erro) {
     avisarErro(erro instanceof Error ? erro.message : String(erro));
     return;
@@ -209,12 +210,22 @@ function aplicar(entrada: Record<string, unknown>): Diagnostico {
     // Pedido em curso deixa de interessar: a configuração na tela não é mais a dele.
     idDoPedido += 1;
     invalidarPeca();
+    // Montagem ou peça de outra configuração ao lado do formulário induz a erro (D38).
+    cena?.esvaziar("Corrija os erros da lista para ver a persiana em 3D.");
     avisarErro(
       diagnostico.config === undefined
         ? "Há campos com erro: veja a lista de erros."
         : "As medidas não fecham: veja a lista de erros.",
     );
     return diagnostico;
+  }
+  try {
+    // Pose fechada; a animação entre poses é a F3.3.
+    cena?.mostrarMontagem(caixasDaMontagem(diagnostico.g, poseFechada(diagnostico.g)));
+  } catch (erro) {
+    cena?.esvaziar(
+      `Não foi possível desenhar a montagem: ${erro instanceof Error ? erro.message : String(erro)}`,
+    );
   }
   pedirPeca(diagnostico.config);
   return diagnostico;
