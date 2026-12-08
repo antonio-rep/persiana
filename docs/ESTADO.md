@@ -30,7 +30,7 @@ Regra das frentes: cada agente mexe só nos arquivos da sua frente, não toca em
 - [x] Frente B (agente): desligamento de emergência do service worker (P29, descrito na D61). Arquivos: só `web/offline/` — feita (D66)
 - [ ] Frente C (agente): rascunho do firmware ESPHome da F7.7. Arquivos: só `automacao/` (pasta nova) e `.gitignore`
 - [x] Frente D (agente, só leitura): tabelas de fabricante dos motores candidatos, para a F7.2 — entregue; resultado vai para a D67 e `docs/MOTORIZACAO.md`
-- [ ] Frente E (agente): rascunho do roteiro de comissionamento e ensaio (F7.9). Arquivo novo: `docs/COMISSIONAMENTO.md` (único arquivo de `docs/` que um agente pode tocar)
+- [x] Frente E (agente): rascunho do roteiro de comissionamento e ensaio (F7.9). Arquivo novo: `docs/COMISSIONAMENTO.md` (único arquivo de `docs/` que um agente pode tocar) — rascunho entregue e guardado; F7.9 segue aberta no plano até os `A DEFINIR` serem preenchidos
 - [ ] Frente F (agente): sólido do carretel de elevação (parte da F7.3), módulo isolado, sem registrar na lista de peças. Arquivos novos: `web/src/geometria/carretel.ts` e teste
 - [ ] Frente G (agente): sólidos do acoplamento do eixo de inclinação e do came dos fins de curso (parte da F7.4), módulo isolado. Arquivos novos: `web/src/geometria/acoplamento-inclinacao.ts` e teste
 

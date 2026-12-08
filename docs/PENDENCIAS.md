@@ -188,3 +188,16 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 - Autotravamento da rosca sem fim: só afirmação de vendedor. Ensaiar com a cortina pendurada e sem energia.
 - Sem grau de proteção contra água em nenhum dos dois: precisam de caixa.
 - Decisão do usuário pendente: cordão único com motor na lateral do vão, ou uma canaleta por cordão na travessa com motor maior (`docs/MOTORIZACAO.md`, "Decisão em aberto").
+
+### P33 — Riscos levantados ao escrever o roteiro de comissionamento (F7.9, 2026-12-07)
+Do rascunho de `docs/COMISSIONAMENTO.md` (agente). Cada um pede decisão em tarefa da fase 7; nenhum está resolvido.
+- **Fim de curso de cima só pelo firmware.** Se o firmware travar com o motor subindo, só o limite de corrente fica entre o motor e a travessa. Avaliar na F7.5/F7.6 a chave de cima cortando o motor por hardware (em série com o motor, com diodo em paralelo para permitir descer).
+- **Obstáculo na descida não aparece na corrente.** A cortina desce por peso; pousando em algo, o motor segue soltando cordão, que sai da canaleta, e depois a cortina cai o que sobrou. A D63 não prevê detecção de cordão frouxo (F7.5).
+- **Um limite de corrente único** tem de passar do pico do fim da subida; embaixo, com a cortina leve, sobra quase toda a força contra um obstáculo. Pode pedir limite no firmware que varia com a altura (F7.7).
+- **Força que o rasgo do forro aguenta não foi medida**: sem ela, o ensaio de obstáculo só diz "não estalou".
+- **Contagem perdida em queda de energia.** Desenrolar até o fim inverte o enrolamento e "descer" passa a subir sem fim de curso. Precisa de referência na chave de cima ao religar e de voltas de reserva no carretel (F7.5, F7.7).
+- **Autotravamento sob vibração do vento**: só ensaio longo diz.
+- **Recolher com as lâminas fechadas**: o `LEIA-ME.md` manda levantar com as lâminas abertas; o firmware precisa garantir a ordem (F7.7).
+- **A página não tem campo para a puxada medida** (P31): hoje a conversão é à mão.
+- **Critérios do roteiro são provisórios, sem medida nem norma**: 30% de puxada a mais, 5 mm de desnível, pico até 70% do limite, tempo até 30% acima, queda de tensão de 5%, 2 voltas de reserva, 20 ciclos, fusível a 1,25 vez.
+- O roteiro foi escrito antes da D67: os campos `A DEFINIR NA F7.2` ainda não foram preenchidos com os valores de `docs/MOTORIZACAO.md`.
