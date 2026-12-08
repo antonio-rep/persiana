@@ -181,3 +181,10 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 - Cordão em várias camadas na canaleta: o raio efetivo real depende de como o cordão assenta; canaletas que empilham diferente fazem um lado da cortina subir mais que o outro. Conferir no protótipo; se acontecer, canaleta mais larga com uma camada só (carretel mais comprido) ou guia do cordão na entrada.
 - Padrões da seção `motor` são provisórios (não são de motor escolhido): F7.2.
 - A margem de 1,5 é escolha de projeto. Torque nominal de anúncio costuma ser otimista e cai com tensão baixa na ponta do cabo.
+
+### P32 — Motores escolhidos sem folha de dados de fabricante (F7.2, 2026-12-07)
+- Torque nominal e de travamento, corrente de travamento, forma e comprimento do eixo, furação e massa dos dois motores: conferir na peça comprada. As tabelas publicadas se contradizem.
+- Torque que cada motor faz no limite de corrente escolhido (2 A e 1 A): não há curva publicada. Medir na bancada; o de recolher não pode passar de 70 kgf·cm (limite anunciado da caixa) nem do que a travessa aguenta.
+- Autotravamento da rosca sem fim: só afirmação de vendedor. Ensaiar com a cortina pendurada e sem energia.
+- Sem grau de proteção contra água em nenhum dos dois: precisam de caixa.
+- Decisão do usuário pendente: cordão único com motor na lateral do vão, ou uma canaleta por cordão na travessa com motor maior (`docs/MOTORIZACAO.md`, "Decisão em aberto").

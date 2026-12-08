@@ -5,7 +5,7 @@
 import type { EstadoDoMotor, Motorizacao } from "../motorizacao/dimensionamento";
 import { MARGEM_FOLGADA } from "../motorizacao/dimensionamento";
 import type { Config } from "../nucleo/config";
-import { contar, numero } from "./numeros";
+import { contar, numero, numeroCurto } from "./numeros";
 import type { GrupoDoResumo, ItemDoResumo } from "./resumo";
 
 function textoDoEstado(estado: EstadoDoMotor, margem: number): string {
@@ -58,7 +58,7 @@ export function resumoDaMotorizacao(m: Motorizacao, motor: Config["motor"]): Gru
       item(
         "motor_tempo_elevacao",
         "Tempo para recolher",
-        `${textoDoTempo(e.tempo)} a ${n(motor.elevacao_rpm, 0)} rpm`,
+        `${textoDoTempo(e.tempo)} a ${numeroCurto(motor.elevacao_rpm)} rpm`,
       ),
       item(
         "motor_inclinacao",
@@ -69,7 +69,7 @@ export function resumoDaMotorizacao(m: Motorizacao, motor: Config["motor"]): Gru
       item(
         "motor_tempo_inclinacao",
         "Tempo para fechar as lâminas",
-        `${textoDoTempo(i.tempo)} a ${n(motor.inclinacao_rpm, 0)} rpm (giro de ${n(i.giro, 0)}° no eixo)`,
+        `${textoDoTempo(i.tempo)} a ${numeroCurto(motor.inclinacao_rpm)} rpm (giro de ${n(i.giro, 0)}° no eixo)`,
       ),
     ],
   };

@@ -45,14 +45,21 @@ describe("resumoDaMotorizacao", () => {
       "1122 mm de cordão por canaleta em 11,3 voltas e 4 camadas; cheio, 44 mm de diâmetro",
     );
     expect(valor(grupo, "motor_elevacao")).toBe(
-      "precisa de 2,33 N·m no fim da subida (114 N nos cordões); com 2,50 N·m, " +
-        "justo: tem 1,1 × o necessário; procure 1,5 ou mais",
+      "precisa de 2,33 N·m no fim da subida (114 N nos cordões); com 2,02 N·m, " +
+        "não serve: tem 0,9 × o necessário",
     );
-    expect(valor(grupo, "motor_tempo_elevacao")).toBe("57 s a 12 rpm");
+    expect(valor(grupo, "motor_tempo_elevacao")).toBe("47 s a 14,4 rpm");
     expect(valor(grupo, "motor_inclinacao")).toBe(
-      "precisa de cerca de 0,41 N·m no eixo dos tambores; com 1,00 N·m, folgado: tem 2,5 × o necessário",
+      "precisa de cerca de 0,41 N·m no eixo dos tambores; com 1,56 N·m, folgado: tem 3,8 × o necessário",
     );
-    expect(valor(grupo, "motor_tempo_inclinacao")).toBe("4 s a 8 rpm (giro de 170° no eixo)");
+    expect(valor(grupo, "motor_tempo_inclinacao")).toBe("4 s a 7,5 rpm (giro de 170° no eixo)");
+  });
+
+  it("motor justo: diz a margem a procurar", () => {
+    const grupo = grupoCom({ ...CONFIG_PADRAO.motor, elevacao_torque_nm: 2.5 });
+    expect(valor(grupo, "motor_elevacao")).toContain(
+      "com 2,50 N·m, justo: tem 1,1 × o necessário; procure 1,5 ou mais",
+    );
   });
 
   it("o primeiro item diz que é estimativa e manda medir", () => {

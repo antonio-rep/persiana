@@ -96,9 +96,9 @@ export const CONFIG_PADRAO: Config = {
   "motor": {
     "carretel_diametro": 20,
     "carretel_canaleta": 10,
-    "elevacao_torque_nm": 2.5,
-    "elevacao_rpm": 12,
-    "inclinacao_torque_nm": 1,
-    "inclinacao_rpm": 8
+    "elevacao_torque_nm": 2.02,
+    "elevacao_rpm": 14.4,
+    "inclinacao_torque_nm": 1.56,
+    "inclinacao_rpm": 7.5
   }
 };

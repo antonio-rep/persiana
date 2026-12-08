@@ -107,10 +107,10 @@ describe("formato do link", () => {
       gabaritos.apara_forro=15
       motor.carretel_diametro=20
       motor.carretel_canaleta=10
-      motor.elevacao_torque_nm=2.5
-      motor.elevacao_rpm=12
-      motor.inclinacao_torque_nm=1
-      motor.inclinacao_rpm=8"
+      motor.elevacao_torque_nm=2.02
+      motor.elevacao_rpm=14.4
+      motor.inclinacao_torque_nm=1.56
+      motor.inclinacao_rpm=7.5"
     `);
   });
 

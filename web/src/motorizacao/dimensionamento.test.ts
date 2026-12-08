@@ -154,8 +154,10 @@ describe("dimensionarMotorizacao", () => {
     expect(m.elevacao.enrolamento.diametro_cheio).toBe(44);
     expect(m.elevacao.enrolamento.voltas).toBeCloseTo(11.342, 3);
     expect(m.elevacao.torque_necessario).toBeCloseTo(2.3277, 4);
-    expect(m.elevacao.estado).toBe("justo");
-    expect(m.elevacao.tempo).toBeCloseTo(56.71, 2);
+    // Motor da D67 (2,02 N·m, 14,4 rpm): com este carretel não serve.
+    expect(m.elevacao.margem).toBeCloseTo(0.868, 3);
+    expect(m.elevacao.estado).toBe("insuficiente");
+    expect(m.elevacao.tempo).toBeCloseTo(47.26, 2);
     expect(m.inclinacao.giro).toBeCloseTo(169.84, 2);
     expect(m.inclinacao.torque_necessario).toBeCloseTo(0.4055, 4);
     expect(m.inclinacao.estado).toBe("folgado");

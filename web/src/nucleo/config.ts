@@ -248,14 +248,14 @@ export const LIMITES_DA_APLICACAO: {
   gabaritos: {
     apara_forro: { min: 3, max: 60, padrao: 15 },
   },
-  // Padrões provisórios até a escolha dos motores (F7.2).
+  // Torque e rotação: os dos motores escolhidos na D67, pelo menor valor publicado.
   motor: {
     carretel_diametro: { min: 12, max: 60, padrao: 20 },
     carretel_canaleta: { min: 3, max: 40, padrao: 10 },
-    elevacao_torque_nm: { min: 0.2, max: 50, padrao: 2.5 },
-    elevacao_rpm: { min: 1, max: 120, padrao: 12 },
-    inclinacao_torque_nm: { min: 0.05, max: 20, padrao: 1 },
-    inclinacao_rpm: { min: 1, max: 60, padrao: 8 },
+    elevacao_torque_nm: { min: 0.2, max: 50, padrao: 2.02 },
+    elevacao_rpm: { min: 1, max: 120, padrao: 14.4 },
+    inclinacao_torque_nm: { min: 0.05, max: 20, padrao: 1.56 },
+    inclinacao_rpm: { min: 1, max: 60, padrao: 7.5 },
   },
 };
 
