@@ -42,13 +42,13 @@ describe("resumoDaMotorizacao", () => {
       "motor_tempo_inclinacao",
     ]);
     expect(valor(grupo, "motor_carretel")).toBe(
-      "1122 mm de cordão por canaleta em 11,3 voltas e 4 camadas; cheio, 44 mm de diâmetro",
+      "1122 mm de cordão em 16,2 voltas e 1 camada; cheio, 26 mm de diâmetro",
     );
     expect(valor(grupo, "motor_elevacao")).toBe(
-      "precisa de 2,33 N·m no fim da subida (114 N nos cordões); com 2,02 N·m, " +
-        "não serve: tem 0,9 × o necessário",
+      "precisa de 1,25 N·m no fim da subida (114 N nos cordões); com 2,02 N·m, " +
+        "folgado: tem 1,6 × o necessário",
     );
-    expect(valor(grupo, "motor_tempo_elevacao")).toBe("47 s a 14,4 rpm");
+    expect(valor(grupo, "motor_tempo_elevacao")).toBe("1 min 8 s a 14,4 rpm");
     expect(valor(grupo, "motor_inclinacao")).toBe(
       "precisa de cerca de 0,41 N·m no eixo dos tambores; com 1,56 N·m, folgado: tem 3,8 × o necessário",
     );
@@ -56,9 +56,9 @@ describe("resumoDaMotorizacao", () => {
   });
 
   it("motor justo: diz a margem a procurar", () => {
-    const grupo = grupoCom({ ...CONFIG_PADRAO.motor, elevacao_torque_nm: 2.5 });
+    const grupo = grupoCom({ ...CONFIG_PADRAO.motor, elevacao_torque_nm: 1.5 });
     expect(valor(grupo, "motor_elevacao")).toContain(
-      "com 2,50 N·m, justo: tem 1,1 × o necessário; procure 1,5 ou mais",
+      "com 1,50 N·m, justo: tem 1,2 × o necessário; procure 1,5 ou mais",
     );
   });
 
@@ -68,12 +68,12 @@ describe("resumoDaMotorizacao", () => {
 
   it("motor fraco: diz que não serve", () => {
     const grupo = grupoCom({ ...CONFIG_PADRAO.motor, elevacao_torque_nm: 1, inclinacao_torque_nm: 0.2 });
-    expect(valor(grupo, "motor_elevacao")).toContain("com 1,00 N·m, não serve: tem 0,4 × o necessário");
+    expect(valor(grupo, "motor_elevacao")).toContain("com 1,00 N·m, não serve: tem 0,8 × o necessário");
     expect(valor(grupo, "motor_inclinacao")).toContain("com 0,20 N·m, não serve: tem 0,5 × o necessário");
   });
 
-  it("uma camada só: singular", () => {
-    const grupo = grupoCom({ ...CONFIG_PADRAO.motor, carretel_diametro: 60, carretel_canaleta: 40 });
-    expect(valor(grupo, "motor_carretel")).toContain(" e 1 camada; cheio, 66 mm de diâmetro");
+  it("canaleta estreita: várias camadas, plural", () => {
+    const grupo = grupoCom({ ...CONFIG_PADRAO.motor, carretel_canaleta: 20 });
+    expect(valor(grupo, "motor_carretel")).toContain(" e 3 camadas; cheio, 42 mm de diâmetro");
   });
 });

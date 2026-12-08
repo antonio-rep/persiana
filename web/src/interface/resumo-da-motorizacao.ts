@@ -45,7 +45,7 @@ export function resumoDaMotorizacao(m: Motorizacao, motor: Config["motor"]): Gru
       item(
         "motor_carretel",
         "Carretel de elevação",
-        `${n(e.curso, 0)} mm de cordão por canaleta em ${n(e.enrolamento.voltas, 1)} voltas e ` +
+        `${n(e.curso, 0)} mm de cordão em ${n(e.enrolamento.voltas, 1)} voltas e ` +
           `${contar(e.enrolamento.camadas, "camada", "camadas")}; cheio, ` +
           `${n(e.enrolamento.diametro_cheio, 0)} mm de diâmetro`,
       ),

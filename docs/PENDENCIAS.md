@@ -187,7 +187,8 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 - Torque que cada motor faz no limite de corrente escolhido (2 A e 1 A): não há curva publicada. Medir na bancada; o de recolher não pode passar de 70 kgf·cm (limite anunciado da caixa) nem do que a travessa aguenta.
 - Autotravamento da rosca sem fim: só afirmação de vendedor. Ensaiar com a cortina pendurada e sem energia.
 - Sem grau de proteção contra água em nenhum dos dois: precisam de caixa.
-- Decisão do usuário pendente: cordão único com motor na lateral do vão, ou uma canaleta por cordão na travessa com motor maior (`docs/MOTORIZACAO.md`, "Decisão em aberto").
+- Decidido pelo usuário: cordão único com motor na lateral do vão (D68). Em aberto por causa disso: caixa do motor exposta à chuva; cordão único e argola como ponto único de falha (se romper, a cortina inteira cai); entrada do cordão num carretel de 70 mm de largura (o cordão precisa se distribuir: distância à roldana ou guia); altura exata da caixa para a argola não chegar à roldana nem ao carretel.
+- Projeto guardado no navegador antes da D67/D68 mantém os valores antigos da seção `motor` (são tratados como escolha do usuário): quem abriu a página nesse intervalo vê "não serve" até corrigir os campos à mão. Só afetou a máquina de desenvolvimento (aplicação não publicada); lá os campos foram corrigidos pela sessão.
 
 ### P33 — Riscos levantados ao escrever o roteiro de comissionamento (F7.9, 2026-12-07)
 Do rascunho de `docs/COMISSIONAMENTO.md` (agente). Cada um pede decisão em tarefa da fase 7; nenhum está resolvido.

@@ -9,7 +9,7 @@ Da página (grupo "Motorização" do resumo), janela 233 x 144:
 | | Recolher | Inclinar |
 |---|---|---|
 | Carga | 114 N nos cordões (estimada) | desequilíbrio suposto das lâminas |
-| Torque de pico no eixo | 2,33 N·m (23,7 kgf·cm) com carretel de núcleo 20 mm e canaleta de 10 mm (4 camadas, raio final 20,5 mm) | cerca de 0,41 N·m (4,1 kgf·cm) |
+| Torque de pico no eixo | 1,25 N·m (12,7 kgf·cm) com cordão único de 4 mm em uma camada sobre núcleo de 18 mm (raio 11 mm; D68). Com o carretel antigo de 4 camadas eram 2,33 N·m | cerca de 0,41 N·m (4,1 kgf·cm) |
 | Curso | 1122 mm de cordão | 170° no eixo dos tambores |
 | Rotação desejada | 8 a 20 rpm | 5 a 10 rpm |
 
@@ -28,7 +28,7 @@ Não achei folha de dados de fabricante para nenhum dos motores chineses. As pá
 | NFP (tabela vista só em resumo de busca) | 46 kgf·cm na redução 290 | 150 | - | - |
 
 - Valor adotado: **2,02 N·m nominais, 14,4 rpm**. É o padrão da seção `motor` na aplicação.
-- Com o carretel padrão (2,33 N·m de pico) a margem é 0,87: **não serve**. Para margem 1,5 o raio final do cordão tem de ficar em 11,9 mm ou menos. Isso decide o desenho do carretel (F7.3, ver "Decisão em aberto").
+- Com o cordão único em uma camada (D68: 1,25 N·m de pico) a margem é **1,6**; recolhe em cerca de 1 min 8 s. Com o carretel de 4 camadas da D63 (2,33 N·m) a margem era 0,87 e o motor não servia: para margem 1,5 o raio final do cordão tem de ficar em 11,9 mm ou menos.
 - Limite da caixa: vários anúncios dizem 70 kgf·cm. O limite de corrente da ponte H tem de manter o travamento abaixo disso.
 - Eixo de saída de 8 mm; existe com eixo simples, duplo e roscado, e com encoder Hall. Comprimento e forma do eixo, furação e massa: conferir na peça comprada.
 - Sem grau de proteção publicado: tratar como sem proteção contra água. Fica dentro de caixa.
@@ -100,11 +100,14 @@ Resistores de limite:
 | 1 | Anemômetro de pulsos (contato seco) | F7.8 |
 | - | Cabo de 1,5 mm² para os motores, cabo fino para chaves e anemômetro | comprimento conforme a casa |
 
-## Decisão em aberto: como o cordão chega ao carretel
+## Como o cordão chega ao carretel (decidido: D68)
 
-O motor de recolher só serve se o raio final do cordão no carretel ficar em cerca de 12 mm. Dois caminhos:
+Escolha do usuário em 2026-12-07: **cordão único, motor na lateral do vão**.
 
-1. **Um cordão único no carretel.** Os cordões de elevação se juntam numa argola logo depois da roldana de saída (como hoje, no cunho) e um cordão só, de 4 mm, vai ao carretel. Núcleo de 18 mm, uma camada, 16 voltas em 65 mm de largura: raio de 11 mm, 1,25 N·m, margem 1,6. Os cordões sobem iguais por construção. Custo: a argola anda 1,1 m, então o motor fica na lateral do vão, cerca de 1,2 m abaixo da travessa, numa caixa própria contra a chuva.
-2. **Uma canaleta por cordão, na ponta da travessa** (a D63). Para uma camada só, cada canaleta precisa de 47 mm: carretel de cerca de 250 mm para 5 cordões, que não cabe atravessado na travessa. Com canaletas estreitas, 4 camadas, o raio dobra e o motor não serve; seria preciso o 5882-50ZY e outra ponte H. O motor fica abrigado sob a verga.
+- Os cordões de elevação se juntam numa argola logo depois da roldana de saída da travessa (como hoje, no cunho). Da argola desce um cordão só, de 4 mm, até o carretel.
+- Carretel de núcleo 18 mm e canaleta de 70 mm: 16,2 voltas lado a lado em uma camada, raio de 11 mm, diâmetro cheio de 26 mm.
+- A argola anda o curso inteiro (1,12 m na janela padrão): o motor fica numa caixa própria na lateral do vão, cerca de 1,2 m abaixo da travessa, com folga para a argola não chegar nem à roldana nem ao carretel.
+- Os cordões sobem iguais por construção.
+- Custos aceitos: motor exposto na lateral (caixa com tampa, cordão entrando por baixo ou protegido); o cordão único e a argola carregam a cortina inteira e viram ponto único de falha.
 
-Recomendação: caminho 1.
+Descartado: uma canaleta por cordão na ponta da travessa (D63). Para uma camada só, cada canaleta precisaria de 47 mm (carretel de 250 mm para 5 cordões); com canaletas estreitas, 4 camadas dobram o raio e pedem o 5882-50ZY e outra ponte H.

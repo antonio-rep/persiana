@@ -26,7 +26,6 @@ export type GeometriaDaMotorizacao = Pick<
   | "H"
   | "obstrucao"
   | "forca_puxar"
-  | "cord_elev"
   | "n_lam"
   | "massa_lamina"
   | "c"
@@ -62,7 +61,7 @@ export interface Motorizacao {
   elevacao: MotorDimensionado & {
     /** Força nos cordões juntos, N. */
     forca: number;
-    /** Cordão enrolado em cada canaleta, mm. */
+    /** Cordão único enrolado no carretel, mm (D68). */
     curso: number;
     enrolamento: Enrolamento;
   };
@@ -124,7 +123,13 @@ export function dimensionarMotorizacao(g: GeometriaDaMotorizacao, motor: Config[
   // Recolher: o pico de carga (pilha inteira) coincide com o carretel cheio.
   const forca = g.forca_puxar * GRAVIDADE;
   const curso = g.H - g.obstrucao;
-  const enrolamento = enrolar(curso, motor.carretel_diametro, motor.carretel_canaleta, g.cord_elev);
+  // Cordão único, da argola dos cordões de elevação ao carretel (D68).
+  const enrolamento = enrolar(
+    curso,
+    motor.carretel_diametro,
+    motor.carretel_canaleta,
+    motor.cordao_diametro,
+  );
   const torqueDeElevacao = (forca * enrolamento.raio_final) / 1000;
 
   // Inclinar: desequilíbrio suposto das lâminas, levado ao eixo pelos tambores.

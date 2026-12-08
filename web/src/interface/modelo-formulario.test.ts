@@ -164,7 +164,7 @@ describe("lerNumero() e escreverNumero()", () => {
 describe("textosDaConfig() e montarEntrada()", () => {
   it("ida e volta: a config padrão sai igual", () => {
     const textos = textosDaConfig(CONFIG_PADRAO);
-    expect(textos.size).toBe(62);
+    expect(textos.size).toBe(63);
     expect(textos.get("motor.elevacao_torque_nm")).toBe("2,02");
     expect(textos.get("gabaritos.apara_forro")).toBe("15");
     expect(textos.get("impressora.casca_mm")).toBe("1,2");

@@ -677,3 +677,13 @@ Detalhe, tabelas e fontes em `docs/MOTORIZACAO.md`. Pesquisa dos motores feita p
 - **Ponte H: DRV8871, uma por motor.** Limite por resistor: 33 kΩ (cerca de 2 A) no de recolher, 68 kΩ (cerca de 1 A) no de inclinar. O DRV8871 recorta a corrente e não desliga: parar motor travado é do firmware (INA219 por motor, tempo máximo). Entradas com resistor para o terra: ESP32 reiniciando deixa o motor solto.
 - **12 V mantidos.** Fonte de 5 A dentro de casa, fusível rápido de 5 A, cabo de 1,5 mm² (3,9% de queda em 10 m a 2 A). 24 V só se o cabo passar de 15 m.
 - **Padrões da seção `motor`** trocados pelos dos motores escolhidos (2,02 N·m e 14,4 rpm; 1,56 N·m e 7,5 rpm). O retrato do teste do link foi atualizado sem subir a versão: a aplicação não está publicada e não há link em uso com esses campos (D62, D64).
+
+### D68 — Recolher por cordão único, motor na lateral do vão (2026-12-07)
+
+Escolha do usuário na conversa ("Cordão único, lateral"), entre os dois caminhos de `docs/MOTORIZACAO.md`. **Revê a D63** no ponto "carretel único com uma canaleta por cordão" e a D64 na conta do enrolamento.
+
+- **O que muda.** Os cordões de elevação se juntam numa argola logo depois da roldana de saída da travessa, como hoje no cunho. Da argola sai um cordão só, mais grosso (4 mm), que desce pela lateral do vão até o carretel do motor de recolher, numa caixa própria cerca de 1,2 m abaixo da travessa (a argola anda o curso inteiro, 1,1 m na janela padrão, e não pode chegar à roldana nem ao carretel).
+- **Por quê.** Cordão em uma camada mantém o raio pequeno e constante: núcleo de 18 mm, raio de 11 mm ao centro do cordão, 1,25 N·m de pico, margem 1,6 com o 5840-31ZY 1/505 da D67. Os cordões sobem iguais por construção (resolve o desnível da P31). Motor pequeno com limite de corrente de 2 A, em vez de um de 1,1 kg que trava com 15 A.
+- **Custo aceito.** Motor e carretel ficam expostos na lateral, fora do abrigo da verga: caixa com tampa e saída de cordão por baixo ou protegida (F7.3). O cordão único carrega a cortina inteira: se romper, cai tudo; os cordões separados dividiam o risco. A argola e os nós passam a ser ponto único de falha (conferir na manutenção).
+- **Na aplicação.** Campo novo `motor.cordao_diametro` (padrão 4 mm); o enrolamento usa esse diâmetro e uma canaleta só; padrões de `carretel_diametro` e `carretel_canaleta` passam a 18 e 70 mm. O retrato do teste do link é atualizado sem subir a versão (aplicação não publicada, D62).
+- **Inclinação não muda**: motor no eixo dos tambores, na travessa.

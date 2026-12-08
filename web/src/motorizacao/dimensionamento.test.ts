@@ -11,14 +11,14 @@ import {
 } from "./dimensionamento";
 import type { GeometriaDaMotorizacao } from "./dimensionamento";
 
-const MOTOR = CONFIG_PADRAO.motor;
+/** Motor da janela padrão, com cordão de 2 mm para as contas redondas abaixo. */
+const MOTOR = { ...CONFIG_PADRAO.motor, cordao_diametro: 2 };
 
 /** Caso de contas redondas, feito à mão. */
 const G: GeometriaDaMotorizacao = {
   H: 1300,
   obstrucao: 300,
   forca_puxar: 10,
-  cord_elev: 2,
   n_lam: 10,
   massa_lamina: 0.5,
   c: 100,
@@ -135,29 +135,42 @@ describe("dimensionarMotorizacao", () => {
   });
 
   it("carretel menor pede menos torque e mais voltas", () => {
-    const grande = dimensionarMotorizacao(G, { ...MOTOR, carretel_diametro: 40 }).elevacao;
-    const pequeno = dimensionarMotorizacao(G, { ...MOTOR, carretel_diametro: 14 }).elevacao;
+    const largo = { ...MOTOR, carretel_canaleta: 120 };
+    const grande = dimensionarMotorizacao(G, { ...largo, carretel_diametro: 40 }).elevacao;
+    const pequeno = dimensionarMotorizacao(G, { ...largo, carretel_diametro: 14 }).elevacao;
     expect(pequeno.torque_necessario).toBeLessThan(grande.torque_necessario);
     expect(pequeno.enrolamento.voltas).toBeGreaterThan(grande.enrolamento.voltas);
   });
 
-  it("janela padrão: 11,3 voltas em 4 camadas, 2,33 N·m para recolher, 0,41 N·m para inclinar", () => {
+  it("janela padrão: cordão único em uma camada, 1,25 N·m para recolher, 0,41 N·m para inclinar", () => {
     const r = calcular(CONFIG_PADRAO);
     if (!r.ok) throw new Error("janela padrão deveria calcular");
-    const m = dimensionarMotorizacao(r.g, MOTOR);
-    // 11,58 kgf = 113,5 N; curso 1440 - 318,4 = 1121,6 mm; cordão de 3 em canaleta de 10:
-    // 3 voltas por camada, raios 11,5 / 14,5 / 17,5 / 20,5 mm.
+    const m = dimensionarMotorizacao(r.g, CONFIG_PADRAO.motor);
+    // 11,58 kgf = 113,5 N; curso 1440 - 318,4 = 1121,6 mm; cordão de 4 em núcleo de 18:
+    // raio 11 mm, 69,1 mm por volta; cabem 17 voltas na canaleta de 70 (D68).
     expect(m.elevacao.forca).toBeCloseTo(113.55, 2);
     expect(m.elevacao.curso).toBeCloseTo(1121.62, 2);
-    expect(m.elevacao.enrolamento.camadas).toBe(4);
-    expect(m.elevacao.enrolamento.raio_final).toBe(20.5);
-    expect(m.elevacao.enrolamento.diametro_cheio).toBe(44);
-    expect(m.elevacao.enrolamento.voltas).toBeCloseTo(11.342, 3);
-    expect(m.elevacao.torque_necessario).toBeCloseTo(2.3277, 4);
-    // Motor da D67 (2,02 N·m, 14,4 rpm): com este carretel não serve.
-    expect(m.elevacao.margem).toBeCloseTo(0.868, 3);
-    expect(m.elevacao.estado).toBe("insuficiente");
-    expect(m.elevacao.tempo).toBeCloseTo(47.26, 2);
+    expect(m.elevacao.enrolamento.voltas_por_camada).toBe(17);
+    expect(m.elevacao.enrolamento.camadas).toBe(1);
+    expect(m.elevacao.enrolamento.raio_final).toBe(11);
+    expect(m.elevacao.enrolamento.diametro_cheio).toBe(26);
+    expect(m.elevacao.enrolamento.voltas).toBeCloseTo(1121.62 / (22 * Math.PI), 3);
+    expect(m.elevacao.torque_necessario).toBeCloseTo(1.249, 3);
+    // Motor da D67 (2,02 N·m, 14,4 rpm).
+    expect(m.elevacao.margem).toBeCloseTo(1.617, 3);
+    expect(m.elevacao.estado).toBe("folgado");
+    expect(m.elevacao.tempo).toBeCloseTo(67.62, 2);
+
+    // O carretel da D63/D64 (4 camadas de cordão de 3 mm) com o mesmo motor não servia.
+    const antigo = dimensionarMotorizacao(r.g, {
+      ...CONFIG_PADRAO.motor,
+      carretel_diametro: 20,
+      carretel_canaleta: 10,
+      cordao_diametro: 3,
+    }).elevacao;
+    expect(antigo.enrolamento.camadas).toBe(4);
+    expect(antigo.torque_necessario).toBeCloseTo(2.3277, 4);
+    expect(antigo.estado).toBe("insuficiente");
     expect(m.inclinacao.giro).toBeCloseTo(169.84, 2);
     expect(m.inclinacao.torque_necessario).toBeCloseTo(0.4055, 4);
     expect(m.inclinacao.estado).toBe("folgado");
@@ -167,10 +180,11 @@ describe("dimensionarMotorizacao", () => {
     const r = calcular(CONFIG_PADRAO);
     if (!r.ok) throw new Error("janela padrão deveria calcular");
     for (const d of [12, 60]) {
-      for (const w of [3, 40]) {
+      for (const w of [3, 120]) {
         const m = dimensionarMotorizacao(r.g, {
           carretel_diametro: d,
           carretel_canaleta: w,
+          cordao_diametro: w === 3 ? 8 : 2,
           elevacao_torque_nm: 0.2,
           elevacao_rpm: 120,
           inclinacao_torque_nm: 20,

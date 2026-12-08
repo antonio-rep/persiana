@@ -94,8 +94,9 @@ export const CONFIG_PADRAO: Config = {
     "apara_forro": 15
   },
   "motor": {
-    "carretel_diametro": 20,
-    "carretel_canaleta": 10,
+    "carretel_diametro": 18,
+    "carretel_canaleta": 70,
+    "cordao_diametro": 4,
     "elevacao_torque_nm": 2.02,
     "elevacao_rpm": 14.4,
     "inclinacao_torque_nm": 1.56,

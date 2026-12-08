@@ -108,8 +108,10 @@ export interface Config {
   motor: {
     /** Diâmetro do núcleo do carretel de elevação. */
     carretel_diametro: number;
-    /** Largura da canaleta de cada cordão no carretel. */
+    /** Largura da canaleta do carretel, onde o cordão único enrola (D68). */
     carretel_canaleta: number;
+    /** Diâmetro do cordão único que vai da argola ao carretel. */
+    cordao_diametro: number;
     elevacao_torque_nm: number;
     elevacao_rpm: number;
     inclinacao_torque_nm: number;
@@ -250,8 +252,9 @@ export const LIMITES_DA_APLICACAO: {
   },
   // Torque e rotação: os dos motores escolhidos na D67, pelo menor valor publicado.
   motor: {
-    carretel_diametro: { min: 12, max: 60, padrao: 20 },
-    carretel_canaleta: { min: 3, max: 40, padrao: 10 },
+    carretel_diametro: { min: 12, max: 60, padrao: 18 },
+    carretel_canaleta: { min: 3, max: 120, padrao: 70 },
+    cordao_diametro: { min: 2, max: 8, padrao: 4 },
     elevacao_torque_nm: { min: 0.2, max: 50, padrao: 2.02 },
     elevacao_rpm: { min: 1, max: 120, padrao: 14.4 },
     inclinacao_torque_nm: { min: 0.05, max: 20, padrao: 1.56 },

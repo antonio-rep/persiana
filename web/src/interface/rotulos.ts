@@ -219,12 +219,17 @@ export const ROTULOS_DA_APLICACAO: {
       carretel_diametro: {
         rotulo: "Núcleo do carretel",
         unidade: "mm",
-        ajuda: "Diâmetro onde os cordões de elevação começam a enrolar. Menor pede menos torque e dá mais voltas.",
+        ajuda: "Diâmetro onde o cordão começa a enrolar. Menor pede menos torque e dá mais voltas.",
       },
       carretel_canaleta: {
         rotulo: "Canaleta do carretel",
         unidade: "mm",
-        ajuda: "Largura da canaleta de cada cordão. Estreita empilha o cordão e aumenta o raio no fim da subida.",
+        ajuda: "Largura onde o cordão enrola. Estreita empilha o cordão em camadas e aumenta o raio no fim da subida.",
+      },
+      cordao_diametro: {
+        rotulo: "Cordão do carretel",
+        unidade: "mm",
+        ajuda: "Diâmetro do cordão único que vai da argola dos cordões de elevação ao carretel.",
       },
       elevacao_torque_nm: {
         rotulo: "Motor de recolher: torque nominal",
