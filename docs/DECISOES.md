@@ -653,3 +653,15 @@ Feito por agente em paralelo, a pedido do usuário; conferido pela sessão princ
 - **Qualquer `aplicar` volta a "a calcular"**, mesmo quando a mudança não afeta as peças (nome, campos do motor): não há comparação de configurações, e não há risco de número velho na tela.
 - **Só aparece se o download não lançar.**
 - **Não conferido:** o caminho na página (worker, coletor, painel) no navegador; clicar no botão baixa um arquivo, o que a sessão não faz na máquina do usuário sem pedido (P26).
+
+### D66 — Desligamento de emergência do service worker: escrito (P29, 2026-12-07)
+
+Completa a D61. Feito por agente em paralelo; conferido pela sessão principal (arquivo lido linha a linha, tipos, 95 testes de `offline`, build normal).
+
+- **O que é.** `web/offline/sw-desligamento.js`: no `install` assume na hora; no `activate` apaga só os caches `persiana-3d:`, desregistra-se e recarrega pela rede as janelas que controlava. Sem ouvinte de `fetch`, sem rede própria, sem `importScripts`.
+- **À prova de falha.** Ao carregar só registra dois ouvintes; cada etapa, cada cache e cada janela têm tratamento próprio; a promessa entregue ao navegador nunca rejeita. Se este arquivo quebrasse não haveria conserto remoto.
+- **Só janelas controladas, sem `clients.claim()`.** A página continua registrando `./sw.js` a cada carga; a janela recém-recarregada não é controlada, então não é recarregada de novo. Descartado: `includeUncontrolled` ou `claim()` (laço de recarga). Custo aceito: enquanto o desligamento estiver publicado, cada visita registra, instala e desregistra.
+- **Recarrega sem perguntar**: o que estava digitado e não guardado na aba se perde. Aceito por ser emergência (o projeto válido já fica no `localStorage`).
+- **Como se liga.** Variável de ambiente `PERSIANA_SW=desligar` no build; qualquer outro valor que não seja vazio ou `normal` para o build. O modelo é conferido no build (tem de ter `skipWaiting`, `unregister`, `caches.delete` e o prefixo; não pode ter `fetch`, `importScripts`, `eval`, `claim`, endereço absoluto). Descartado: aceitar `1`/`true` (engano publica o modo errado em silêncio); arquivo-chave no repositório (fica ligado por esquecimento).
+- **No GitHub.** `publicar.yml` ganhou uma entrada booleana em `workflow_dispatch` ("EMERGÊNCIA: publicar o service worker de desligamento"); a variável é definida só no passo de build, porque um teste falha de propósito se ela estiver ligada durante os testes. Vale até a próxima publicação normal: qualquer push em `main` volta a publicar o service worker normal, então primeiro se conserta, depois se envia. Acrescentado pela sessão principal; a expressão usa só o booleano da entrada, nenhum texto de fora.
+- **Não conferido:** nenhum navegador real (troca com abas abertas, `navigate` depois de `unregister`, Firefox e Safari), o Pages, o fluxo com a entrada ligada, e a volta ao normal depois do desligamento.

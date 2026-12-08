@@ -163,7 +163,7 @@ Itens em aberto, não verificados ou de risco. Ao fechar um item, mover o result
 
 ### P29 — Offline: o que só o endereço publicado e outros navegadores confirmam (F6.3, 2026-12-07)
 - Conferido só no Chromium do painel, em `localhost:4173`, na raiz. Não conferido: a troca de versão de verdade (publicar um build novo com abas da versão antiga abertas e ver a nova assumir depois de fechá-las); o GitHub Pages em subpasta (`usuario.github.io/persiana-3d/`: escopo, caminhos relativos, redirecionamento de `/persiana-3d` para `/persiana-3d/`); Firefox e Safari; celular.
-- O desligamento de emergência (um `sw.js` que se desregistra e apaga os caches `persiana-3d:`) está descrito na D61 e não está escrito.
+- O desligamento de emergência está escrito e testado fora do navegador (D66). Não conferido: em navegador real, no Pages, pelo botão "Run workflow" com a entrada ligada, nem a volta ao service worker normal depois. Ensaiar uma vez depois de publicar, antes de precisar.
 - A página não avisa que já funciona sem internet nem que há versão nova esperando.
 - Conferir (usuário), depois de publicar (F0.6): abrir o endereço, recarregar uma vez, pôr o aparelho em modo avião e recarregar; a página deve abrir e gerar peça.
 

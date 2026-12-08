@@ -4,6 +4,13 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      # Emergência (D66): publica um sw.js que apaga os caches da aplicação e se
+      # desregistra. Vale até a próxima publicação normal (push em main).
+      desligar_service_worker:
+        description: "EMERGÊNCIA: publicar o service worker de desligamento"
+        type: boolean
+        default: false
 
 # Nenhuma permissão por padrão; cada job declara só o que usa.
 permissions: {}
@@ -49,7 +56,11 @@ jobs:
       - name: Rodar os testes
         run: npm test
 
+      # A variável existe só neste passo: os testes acima rodam sem ela (um
+      # deles falha se ela estiver ligada). Em push, `inputs` é vazio: normal.
       - name: Verificar tipos e construir
+        env:
+          PERSIANA_SW: ${{ inputs.desligar_service_worker == true && 'desligar' || '' }}
         run: npm run build
 
       - name: Guardar o site construído
