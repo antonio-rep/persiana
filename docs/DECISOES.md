@@ -687,3 +687,31 @@ Escolha do usuário na conversa ("Cordão único, lateral"), entre os dois camin
 - **Custo aceito.** Motor e carretel ficam expostos na lateral, fora do abrigo da verga: caixa com tampa e saída de cordão por baixo ou protegida (F7.3). O cordão único carrega a cortina inteira: se romper, cai tudo; os cordões separados dividiam o risco. A argola e os nós passam a ser ponto único de falha (conferir na manutenção).
 - **Na aplicação.** Campo novo `motor.cordao_diametro` (padrão 4 mm); o enrolamento usa esse diâmetro e uma canaleta só; padrões de `carretel_diametro` e `carretel_canaleta` passam a 18 e 70 mm. O retrato do teste do link é atualizado sem subir a versão (aplicação não publicada, D62).
 - **Inclinação não muda**: motor no eixo dos tambores, na travessa.
+
+### D69 — Acoplamento do eixo de inclinação e came dos fins de curso (parte da F7.4, 2026-12-07)
+
+Feito por agente em paralelo; conferido pela sessão principal (tipos, 99 testes do módulo, exportações lidas). Módulo isolado `web/src/geometria/acoplamento-inclinacao.ts`: ainda não é peça da lista nem do zip.
+
+- **Acoplamento: luva rígida de peça única, impressa em pé** (24,7 mm de diâmetro, 33 mm, na vareta de 8 mm com eixo de motor de 6 mm). Furo em D para o motor, septo de 2 mm onde os dois eixos param, furo da vareta com a folga do tambor (0,3 mm). Descartado: garras ou Oldham (três peças, jogo, garras fracas entre camadas); impressão deitada (furos ovais, suporte).
+- **Trava por parafuso M4 com porca embutida**: um sobre o chanfro do motor, dois a 90° na vareta. Descartado: o autoatarraxante 3,5 x 9,5 do tambor (cada tambor leva uma parte do torque, o acoplamento leva tudo; rosca no plástico cede) e só o encaixe em D (cerca de 50 MPa na face do plástico com 1 N·m, estimativa).
+- **Eixo de motor sem chanfro é recusado.**
+- **Dimensionado para 1 N·m** (0,41 N·m estimados na D64): só o anel de 3 mm por fora das porcas dá 0,5 MPa de cisalhamento; o limite de 5 MPa entre camadas é regra prática, sem ensaio.
+- **Came: dois iguais, um por microchave**, cada um com o seu parafuso; regula-se o ponto de parada soltando o parafuso e girando o came na vareta. As chaves ficam fixas, lado a lado: o suporte não depende do giro da configuração. Descartado: um ressalto e duas chaves afastadas do ângulo de giro (o ajuste iria para o suporte); came em duas metades.
+- **Ressalto de 3 mm com topo de 30° e rampas de 30°**, oposto ao parafuso: se o motor passar do ponto, a chave normalmente fechada continua aberta.
+- **Provisório:** `EIXO_DO_MOTOR_PROVISORIO` (6 mm, chanfro de 0,5 mm, engate de 12 mm) veio de anúncio do JGY-370; conferir no motor comprado (P32).
+
+### D70 — Firmware ESPHome: rascunho e escolhas (F7.7 e F7.8, 2026-12-07)
+
+Feito por agente em paralelo em `automacao/`; a sessão principal conferiu segredos, endurecimento de rede e parâmetros, e acertou tempos e correntes com a D67 e a D68. **Não validado por `esphome config` (a ferramenta não está instalada; instalar é decisão à parte) nem em bancada.** Sintaxe tirada da documentação do ESPHome 2026.11.2 por leitura resumida: nome de opção pode estar errado.
+
+- **Duas cortinas `feedback`** (elevação e inclinação). Aceita um só fim de curso (chave em cima, tempo embaixo), tem tempo máximo e espera na inversão. Descartado: `endstop` (exige as duas chaves), `time_based` (sem fim de curso), uma cortina com inclinação (só a `template` tem; a segurança teria de ser refeita à mão).
+- **Saídas da ponte H** como chaves `gpio` internas, sempre desligadas na partida, com intertravamento e tempo morto. O intertravamento é de software; quem segura o motor parado na partida e em modo de segurança é resistor de 10 kΩ ao terra em cada entrada, mais o resistor interno do DRV8871.
+- **Corrente:** INA219 por motor a cada 100 ms; acima do limite por 300 ms para e marca falha. Leitura ausente bloqueia o motor. Limites de firmware abaixo do piso do limite de hardware (1,6 A e 0,7 A contra 1,79 A e 0,87 A), como ponto de partida para a bancada.
+- **Tempo máximo em duas camadas:** o da cortina e uma vigia ligada direto às saídas.
+- **Qualquer fim de curso desliga as duas saídas do motor direto**, antes de a cortina reagir. Chave de cima que não solta em 3 s ao descer, ou que abre com o motor descendo, é falha.
+- **Descida bloqueada até referenciar** na chave de cima depois de cada partida do ESP32 (responde à perda de contagem da P33). Custo: depois de falta de luz, sobe antes de descer.
+- **Subir abre as lâminas antes**; se não abrirem, não sobe, nem por vento (`subir_exige_laminas_abertas`, padrão ligado). É a escolha mais discutível: protege os cordões e pode deixar a persiana baixada num temporal. Rever na bancada.
+- **Falha fica travada** até o botão Parar ser segurado 3 s; não se limpa pelo Home Assistant e sobrevive a reinício.
+- **Vento em `vento.yaml`** (pacote, desligável): `pulse_meter`; acima de 35 km/h por 10 s recolhe e bloqueia a descida até ficar abaixo de 25 km/h por 15 min. Limiares e fator do anemômetro provisórios, sem conta (F7.8). Anemômetro sem pulso por 24 h: recolhe e bloqueia, com liberação manual por 12 h. Não distingue defeito de calmaria nas primeiras 24 h.
+- **Rede:** Wi-Fi, chave da API por `!secret`; atualização pela rede cifrada com a chave da API, em vez de senha (a documentação desaconselha senha em aparelho novo); sem servidor web, sem ponto de acesso de reserva; não reinicia por falta de rede. `secrets.yaml` e a pasta de build no `.gitignore`.
+- **Pinos** (ESP32 WROOM-32): motores 25/26 e 32/33, I2C 21/22, fins de curso 18/19/23, botões 13/14/27/16/17, anemômetro 4. A lista de pinos de partida evitados (0, 2, 5, 12, 15) não foi confirmada em fonte primária.

@@ -1,0 +1,774 @@
+# =============================================================================
+# Persiana 3D - firmware ESPHome (F7.7) - RASCUNHO
+#
+# NADA AQUI FOI TESTADO EM BANCADA. Nenhum hardware foi comprado. Este arquivo
+# NAO foi validado por `esphome config` (a ferramenta nao estava instalada
+# quando foi escrito). Leia automacao/LEIA-ME.md antes de gravar.
+#
+# A protecao de verdade e de hardware: limite de corrente no resistor da ponte
+# H (DRV8871), fusivel e fins de curso. Este firmware e a segunda linha.
+#
+# Sintaxe conferida na documentacao do ESPHome 2026.11.2 (esphome.io),
+# consultada em 2026-12-07. Linhas marcadas "# CONFERIR" nao foram confirmadas
+# pela documentacao e precisam de `esphome config` ou de bancada.
+#
+# Convencao das duas cortinas (entidades `cover`):
+#   elevacao   aberta (100%) = cortina recolhida em cima;  fechada (0%) = baixada
+#   inclinacao aberta (100%) = laminas horizontais;        fechada (0%) = laminas fechadas
+# =============================================================================
+
+substitutions:
+  # --- Identificacao --------------------------------------------------------
+  # Nome do no: so minusculas, digitos e hifen, ate 24 caracteres.
+  nome: persiana-janela
+  nome_amigavel: "Persiana"
+
+  # --- Pinos (ESP32 classico, modulo WROOM-32; ver tabela no LEIA-ME.md) ----
+  # Evitados: GPIO0, 2, 5, 12, 15 (strapping), 6 a 11 (flash), 1 e 3 (serial),
+  # 34 a 39 (so entrada, sem pull-up interno). GPIO16/17 nao existem para uso
+  # em modulo WROVER (PSRAM): com WROVER, trocar os dois botoes de lamina.
+  pino_m1_in1: GPIO25          # ponte H 1, IN1 = motor 1 SOBE (recolhe)
+  pino_m1_in2: GPIO26          # ponte H 1, IN2 = motor 1 DESCE (baixa)
+  pino_m2_in1: GPIO32          # ponte H 2, IN1 = motor 2 ABRE laminas
+  pino_m2_in2: GPIO33          # ponte H 2, IN2 = motor 2 FECHA laminas
+  pino_i2c_sda: GPIO21         # padrao do ESP32 no ESPHome
+  pino_i2c_scl: GPIO22         # padrao do ESP32 no ESPHome
+  pino_fim_cima: GPIO18        # fim de curso de cima da elevacao (NF)
+  pino_fim_lam_aberta: GPIO19  # fim de curso do came, laminas abertas (NF)
+  pino_fim_lam_fechada: GPIO23 # fim de curso do came, laminas fechadas (NF)
+  pino_bt_subir: GPIO13
+  pino_bt_descer: GPIO14
+  pino_bt_parar: GPIO27
+  pino_bt_abrir_lam: GPIO16
+  pino_bt_fechar_lam: GPIO17
+  pino_anemometro: GPIO4       # so usado por vento.yaml (F7.8)
+
+  # --- Tempos da elevacao ---------------------------------------------------
+  # Origem: grupo "Motorizacao (opcional)" do resumo da pagina web (D64).
+  # Janela padrao com o motor da D67 e o cordao unico da D68: 1 min 8 s a
+  # 14,4 rpm (16,2 voltas). MEDIR em bancada (subir carregado e descer tem
+  # velocidades diferentes) e trocar pelos tempos da sua janela.
+  elev_tempo_subir: 68s        # da pagina web (D67, D68); medir
+  elev_tempo_descer: 68s       # da pagina web (D67, D68); medir
+  # Tempo maximo com o motor 1 ligado numa manobra (vigia independente da
+  # cortina). Escolha de projeto: cerca de 1,3 x o maior dos dois acima.
+  elev_tempo_max: 90s
+  # Tempo maximo que a cortina de elevacao aceita ficar em manobra, contado do
+  # comando. Tem de cobrir elev_tempo_max + incl_tempo_max (as laminas abrem
+  # antes de subir) + folga. Conta feita a mao: 90 + 8 + 7 = 105.
+  elev_cover_max: 105s
+  # Ao descer partindo de cima, a chave de cima tem de soltar neste prazo;
+  # senao e fio rompido ou chave presa: para e marca falha.
+  # A ~16,5 mm/s (1122 mm em 68 s) sao ~50 mm de curso. Medir.
+  elev_tempo_soltar_fim: 3s
+
+  # --- Tempos da inclinacao -------------------------------------------------
+  # Origem: pagina web (D64, D67): giro de 170 graus no eixo, 4 s a 7,5 rpm.
+  incl_tempo_abrir: 4s         # da pagina web (D67); medir
+  incl_tempo_fechar: 4s        # da pagina web (D67); medir
+  incl_tempo_max: 8s           # escolha de projeto: 2 x o tempo nominal
+
+  # --- Inversao de sentido --------------------------------------------------
+  # Tempo morto na cortina (para, espera, inverte) e no par de saidas da ponte.
+  # Escolha de projeto; o motor com rosca sem fim para em fracao de segundo.
+  # Conferir na folha de dados do motor se ha recomendacao (F7.2).
+  tempo_morto_inversao: 1s
+  tempo_morto_ponte: 500ms
+
+  # --- Corrente (INA219, um por motor) --------------------------------------
+  # Enderecos I2C: 0x40 de fabrica; 0x41 com a ponte A0 fechada na placa.
+  ina_m1_endereco: "0x40"
+  ina_m2_endereco: "0x41"
+  # Resistor de medida da placa (as placas comuns trazem 0,1 ohm: conferir).
+  ina_shunt: 0.1 ohm
+  ina_tensao_max: 16V          # alimentacao de 12 V (D63)
+  ina_corrente_max: 3.2A       # fundo de escala com 0,1 ohm
+  corrente_intervalo: 100ms    # periodo de leitura
+  # Limites de firmware. Saem da folha de dados do motor (corrente nominal e
+  # de travamento) e TEM de ficar ABAIXO do limite de hardware ajustado no
+  # resistor da DRV8871: se ficarem acima, a ponte limita antes e o firmware
+  # nunca ve a sobrecorrente. D67 (docs/MOTORIZACAO.md): hardware em cerca de
+  # 2 A no motor 1 (33 kohm: 1,79 a 2,09 A) e 1 A no motor 2 (68 kohm: 0,87 a
+  # 1,01 A); corrente nominal de tabela 1,1 A e ate 0,6 A. Os valores abaixo
+  # ficam entre a nominal e o piso do limite de hardware. Ponto de partida:
+  # AJUSTAR EM BANCADA, de baixo para cima (docs/COMISSIONAMENTO.md, 3.8).
+  m1_corrente_limite_a: "1.6"  # D67; ajustar em bancada
+  m1_corrente_rearme_a: "1.3"  # histerese
+  m2_corrente_limite_a: "0.7"  # D67; ajustar em bancada
+  m2_corrente_rearme_a: "0.5"  # histerese
+  # Quanto tempo acima do limite antes de parar. Tem de ser maior que o pico
+  # de partida do motor (medir em bancada) e o menor possivel alem disso.
+  corrente_tempo: 300ms        # medir o pico de partida em bancada
+
+  # --- Regra de subida ------------------------------------------------------
+  # O LEIA-ME da raiz manda levantar com as laminas abertas (horizontais).
+  # "true": se as laminas nao chegarem a aberta, a cortina NAO sobe (nem por
+  # vento). "false": tenta abrir e sobe de qualquer jeito. Decidir em bancada.
+  subir_exige_laminas_abertas: "true"
+
+  # --- Vento (F7.8; usados so por vento.yaml) -------------------------------
+  # Limiares PROVISORIOS, sem conta por tras: a pagina web estima flecha para
+  # vento.pressao_pa, mas nao da velocidade de recolher. Definir na F7.8.
+  vento_recolhe_kmh: "35"      # acima disto por vento_tempo_acima_s: recolhe
+  vento_tempo_acima_s: "10"
+  vento_libera_kmh: "25"       # abaixo disto por vento_tempo_libera_min: libera
+  vento_tempo_libera_min: "15"
+  # Fator do anemometro: km/h por (pulso/minuto) = (km/h por Hz) / 60.
+  # Sai da folha de dados do anemometro. 0.04 corresponde a 2,4 km/h por Hz,
+  # valor comum em anemometro de copos com reed; NAO conferido.
+  anem_kmh_por_pulso_min: "0.04"  # A DEFINIR NA F7.8
+  anem_filtro: 5ms             # pulso mais curto que isto e repique
+  anem_timeout: 10s            # sem pulso por este tempo = 0 km/h
+  # Sem NENHUM pulso por tantas horas: anemometro suspeito (ver LEIA-ME).
+  anem_sem_pulso_h: "24"
+  # Liberacao manual do bloqueio por anemometro suspeito (botao DESCER
+  # segurado 5 s), valida por tantas horas.
+  anem_liberacao_h: "12"
+
+# -----------------------------------------------------------------------------
+# Vento (F7.8): fica em arquivo separado. Para gravar SEM a regra de vento
+# (bancada, sem anemometro), comente as duas linhas abaixo; os bloqueios de
+# vento ficam sempre falsos e o resto funciona igual.
+# -----------------------------------------------------------------------------
+packages:
+  vento: !include vento.yaml
+
+esphome:
+  name: ${nome}
+  friendly_name: ${nome_amigavel}
+  min_version: 2026.11.0  # versao da documentacao consultada (2026.11.2)
+  on_boot:
+    # Prioridade baixa: roda depois de tudo montado. NAO liga saida nenhuma;
+    # so anota se a cortina ja esta encostada na chave de cima.
+    - priority: -100
+      then:
+        - lambda: |-
+            id(referenciado) = id(fim_cima).state;
+            ESP_LOGI("persiana", "Partida: saidas desligadas; referenciado=%d",
+                     (int) id(referenciado));
+
+esp32:
+  variant: esp32
+  framework:
+    type: esp-idf
+
+# INFO: nao imprime a configuracao detalhada. O ESPHome nao documenta se algum
+# nivel imprime segredos; por isso nada de DEBUG/VERBOSE em uso normal e nenhum
+# `logger.log` deste arquivo imprime chave ou senha.
+logger:
+  level: INFO
+
+# --- Rede ---------------------------------------------------------------------
+# Sem `ap:` (nao existe ponto de acesso de reserva), sem `captive_portal`, sem
+# `web_server`. reboot_timeout 0s nos dois: sem Wi-Fi e sem Home Assistant o
+# ESP32 NAO reinicia, e os botoes e a regra de vento continuam valendo.
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  min_auth_mode: WPA2
+  reboot_timeout: 0s
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+  reboot_timeout: 0s
+
+# Atualizacao pela rede. A documentacao 2026.11.2 diz que `password` "nao e
+# recomendado para dispositivos novos" e manda usar `encryption`, que nao pode
+# ser combinado com senha; sem `key`, usa a chave da API (que vem de !secret).
+# CONFERIR: `encryption:` vazio, como no exemplo da pagina do OTA.
+# Alternativa por senha (trocar o bloco abaixo por este):
+#   ota:
+#     - platform: esphome
+#       password: !secret ota_password
+ota:
+  - platform: esphome
+    encryption:
+
+i2c:
+  sda: ${pino_i2c_sda}
+  scl: ${pino_i2c_scl}
+  scan: true
+
+# --- Estado -------------------------------------------------------------------
+globals:
+  # Falhas travadas: bloqueiam o motor ate alguem segurar PARAR por 3 s.
+  # Guardadas na flash: desligar e ligar nao limpa falha.
+  - id: falha_elev
+    type: bool
+    restore_value: yes
+    initial_value: 'false'
+  - id: falha_incl
+    type: bool
+    restore_value: yes
+    initial_value: 'false'
+  # Verdadeiro so depois de a cortina encostar na chave de cima nesta partida.
+  # Sem isso a posicao e desconhecida e a descida (que para por tempo) fica
+  # bloqueada: descer a partir de posicao errada desenrola cordao a mais.
+  - id: referenciado
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  # Escritos por vento.yaml; sem o pacote, ficam sempre nestes valores.
+  - id: bloqueio_vento
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  - id: anem_suspeito
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  - id: anem_liberacao_s
+    type: int
+    restore_value: no
+    initial_value: '0'
+
+# --- Saidas das pontes H ------------------------------------------------------
+# Sem `name`: internas, nao aparecem no Home Assistant; so as cortinas mandam.
+# ALWAYS_OFF: desligadas em toda partida. `interlock`: nunca as duas entradas
+# da mesma ponte ligadas; `interlock_wait_time`: tempo morto entre desligar um
+# sentido e ligar o outro. A trava e de software (a documentacao avisa): na
+# DRV8871 as duas entradas em alto so freiam o motor, nao fazem curto.
+switch:
+  - platform: gpio
+    id: m1_sobe
+    pin: ${pino_m1_in1}
+    restore_mode: ALWAYS_OFF
+    interlock: &trava_m1 [m1_sobe, m1_desce]
+    interlock_wait_time: ${tempo_morto_ponte}
+    on_turn_on:
+      - script.execute: vigia_m1
+
+  - platform: gpio
+    id: m1_desce
+    pin: ${pino_m1_in2}
+    restore_mode: ALWAYS_OFF
+    interlock: *trava_m1
+    interlock_wait_time: ${tempo_morto_ponte}
+    on_turn_on:
+      - script.execute: vigia_m1
+      - script.execute: vigia_solta_fim
+
+  - platform: gpio
+    id: m2_abre
+    pin: ${pino_m2_in1}
+    restore_mode: ALWAYS_OFF
+    interlock: &trava_m2 [m2_abre, m2_fecha]
+    interlock_wait_time: ${tempo_morto_ponte}
+    on_turn_on:
+      - script.execute: vigia_m2
+
+  - platform: gpio
+    id: m2_fecha
+    pin: ${pino_m2_in2}
+    restore_mode: ALWAYS_OFF
+    interlock: *trava_m2
+    interlock_wait_time: ${tempo_morto_ponte}
+    on_turn_on:
+      - script.execute: vigia_m2
+
+# --- Corrente -----------------------------------------------------------------
+sensor:
+  - platform: ina219
+    address: ${ina_m1_endereco}
+    shunt_resistance: ${ina_shunt}
+    max_voltage: ${ina_tensao_max}
+    max_current: ${ina_corrente_max}
+    update_interval: ${corrente_intervalo}
+    current:
+      id: m1_corrente
+      filters:
+        # Sem leitura por 1 s (INA219 mudo): vira NaN, e NaN bloqueia o motor.
+        - timeout: 1s
+        # Modulo: se o INA219 for ligado invertido, a protecao continua valendo.
+        - lambda: return fabs(x);
+
+  - platform: ina219
+    address: ${ina_m2_endereco}
+    shunt_resistance: ${ina_shunt}
+    max_voltage: ${ina_tensao_max}
+    max_current: ${ina_corrente_max}
+    update_interval: ${corrente_intervalo}
+    current:
+      id: m2_corrente
+      filters:
+        - timeout: 1s
+        - lambda: return fabs(x);
+
+  # Copias para o Home Assistant, uma media a cada 2 s (as leituras de 100 ms
+  # ficam so dentro do ESP32). Servem para calibrar os limites em bancada.
+  - platform: copy
+    source_id: m1_corrente
+    name: "Corrente elevação"
+    entity_category: diagnostic
+    filters:
+      - throttle_average: 2s
+
+  - platform: copy
+    source_id: m2_corrente
+    name: "Corrente inclinação"
+    entity_category: diagnostic
+    filters:
+      - throttle_average: 2s
+
+# --- Entradas -----------------------------------------------------------------
+binary_sensor:
+  # ---- Fins de curso: NORMALMENTE FECHADOS, entre o pino e o GND -----------
+  # Chave fechada = pino em baixo = desligado. Chave acionada OU fio rompido =
+  # pino em alto (pull-up) = ligado = motor para. Sem `inverted`.
+  # `delayed_off`: o LIGAR passa na hora; so o desligar espera (repique).
+  - platform: gpio
+    id: fim_cima
+    name: "Fim de curso de cima"
+    entity_category: diagnostic
+    pin:
+      number: ${pino_fim_cima}
+      mode:
+        input: true
+        pullup: true
+    filters:
+      - delayed_off: 100ms
+    on_press:
+      # Chegou em cima subindo: posicao conhecida.
+      - if:
+          condition:
+            switch.is_on: m1_sobe
+          then:
+            - globals.set:
+                id: referenciado
+                value: 'true'
+      # Chave abriu DESCENDO: fio rompido, ou o cordao desenrolou todo e
+      # enrolou ao contrario. Falha travada.
+      - if:
+          condition:
+            switch.is_on: m1_desce
+          then:
+            - globals.set:
+                id: referenciado
+                value: 'false'
+            - logger.log:
+                level: ERROR
+                format: "Fim de curso de cima abriu com o motor descendo"
+            - script.execute: falhar_elev
+      # Em qualquer caso, e antes de a cortina reagir: motor 1 desligado.
+      - switch.turn_off: m1_sobe
+      - switch.turn_off: m1_desce
+      - cover.stop: elevacao
+
+  - platform: gpio
+    id: fim_lam_aberta
+    name: "Fim de curso lâminas abertas"
+    entity_category: diagnostic
+    pin:
+      number: ${pino_fim_lam_aberta}
+      mode:
+        input: true
+        pullup: true
+    filters:
+      - delayed_off: 100ms
+    on_press:
+      - switch.turn_off: m2_abre
+      - switch.turn_off: m2_fecha
+      - cover.stop: inclinacao
+
+  - platform: gpio
+    id: fim_lam_fechada
+    name: "Fim de curso lâminas fechadas"
+    entity_category: diagnostic
+    pin:
+      number: ${pino_fim_lam_fechada}
+      mode:
+        input: true
+        pullup: true
+    filters:
+      - delayed_off: 100ms
+    on_press:
+      - switch.turn_off: m2_abre
+      - switch.turn_off: m2_fecha
+      - cover.stop: inclinacao
+
+  # ---- Sobrecorrente: acima do limite por mais de corrente_tempo -----------
+  - platform: analog_threshold
+    id: m1_sobrecorrente
+    sensor_id: m1_corrente
+    threshold:
+      upper: ${m1_corrente_limite_a}
+      lower: ${m1_corrente_rearme_a}
+    filters:
+      - delayed_on: ${corrente_tempo}
+    on_press:
+      - logger.log:
+          level: ERROR
+          format: "Sobrecorrente no motor de elevacao: %.2f A"
+          args: ['id(m1_corrente).state']
+      - script.execute: falhar_elev
+
+  - platform: analog_threshold
+    id: m2_sobrecorrente
+    sensor_id: m2_corrente
+    threshold:
+      upper: ${m2_corrente_limite_a}
+      lower: ${m2_corrente_rearme_a}
+    filters:
+      - delayed_on: ${corrente_tempo}
+    on_press:
+      - logger.log:
+          level: ERROR
+          format: "Sobrecorrente no motor de inclinacao: %.2f A"
+          args: ['id(m2_corrente).state']
+      - script.execute: falhar_incl
+
+  # ---- Bloqueios: entram como "sensor de obstaculo" das cortinas -----------
+  # Pelo codigo do componente `feedback` (feedback_cover.cpp, ramo dev, lido em
+  # 2026-12-07): com o sensor de obstaculo do sentido ja ligado, o comando e
+  # recusado sem disparar a acao; se ele ligar durante a manobra, a cortina
+  # para. Com obstacle_rollback 0% nao ha recuo.
+  - platform: template
+    id: bloqueio_subida
+    lambda: |-
+      return id(falha_elev)
+          || id(fim_cima).state
+          || std::isnan(id(m1_corrente).state);
+
+  - platform: template
+    id: bloqueio_descida
+    lambda: |-
+      return id(falha_elev)
+          || !id(referenciado)
+          || id(bloqueio_vento)
+          || (id(anem_suspeito) && id(anem_liberacao_s) == 0)
+          || std::isnan(id(m1_corrente).state);
+
+  # As duas chaves do came abertas ao mesmo tempo e impossivel na mecanica:
+  # so acontece com cabo rompido, e bloqueia os dois sentidos.
+  - platform: template
+    id: bloqueio_abrir_lam
+    lambda: |-
+      return id(falha_incl)
+          || id(fim_lam_aberta).state
+          || std::isnan(id(m2_corrente).state);
+
+  - platform: template
+    id: bloqueio_fechar_lam
+    lambda: |-
+      return id(falha_incl)
+          || id(fim_lam_fechada).state
+          || std::isnan(id(m2_corrente).state);
+
+  # ---- Estado para o Home Assistant ----------------------------------------
+  - platform: template
+    name: "Falha elevação"
+    device_class: problem
+    lambda: return id(falha_elev);
+
+  - platform: template
+    name: "Falha inclinação"
+    device_class: problem
+    lambda: return id(falha_incl);
+
+  - platform: template
+    name: "Elevação sem referência"
+    entity_category: diagnostic
+    lambda: return !id(referenciado);
+
+  # ---- Botoes fisicos: contato normalmente aberto entre o pino e o GND -----
+  # Sem `name`: internos. As acoes rodam no ESP32, sem Wi-Fi e sem Home
+  # Assistant. 20 ms de filtro e a recomendacao da documentacao para botao.
+  - platform: gpio
+    id: bt_subir
+    pin:
+      number: ${pino_bt_subir}
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on_off: 20ms
+    on_press:
+      - if:
+          condition:
+            and:
+              - cover.is_open: elevacao
+              - binary_sensor.is_off: fim_cima
+          then:
+            # A cortina "acha" que esta em cima, mas a chave diz que nao: o
+            # comando normal seria ignorado. Sobe direto pela sequencia, com
+            # as mesmas guardas (chave de cima, vigia de tempo, corrente).
+            - script.execute: seq_subir
+          else:
+            - cover.open: elevacao
+
+  - platform: gpio
+    id: bt_descer
+    pin:
+      number: ${pino_bt_descer}
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on_off: 20ms
+    on_press:
+      - cover.close: elevacao
+    on_click:
+      # Segurar 5 s: libera a descida bloqueada por anemometro suspeito.
+      - min_length: 5s
+        max_length: 30s
+        then:
+          - script.execute: liberar_anemometro
+
+  - platform: gpio
+    id: bt_parar
+    pin:
+      number: ${pino_bt_parar}
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on_off: 20ms
+    on_press:
+      - script.execute: parar_tudo
+    on_click:
+      # Segurar 3 s: limpa as falhas travadas. So pelo botao, de proposito:
+      # quem limpa esta olhando para a persiana.
+      - min_length: 3s
+        max_length: 30s
+        then:
+          - script.execute: limpar_falhas
+
+  - platform: gpio
+    id: bt_abrir_lam
+    pin:
+      number: ${pino_bt_abrir_lam}
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on_off: 20ms
+    on_press:
+      - cover.open: inclinacao
+
+  - platform: gpio
+    id: bt_fechar_lam
+    pin:
+      number: ${pino_bt_fechar_lam}
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on_off: 20ms
+    on_press:
+      - cover.close: inclinacao
+
+# --- Cortinas -----------------------------------------------------------------
+# Plataforma `feedback` nas duas (motivos no LEIA-ME.md).
+cover:
+  - platform: feedback
+    id: elevacao
+    name: "Elevação"
+    device_class: blind  # CONFERIR: valor aceito pelo ESPHome
+    # Subir passa pela sequencia (abre as laminas antes).
+    open_action:
+      - script.execute: seq_subir
+    open_duration: ${elev_tempo_subir}
+    open_endstop: fim_cima
+    open_obstacle_sensor: bloqueio_subida
+    # Descer para por tempo (nao ha chave embaixo).
+    close_action:
+      - switch.turn_on: m1_desce
+    close_duration: ${elev_tempo_descer}
+    close_obstacle_sensor: bloqueio_descida
+    stop_action:
+      - script.stop: seq_subir
+      - switch.turn_off: m1_sobe
+      - switch.turn_off: m1_desce
+    # Com chave de cima configurada, a subida completa so termina na chave;
+    # se ela nao vier, e este tempo que para.
+    max_duration: ${elev_cover_max}
+    direction_change_wait_time: ${tempo_morto_inversao}
+    obstacle_rollback: 0%
+
+  - platform: feedback
+    id: inclinacao
+    name: "Lâminas"
+    device_class: shutter  # CONFERIR: valor aceito pelo ESPHome
+    open_action:
+      - switch.turn_on: m2_abre
+    open_duration: ${incl_tempo_abrir}
+    open_endstop: fim_lam_aberta
+    open_obstacle_sensor: bloqueio_abrir_lam
+    close_action:
+      - switch.turn_on: m2_fecha
+    close_duration: ${incl_tempo_fechar}
+    close_endstop: fim_lam_fechada
+    close_obstacle_sensor: bloqueio_fechar_lam
+    stop_action:
+      - switch.turn_off: m2_abre
+      - switch.turn_off: m2_fecha
+    max_duration: ${incl_tempo_max}
+    direction_change_wait_time: ${tempo_morto_inversao}
+    obstacle_rollback: 0%
+
+# --- Sequencias e vigias ------------------------------------------------------
+script:
+  # Subir: abre as laminas, espera a chave de "abertas", so entao liga o motor 1.
+  - id: seq_subir
+    mode: restart
+    then:
+      - if:
+          condition:
+            binary_sensor.is_on: bloqueio_subida
+          then:
+            - logger.log:
+                level: WARN
+                format: "Subida recusada: bloqueio ativo ou ja esta em cima"
+            - cover.stop: elevacao
+          else:
+            - if:
+                condition:
+                  binary_sensor.is_off: fim_lam_aberta
+                then:
+                  - cover.open: inclinacao
+                  - wait_until:
+                      condition:
+                        binary_sensor.is_on: fim_lam_aberta
+                      timeout: ${incl_tempo_max}
+                  - delay: 300ms
+            - if:
+                condition:
+                  and:
+                    - binary_sensor.is_off: bloqueio_subida
+                    - or:
+                        - binary_sensor.is_on: fim_lam_aberta
+                        - lambda: 'return !${subir_exige_laminas_abertas};'
+                then:
+                  - switch.turn_on: m1_sobe
+                else:
+                  - logger.log:
+                      level: ERROR
+                      format: "Subida cancelada: laminas nao abriram ou bloqueio ativo"
+                  - cover.stop: elevacao
+
+  # Vigia de tempo do motor 1, independente da cortina: recomeça a cada vez
+  # que uma saida do motor 1 liga; se ao fim ainda houver saida ligada, falha.
+  - id: vigia_m1
+    mode: restart
+    then:
+      - delay: ${elev_tempo_max}
+      - if:
+          condition:
+            or:
+              - switch.is_on: m1_sobe
+              - switch.is_on: m1_desce
+          then:
+            - logger.log:
+                level: ERROR
+                format: "Motor de elevacao passou do tempo maximo"
+            - script.execute: falhar_elev
+
+  - id: vigia_m2
+    mode: restart
+    then:
+      - delay: ${incl_tempo_max}
+      - if:
+          condition:
+            or:
+              - switch.is_on: m2_abre
+              - switch.is_on: m2_fecha
+          then:
+            - logger.log:
+                level: ERROR
+                format: "Motor de inclinacao passou do tempo maximo"
+            - script.execute: falhar_incl
+
+  # Descendo a partir de cima, a chave de cima tem de soltar logo. Se nao
+  # soltar, o fio esta rompido ou a chave presa: a posicao nao e confiavel.
+  - id: vigia_solta_fim
+    mode: restart
+    then:
+      - if:
+          condition:
+            binary_sensor.is_on: fim_cima
+          then:
+            - delay: ${elev_tempo_soltar_fim}
+            - if:
+                condition:
+                  and:
+                    - switch.is_on: m1_desce
+                    - binary_sensor.is_on: fim_cima
+                then:
+                  - logger.log:
+                      level: ERROR
+                      format: "Fim de curso de cima nao soltou ao descer"
+                  - globals.set:
+                      id: referenciado
+                      value: 'false'
+                  - script.execute: falhar_elev
+
+  - id: falhar_elev
+    mode: restart
+    then:
+      - globals.set:
+          id: falha_elev
+          value: 'true'
+      - script.stop: seq_subir
+      - switch.turn_off: m1_sobe
+      - switch.turn_off: m1_desce
+      - cover.stop: elevacao
+
+  - id: falhar_incl
+    mode: restart
+    then:
+      - globals.set:
+          id: falha_incl
+          value: 'true'
+      - switch.turn_off: m2_abre
+      - switch.turn_off: m2_fecha
+      - cover.stop: inclinacao
+
+  # Botao PARAR: primeiro as saidas, depois avisa as cortinas.
+  - id: parar_tudo
+    mode: restart
+    then:
+      - script.stop: seq_subir
+      - switch.turn_off: m1_sobe
+      - switch.turn_off: m1_desce
+      - switch.turn_off: m2_abre
+      - switch.turn_off: m2_fecha
+      - cover.stop: elevacao
+      - cover.stop: inclinacao
+
+  - id: limpar_falhas
+    mode: single
+    then:
+      - globals.set:
+          id: falha_elev
+          value: 'false'
+      - globals.set:
+          id: falha_incl
+          value: 'false'
+      - logger.log:
+          level: WARN
+          format: "Falhas limpas pelo botao PARAR"
+
+  - id: liberar_anemometro
+    mode: single
+    then:
+      - if:
+          condition:
+            lambda: 'return id(anem_suspeito);'
+          then:
+            - lambda: |-
+                id(anem_liberacao_s) = ${anem_liberacao_h} * 3600;
+            - logger.log:
+                level: WARN
+                format: "Descida liberada a mao com anemometro suspeito"
+
+  # Usado pela regra de vento; fica aqui para existir mesmo sem o pacote.
+  - id: recolher_seguranca
+    mode: single
+    then:
+      - cover.open: elevacao

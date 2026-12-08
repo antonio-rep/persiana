@@ -28,11 +28,11 @@ Regra das frentes: cada agente mexe só nos arquivos da sua frente, não toca em
 - [x] F7.2 (sessão principal): motores e acionamento com folha de dados, `docs/MOTORIZACAO.md`, padrões da seção `motor` — feita (D67); caminho do cordão decidido pelo usuário (D68)
 - [x] Frente A (agente): filamento no resumo no lugar de "a calcular". Arquivos: `web/src/interface/resumo.ts` e teste, `web/src/exportacao/lista.ts` só para reaproveitar, `web/src/main.ts`, `web/src/interface/painel-resumo.ts` — feita (D65) e vista no navegador
 - [x] Frente B (agente): desligamento de emergência do service worker (P29, descrito na D61). Arquivos: só `web/offline/` — feita (D66)
-- [ ] Frente C (agente): rascunho do firmware ESPHome da F7.7. Arquivos: só `automacao/` (pasta nova) e `.gitignore`
+- [x] Frente C (agente): rascunho do firmware ESPHome da F7.7. Arquivos: só `automacao/` (pasta nova) e `.gitignore` — rascunho entregue (D70); F7.7 e F7.8 seguem abertas até `esphome config` e bancada
 - [x] Frente D (agente, só leitura): tabelas de fabricante dos motores candidatos, para a F7.2 — entregue; resultado vai para a D67 e `docs/MOTORIZACAO.md`
 - [x] Frente E (agente): rascunho do roteiro de comissionamento e ensaio (F7.9). Arquivo novo: `docs/COMISSIONAMENTO.md` (único arquivo de `docs/` que um agente pode tocar) — rascunho entregue e guardado; F7.9 segue aberta no plano até os `A DEFINIR` serem preenchidos
 - [ ] Frente F (agente): sólido do carretel de elevação (parte da F7.3), módulo isolado, sem registrar na lista de peças. Arquivos novos: `web/src/geometria/carretel.ts` e teste — avisado da D68 (cordão único, uma canaleta)
-- [ ] Frente G (agente): sólidos do acoplamento do eixo de inclinação e do came dos fins de curso (parte da F7.4), módulo isolado. Arquivos novos: `web/src/geometria/acoplamento-inclinacao.ts` e teste
+- [x] Frente G (agente): sólidos do acoplamento do eixo de inclinação e do came dos fins de curso (parte da F7.4), módulo isolado. Arquivos novos: `web/src/geometria/acoplamento-inclinacao.ts` e teste — entregue (D69); falta registrar como peça e desenhar suportes (F7.4)
 - [x] D68 na aplicação (sessão principal): `motor.cordao_diametro`, enrolamento com o cordão único, padrões 18 e 70 mm, textos do resumo, `docs/MOTORIZACAO.md` — feito
 
 <!-- Modelo para usar ao iniciar um ciclo:
@@ -112,3 +112,5 @@ Do usuário: abrir em um fatiador os STL baixados da página, a começar pelo Te
 | 2026-12-07 | Desligamento de emergência do service worker (P29, por agente) | `web/offline/sw-desligamento.js` e 61 testes (95 em `offline`); build com `PERSIANA_SW=desligar` emite o desligamento, valor errado para o build; entrada no fluxo de publicação para acionar pelo GitHub; não conferido em navegador nem no Pages |
 | 2026-12-07 | F7.2 motores e acionamento | `docs/MOTORIZACAO.md`; folha de dados do DRV8871 lida da TI; motores só com tabelas de distribuidor que se contradizem (P32), adotado o menor valor; padrões da seção `motor` trocados; 1073 testes de `nucleo`, `interface`, `motorizacao` e `exportacao` |
 | 2026-12-07 | D68 cordão único na aplicação | campo `motor.cordao_diametro`, padrões 18 e 70 mm; 1073 testes de `nucleo`, `interface`, `motorizacao` e `exportacao`; no build: 16,2 voltas em 1 camada, 1,25 N·m, folgado (1,6 x), 1 min 8 s |
+| 2026-12-07 | Acoplamento e came da inclinação (parte da F7.4, por agente) | `web/src/geometria/acoplamento-inclinacao.ts`, módulo isolado; 99 testes (18 combinações de vareta e eixo de motor, volume por conta independente, memória); nada impresso (P34) |
+| 2026-12-07 | Rascunho do firmware ESPHome (F7.7 e F7.8, por agente) | `automacao/persiana.yaml`, `vento.yaml`, `secrets.yaml.exemplo`, `LEIA-ME.md`; sem segredo no repositório; **não validado por `esphome config`** nem em bancada (P35); tempos e correntes acertados pela sessão principal com D67 e D68 |

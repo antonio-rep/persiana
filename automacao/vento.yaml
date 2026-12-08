@@ -1,0 +1,157 @@
+# =============================================================================
+# Persiana 3D - regra de vento (F7.8) - RASCUNHO, NAO TESTADO
+#
+# Pacote incluido por persiana.yaml (`packages:`). Nao e para compilar
+# sozinho: usa as `substitutions`, os `globals` (bloqueio_vento, anem_suspeito,
+# anem_liberacao_s) e os componentes (fim_cima, m1_sobe, seq_subir,
+# recolher_seguranca) definidos la.
+# CONFERIR: a documentacao de `packages` diz que as substitutions do arquivo
+# principal tem precedencia sobre as do pacote; que elas valem DENTRO do
+# pacote sem `vars:` nao esta escrito com todas as letras.
+#
+# Regra, toda dentro do ESP32 (sem Wi-Fi, sem Home Assistant):
+#   vento >= vento_recolhe_kmh por vento_tempo_acima_s seguidos
+#       -> recolhe e bloqueia a descida;
+#   vento <= vento_libera_kmh por vento_tempo_libera_min seguidos
+#       -> libera a descida (nao desce sozinha).
+#   nenhum pulso por anem_sem_pulso_h horas
+#       -> anemometro suspeito: recolhe e bloqueia a descida ate chegar um
+#          pulso, ou ate alguem segurar DESCER por 5 s (vale anem_liberacao_h).
+# =============================================================================
+
+globals:
+  - id: vento_acima_s
+    type: int
+    restore_value: no
+    initial_value: '0'
+  - id: vento_calmo_s
+    type: int
+    restore_value: no
+    initial_value: '0'
+  - id: anem_sem_pulso_s
+    type: int
+    restore_value: no
+    initial_value: '0'
+  - id: recolher_espera_s
+    type: int
+    restore_value: no
+    initial_value: '0'
+
+sensor:
+  # `pulse_meter`: mede o intervalo entre pulsos, tem filtro de repique em
+  # milissegundos e volta a zero depois de `timeout` sem pulso.
+  # Contato do anemometro (normalmente aberto) entre o pino e o GND.
+  - platform: pulse_meter
+    id: vento_kmh
+    # Sem `name`: interno. A regra le o valor a cada pulso; o Home Assistant
+    # recebe a copia mais abaixo, uma media a cada 5 s.
+    pin:
+      number: ${pino_anemometro}
+      mode:
+        input: true
+        pullup: true
+    internal_filter: ${anem_filtro}
+    internal_filter_mode: EDGE
+    timeout: ${anem_timeout}
+    unit_of_measurement: "km/h"
+    accuracy_decimals: 1
+    filters:
+      # pulsos/minuto -> km/h
+      - multiply: ${anem_kmh_por_pulso_min}
+    on_raw_value:
+      # Qualquer pulso prova que o anemometro esta vivo.
+      - lambda: |-
+          if (x > 0.0f) {
+            id(anem_sem_pulso_s) = 0;
+          }
+
+  - platform: copy
+    source_id: vento_kmh
+    name: "Vento"
+    filters:
+      - throttle_average: 5s
+
+binary_sensor:
+  - platform: template
+    name: "Bloqueio por vento"
+    device_class: safety  # CONFERIR: valor aceito pelo ESPHome
+    lambda: return id(bloqueio_vento);
+
+  - platform: template
+    name: "Anemômetro suspeito"
+    device_class: problem
+    lambda: return id(anem_suspeito);
+
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          const float v = id(vento_kmh).state;
+          const bool tem = !std::isnan(v);
+
+          // Segundos seguidos acima do limiar de recolher.
+          if (tem && v >= ${vento_recolhe_kmh}) {
+            if (id(vento_acima_s) < 1000000) id(vento_acima_s)++;
+          } else {
+            id(vento_acima_s) = 0;
+          }
+          // Segundos seguidos abaixo do limiar de liberar. Sem leitura nao
+          // conta como calmaria.
+          if (tem && v <= ${vento_libera_kmh}) {
+            if (id(vento_calmo_s) < 1000000) id(vento_calmo_s)++;
+          } else {
+            id(vento_calmo_s) = 0;
+          }
+
+          bool recolher = false;
+
+          if (!id(bloqueio_vento) && id(vento_acima_s) >= ${vento_tempo_acima_s}) {
+            id(bloqueio_vento) = true;
+            id(vento_calmo_s) = 0;
+            recolher = true;
+            ESP_LOGW("vento", "Vento de %.1f km/h: recolhe e bloqueia a descida", v);
+          } else if (id(bloqueio_vento)
+                     && id(vento_calmo_s) >= ${vento_tempo_libera_min} * 60) {
+            id(bloqueio_vento) = false;
+            ESP_LOGW("vento", "Vento baixou: descida liberada");
+          }
+
+          // Anemometro sem pulso.
+          if (id(anem_sem_pulso_s) < 100000000) id(anem_sem_pulso_s)++;
+          const bool suspeito = id(anem_sem_pulso_s) >= ${anem_sem_pulso_h} * 3600;
+          if (suspeito && !id(anem_suspeito)) {
+            id(anem_suspeito) = true;
+            recolher = true;
+            ESP_LOGW("vento", "Anemometro sem pulso ha %d h: suspeito",
+                     ${anem_sem_pulso_h});
+          } else if (!suspeito && id(anem_suspeito)) {
+            id(anem_suspeito) = false;
+            id(anem_liberacao_s) = 0;
+            ESP_LOGW("vento", "Anemometro voltou a dar pulso");
+          }
+          // Liberacao manual vencendo: volta a recolher.
+          if (id(anem_liberacao_s) > 0) {
+            id(anem_liberacao_s)--;
+            if (id(anem_liberacao_s) == 0 && id(anem_suspeito)) recolher = true;
+          }
+
+          // Enquanto houver motivo para ficar recolhida e a cortina nao
+          // estiver em cima, tenta de novo a cada 60 s (a primeira tentativa
+          // pode ter sido recusada por falha travada, por exemplo).
+          const bool deve_ficar_em_cima =
+              id(bloqueio_vento)
+              || (id(anem_suspeito) && id(anem_liberacao_s) == 0);
+          if (deve_ficar_em_cima && !id(fim_cima).state) {
+            id(recolher_espera_s) += 1;
+            if (id(recolher_espera_s) >= 60) recolher = true;
+          } else {
+            id(recolher_espera_s) = 0;
+          }
+
+          if (recolher) {
+            id(recolher_espera_s) = 0;
+            if (!id(fim_cima).state && !id(m1_sobe).state
+                && !id(seq_subir).is_running()) {
+              id(recolher_seguranca).execute();
+            }
+          }

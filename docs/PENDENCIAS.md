@@ -202,3 +202,22 @@ Do rascunho de `docs/COMISSIONAMENTO.md` (agente). Cada um pede decisão em tare
 - **A página não tem campo para a puxada medida** (P31): hoje a conversão é à mão.
 - **Critérios do roteiro são provisórios, sem medida nem norma**: 30% de puxada a mais, 5 mm de desnível, pico até 70% do limite, tempo até 30% acima, queda de tensão de 5%, 2 voltas de reserva, 20 ciclos, fusível a 1,25 vez.
 - O roteiro foi escrito antes da D67: os campos `A DEFINIR NA F7.2` ainda não foram preenchidos com os valores de `docs/MOTORIZACAO.md`.
+
+### P34 — Acoplamento e came: o que só a impressão e a bancada confirmam (D69, 2026-12-07)
+- Folga de 0,3 mm nos furos e encaixe do D no eixo real do motor; porca M4 no rasgo de 7,4 x 3,6 mm e a ponte do rasgo de baixo; teto em cone do furo do motor.
+- Se os parafusos seguram a vareta lisa de alumínio com 1 N·m sem escorregar (provável: limar um plano na vareta sob cada parafuso). Parafuso sem cabeça M4 x 8.
+- Resistência entre camadas (5 MPa é regra prática) e desgaste do D com as reversões.
+- Curso de 3 mm e pista de 6 mm contra a microchave que for comprada; quanto o motor passa do ponto depois de a chave abrir (contra os 30° de topo).
+- Com vareta de 12 mm o ressalto chega a 17,35 mm de raio e sobra 0,65 mm no vão da travessa.
+- Motor, came e suporte das chaves ainda não têm lugar desenhado na travessa (F7.4).
+
+### P35 — Firmware não validado (D70, 2026-12-07)
+- `esphome config automacao/persiana.yaml` nunca rodou. Instalar o ESPHome (pacote Python, traz muitas dependências) é decisão a registrar; alternativa: o usuário roda na máquina dele ou no complemento do Home Assistant.
+- Itens marcados `# CONFERIR` no arquivo (13 marcas com os `A DEFINIR`): atualização cifrada sem chave própria, classes das cortinas, endereço I2C vindo de substituição, substituições valendo dentro do pacote, versão mínima.
+- **Os bloqueios (vento, falha, sem referência) dependem de um comportamento do componente `feedback` lido no código do ramo de desenvolvimento**, que não está na documentação: sensor de obstáculo já ligado recusa o comando. Se a versão instalada for diferente, os bloqueios não recusam. Primeiro ponto a exercitar na bancada.
+- Comando recusado com a cortina andando no sentido oposto não a para.
+- Sem os dois INA219 ligados nenhum motor anda: não dá para testar por partes.
+- Chaves normalmente fechadas cobrem fio rompido, não fio em curto com o terra.
+- Não há detecção de motor ligado sem corrente (fio solto) nem de cordão frouxo na descida (P33).
+- Limiares de vento e fator do anemômetro sem conta nem folha de dados (F7.8).
+- `automacao/LEIA-ME.md` e `docs/COMISSIONAMENTO.md` foram escritos antes da D67/D68: citam valores provisórios em alguns pontos.
