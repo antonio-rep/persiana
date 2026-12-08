@@ -1,10 +1,12 @@
 /**
  * Resumo, custo e compra do forro a partir da geometria calculada: o que
  * `lista_pecas.md` do gerar.py traz e que depende só de `g`. Sem DOM. Ver D35.
+ * O filamento depende das peças geradas: entra quando o pacote zip as mediu.
  *
  * As contas feitas aqui (fora do `calcular()`) são as de `escrever_lista()` do
  * gerar.py; o teste confere cada item contra as listas gravadas pelo Blender.
  */
+import type { FilamentoDaLista } from "../exportacao/lista";
 import type { Geometria } from "../nucleo/calcular";
 import { RENDIMENTO_ROLDANA } from "../nucleo/calculo/estimativas";
 import { graus } from "../nucleo/calculo/python";
@@ -23,10 +25,51 @@ export interface GrupoDoResumo {
   readonly itens: readonly ItemDoResumo[];
 }
 
-/** Texto do custo de filamento enquanto as peças não são calculadas (fase 4). */
-export const FILAMENTO_A_CALCULAR = "a calcular (depende do volume das peças)";
+/**
+ * Texto do custo de filamento enquanto não há medidas das peças desta
+ * configuração: elas só existem depois de um pacote zip gerado.
+ */
+export const FILAMENTO_A_CALCULAR =
+  "a calcular (depende do volume das peças): aparece aqui depois de gerar o pacote em " +
+  "“Baixar tudo (zip)”";
 
-export function resumoDe(g: Geometria): GrupoDoResumo[] {
+/**
+ * Os itens de filamento e de soma do grupo de custo. `filamento` vem de
+ * `filamentoDaLista`/`filamentoDasMedidas` (a conta da lista do zip) e tem de
+ * ser das peças desta mesma `g`; sem ele, o filamento fica a calcular e a
+ * soma é só de forro e perfil.
+ */
+export function itensDoFilamento(
+  g: Pick<Geometria, "preco_kg" | "custo_forro" | "custo_perfil">,
+  filamento?: FilamentoDaLista,
+): ItemDoResumo[] {
+  if (filamento === undefined) {
+    return [
+      { id: "custo_filamento", rotulo: "Filamento", valor: FILAMENTO_A_CALCULAR },
+      {
+        id: "custo_parcial",
+        rotulo: "Forro + perfil, sem filamento",
+        valor: reais(g.custo_forro + g.custo_perfil),
+      },
+    ];
+  }
+  return [
+    {
+      id: "custo_filamento",
+      rotulo: "Filamento",
+      valor:
+        `${numero(filamento.total_kg, 2)} kg a ${reais(g.preco_kg)} por kg = ` +
+        reais(filamento.custo),
+    },
+    {
+      id: "custo_total",
+      rotulo: "Forro + perfil + filamento",
+      valor: reais(filamento.custo_total),
+    },
+  ];
+}
+
+export function resumoDe(g: Geometria, filamento?: FilamentoDaLista): GrupoDoResumo[] {
   const n = numero;
   const item = (id: string, rotulo: string, valor: string): ItemDoResumo => ({ id, rotulo, valor });
   const n_est = g.est.length;
@@ -140,8 +183,7 @@ export function resumoDe(g: Geometria): GrupoDoResumo[] {
       "Perfil U de alumínio",
       `${contar(g.barras, "barra", "barras")} a ${reais(g.preco_barra)} = ${reais(g.custo_perfil)}`,
     ),
-    item("custo_filamento", "Filamento", FILAMENTO_A_CALCULAR),
-    item("custo_parcial", "Forro + perfil, sem filamento", reais(g.custo_forro + g.custo_perfil)),
+    ...itensDoFilamento(g, filamento),
   ];
 
   const porRegua = g.pedacos * g.tiras;

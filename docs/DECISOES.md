@@ -641,3 +641,15 @@ Estimativas para escolher motor; nenhuma medida em bancada. A página diz isso j
 - **Margem.** Torque nominal do motor / torque necessário. Abaixo de 1: não serve. De 1 a 1,5: justo (o atrito real e a tensão baixa da fonte comem a diferença). De 1,5 para cima: folgado. O 1,5 é escolha de projeto, não norma.
 - **Link compartilhável (D62).** Campos novos com padrão entram no retrato do teste sem subir a versão: link antigo continua significando o mesmo.
 - **Resultado (2026-12-07).** Janela padrão, com os padrões provisórios: 113,5 N nos cordões, curso de 1122 mm, 3 voltas por camada, raios de 11,5 a 20,5 mm, 11,3 voltas, carretel cheio com 44 mm; 2,33 N·m para recolher (motor de 2,5 N·m: margem 1,07, justo), 57 s a 12 rpm; inclinar: 0,41 N·m, giro de 170° no eixo, 4 s a 8 rpm. O empilhamento em 4 camadas quase dobra o raio do núcleo: é o que mais pesa no torque, e também o que pode fazer os cordões subirem desiguais se uma canaleta empilhar diferente da outra (P31).
+
+### D65 — Filamento no resumo vem das medidas do pacote zip (2026-12-07)
+
+Feito por agente em paralelo, a pedido do usuário; conferido pela sessão principal (diferença lida, tipos e testes rodados).
+
+- **Escolha.** O resumo mostra filamento e soma total só depois que o usuário gera o pacote ("Baixar tudo (zip)"), que é quando todas as peças foram geradas e medidas. Antes disso, "a calcular", com a frase dizendo onde o número aparece. Descartado: gerar todas as peças em segundo plano a cada mudança do formulário (segundos de processamento no único worker, disputando com a peça mostrada; pediria fila ou segundo worker).
+- **Uma conta só.** `filamentoDaLista(g, pecas)` em `web/src/exportacao/lista.ts`, tirada de dentro de `textoDaLista`, serve à lista do zip e ao resumo; o texto da lista não mudou (segue igual byte a byte ao do `gerar.py`). Descartado: somar de novo em `resumo.ts` (duas contas que podem divergir).
+- **O resumo recebe o resultado pronto**, não as medidas: `resumoDe(g, filamento?)`. `resumo.ts` continua sem depender de geometria.
+- **Com filamento, o item `custo_parcial` dá lugar a `custo_total`** (identificadores diferentes porque o significado muda).
+- **Qualquer `aplicar` volta a "a calcular"**, mesmo quando a mudança não afeta as peças (nome, campos do motor): não há comparação de configurações, e não há risco de número velho na tela.
+- **Só aparece se o download não lançar.**
+- **Não conferido:** o caminho na página (worker, coletor, painel) no navegador; clicar no botão baixa um arquivo, o que a sessão não faz na máquina do usuário sem pedido (P26).

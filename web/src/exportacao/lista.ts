@@ -141,19 +141,34 @@ function linhaDaTabela(peca: LinhaDePeca, g: Geometria, pasta: string): string {
   );
 }
 
+/** Filamento e custo de uma lista de peças: os números das seções Custo e Filamento. */
+export interface FilamentoDaLista {
+  /** Peças da persiana, sem perda, kg. */
+  readonly pecas_kg: number;
+  /** Com a perda prevista (`g.perda`), kg. */
+  readonly total_kg: number;
+  /** `total_kg` ao preço do quilo, R$. */
+  readonly custo: number;
+  /** Forro + perfil + filamento, R$. */
+  readonly custo_total: number;
+}
+
+export type CamposDoFilamento = Pick<
+  Geometria,
+  "perda" | "preco_kg" | "custo_forro" | "custo_perfil"
+>;
+
 /**
- * O texto de `lista_pecas.md`. `avisos` são os códigos que o cálculo emitiu;
- * `pecas` são as linhas da tabela, na ordem do `construir(g)`, e podem trazer
- * gabaritos em qualquer posição: eles saem numa seção à parte e não entram
- * no filamento nem no custo.
+ * A conta de filamento do `escrever_lista()` do gerar.py, num lugar só: a
+ * lista do zip e o resumo da página usam esta função. Os gabaritos podem vir
+ * em qualquer posição e não entram na soma. Lança se a lista não tiver peça
+ * da persiana ou trouxer quantidade ou massa inválida.
  */
-export function textoDaLista(
-  g: Geometria,
-  avisos: readonly CodigoAviso[],
+export function filamentoDaLista(
+  g: CamposDoFilamento,
   pecas: readonly LinhaDePeca[],
-): string {
+): FilamentoDaLista {
   const daPersiana = pecas.filter((peca) => !ehGabarito(peca.pedida));
-  const gabaritos = pecas.filter((peca) => ehGabarito(peca.pedida));
   if (daPersiana.length === 0) throw new Error("lista sem peças da persiana");
   for (const peca of pecas) {
     if (!(Number.isInteger(peca.quantidade) && peca.quantidade >= 1)) {
@@ -168,6 +183,23 @@ export function textoDaLista(
   const pecas_kg = gramas / 1000;
   const total_kg = pecas_kg * (1 + g.perda);
   const custo = total_kg * g.preco_kg;
+  return { pecas_kg, total_kg, custo, custo_total: g.custo_forro + g.custo_perfil + custo };
+}
+
+/**
+ * O texto de `lista_pecas.md`. `avisos` são os códigos que o cálculo emitiu;
+ * `pecas` são as linhas da tabela, na ordem do `construir(g)`, e podem trazer
+ * gabaritos em qualquer posição: eles saem numa seção à parte e não entram
+ * no filamento nem no custo.
+ */
+export function textoDaLista(
+  g: Geometria,
+  avisos: readonly CodigoAviso[],
+  pecas: readonly LinhaDePeca[],
+): string {
+  const { pecas_kg, total_kg, custo, custo_total } = filamentoDaLista(g, pecas);
+  const daPersiana = pecas.filter((peca) => !ehGabarito(peca.pedida));
+  const gabaritos = pecas.filter((peca) => ehGabarito(peca.pedida));
 
   const linhas: string[] = [];
   // Como o `t.append` do Python: um item pode trazer quebras de linha.
@@ -248,7 +280,7 @@ export function textoDaLista(
     `- Perfil U de aluminio: ${g.barras} barra(s) a R$ ${f(g.preco_barra, 2)} = R$ ${f(g.custo_perfil, 2)}`,
   );
   t(`- Filamento: ${f(total_kg, 2)} kg a R$ ${f(g.preco_kg, 2)} por kg = R$ ${f(custo, 2)}`);
-  t(`- **Forro + perfil + filamento: R$ ${f(g.custo_forro + g.custo_perfil + custo, 2)}**`);
+  t(`- **Forro + perfil + filamento: R$ ${f(custo_total, 2)}**`);
   t(
     "- Fora desta soma: cabos e ancoragens, vareta do eixo, reforco da lamina inferior, cordoes, " +
       "parafusos, cola, tinta e frete\n",
@@ -412,6 +444,18 @@ export function linhasDasMedidas(
       massa: massaImpressa(g, medida.volume, medida.area),
     };
   });
+}
+
+/**
+ * Filamento e custo a partir do que o pacote mediu: os mesmos números que a
+ * lista do mesmo pacote traz (mesmas linhas, mesma conta).
+ */
+export function filamentoDasMedidas(
+  g: CamposDaMassa & CamposDoFilamento,
+  itens: readonly PecaDaLista[],
+  medidas: readonly MedidaDaPeca[],
+): FilamentoDaLista {
+  return filamentoDaLista(g, linhasDasMedidas(g, itens, medidas));
 }
 
 /** Os arquivos do zip de uma janela: os STL do pacote e, por último, a lista. */

@@ -9,7 +9,8 @@ import { caixasDaMontagem, volumeDaMontagem } from "./cena/montagem";
 import { baixar, nomeDeArquivo } from "./exportacao/baixar";
 import { verificarMesa } from "./exportacao/mesa";
 import type { VerificacaoDeMesa } from "./exportacao/mesa";
-import { arquivosComLista } from "./exportacao/lista";
+import { arquivosComLista, filamentoDasMedidas } from "./exportacao/lista";
+import type { FilamentoDaLista } from "./exportacao/lista";
 import { criarColetor } from "./exportacao/pacote";
 import type { Coletor } from "./exportacao/pacote";
 import { gravarZip } from "./exportacao/zip";
@@ -408,7 +409,10 @@ botaoZip.addEventListener("click", () => {
       botaoZip.disabled = false;
       try {
         const completos = arquivosComLista(g, avisos, itens, arquivos, medidas);
+        const filamento = filamentoDasMedidas(g, itens, medidas);
         baixar(gravarZip(completos, new Date()), nomeDeArquivo(config.nome, "zip"), "application/zip");
+        // O pacote é cancelado quando a configuração muda; ainda assim, só vale para a da tela.
+        if (configDaPeca === config) mostrarResumo(g, config, filamento);
         avisarProjeto(`Pacote gravado: ${arquivos.length} arquivos STL e a lista de peças em um zip.`);
       } catch (erro) {
         avisarProjeto(erro instanceof Error ? erro.message : String(erro), true);
@@ -430,6 +434,21 @@ botaoZip.addEventListener("click", () => {
   }
 });
 
+/**
+ * Resumo de uma configuração calculada. `filamento` só vem do pacote zip
+ * gerado para esta mesma configuração; sem ele o custo de filamento fica a calcular.
+ */
+function mostrarResumo(g: Geometria, config: Config, filamento?: FilamentoDaLista): void {
+  resumo.mostrar({
+    limites: limitesDoProjeto(g),
+    grupos: [
+      ...resumoDe(g, filamento),
+      // Opcional e por último: não entra nos erros nem nos avisos (D64).
+      resumoDaMotorizacao(dimensionarMotorizacao(g, config.motor), config.motor),
+    ],
+  });
+}
+
 /** Valida e calcula na página, mostra erros e avisos e, se der, pede a peça. */
 function aplicar(entrada: Record<string, unknown>): Diagnostico {
   const diagnostico = diagnosticar(entrada);
@@ -438,21 +457,9 @@ function aplicar(entrada: Record<string, unknown>): Diagnostico {
   botaoZip.disabled = diagnostico.config === undefined || diagnostico.g === undefined;
   formulario.mostrar(diagnostico);
   problemas.mostrar(diagnostico.problemas);
-  resumo.mostrar(
-    diagnostico.g === undefined || diagnostico.config === undefined
-      ? undefined
-      : {
-          limites: limitesDoProjeto(diagnostico.g),
-          grupos: [
-            ...resumoDe(diagnostico.g),
-            // Opcional e por último: não entra nos erros nem nos avisos (D64).
-            resumoDaMotorizacao(
-              dimensionarMotorizacao(diagnostico.g, diagnostico.config.motor),
-              diagnostico.config.motor,
-            ),
-          ],
-        },
-  );
+  // Sem filamento: medidas de pacote anterior não valem para o que a tela mostra agora.
+  if (diagnostico.g === undefined || diagnostico.config === undefined) resumo.mostrar(undefined);
+  else mostrarResumo(diagnostico.g, diagnostico.config);
   if (diagnostico.config === undefined || diagnostico.g === undefined) {
     // Pedido em curso deixa de interessar: a configuração na tela não é mais a dele.
     idDoPedido = novoId();

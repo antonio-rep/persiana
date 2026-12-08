@@ -4,10 +4,24 @@ import {
   lerListaDeReferencia,
   lerReferenciaDeCalculo,
 } from "../../teste/referencia";
+import {
+  filamentoDaLista,
+  filamentoDasMedidas,
+  linhasDasMedidas,
+  textoDaLista,
+} from "../exportacao/lista";
+import { tamanhoNaMesa } from "../exportacao/mesa";
+import type { MedidaDaPeca } from "../exportacao/pacote";
+import { gabaritosDaConfiguracao } from "../geometria/gabaritos";
+import { areaDaMalhaIndexada } from "../geometria/malha";
+import { carregarManifold } from "../geometria/manifold";
+import { gerarPeca } from "../geometria/pecas";
+import { pecaPedida } from "../geometria/protocolo";
+import { pecasDaConfiguracao, pedidaDaLista } from "../geometria/segmentos";
 import { calcular } from "../nucleo/calcular";
 import { validarConfig } from "../nucleo/validacao";
 import { contar, numero, numeroCurto, reais } from "./numeros";
-import { FILAMENTO_A_CALCULAR, resumoDe } from "./resumo";
+import { FILAMENTO_A_CALCULAR, itensDoFilamento, resumoDe } from "./resumo";
 
 function geometria(config: unknown) {
   const validada = validarConfig(config);
@@ -58,7 +72,7 @@ const LINHA_DA_LISTA: Readonly<Record<string, RegExp>> = {
 
 /** Itens sem linha própria na lista. */
 const SEM_LINHA: Readonly<Record<string, string>> = {
-  custo_filamento: "depende do volume das peças (fase 4)",
+  custo_filamento: "sem as medidas das peças fica a calcular; com elas, teste próprio abaixo",
   custo_parcial: "a lista só traz a soma com o filamento",
 };
 
@@ -121,6 +135,132 @@ describe.each(CASOS)("resumo de %s contra saida/%s/lista_pecas.md", (arquivo, ja
     expect(por("custo_filamento")).toBe(FILAMENTO_A_CALCULAR);
     expect(por("custo_parcial")).toBe(reais(g.custo_forro + g.custo_perfil));
     expect(por("custo_parcial")).toBe("R$ 294,58");
+  });
+});
+
+describe.each(CASOS)("resumo de %s com as medidas do pacote (saida/%s)", (arquivo, janela) => {
+  const validada = validarConfig(lerConfigDeReferencia(arquivo));
+  if (!validada.ok) throw new Error("config de referência inválida");
+  const config = validada.config;
+  const g = geometria(config);
+  const lista = lerListaDeReferencia(janela);
+  // Com gabaritos, como o pacote da página: eles não entram no filamento.
+  const itensDoPacote = [...pecasDaConfiguracao(g), ...gabaritosDaConfiguracao(g, config.gabaritos).pecas];
+
+  /** As medidas como o coletor do pacote as tira de cada peça gerada. */
+  async function medidasDoPacote(): Promise<MedidaDaPeca[]> {
+    const m = await carregarManifold();
+    return itensDoPacote.map((item) => {
+      const pedida = pedidaDaLista(item);
+      const p = gerarPeca(m, pedida.peca, g, pedida.segmento, config.gabaritos);
+      return {
+        pedida,
+        tamanho: tamanhoNaMesa(p.posicoes),
+        volume: p.volume,
+        area: areaDaMalhaIndexada(p),
+      };
+    });
+  }
+
+  it("filamento e total: os números da lista do gerar.py e os da lista do zip", async () => {
+    const medidas = await medidasDoPacote();
+    const filamento = filamentoDasMedidas(g, itensDoPacote, medidas);
+    const grupos = resumoDe(g, filamento);
+    const custo = grupos.find((grupo) => grupo.id === "custo")!.itens;
+    expect(custo.map((i) => i.id)).toEqual([
+      "custo_forro",
+      "custo_perfil",
+      "custo_filamento",
+      "custo_total",
+    ]);
+    const por = (id: string) => custo.find((i) => i.id === id)!;
+
+    // Contra a lista gravada pelo Blender.
+    const linhaDoFilamento = /^- Filamento: (.*)$/m.exec(lista)![1]!;
+    const linhaDoTotal = /^- \*\*Forro \+ perfil \+ filamento: (.*)\*\*$/m.exec(lista)![1]!;
+    expect(numerosEm(por("custo_filamento").valor)).toEqual(numerosEm(linhaDoFilamento));
+    expect(numerosEm(por("custo_total").valor)).toEqual(numerosEm(linhaDoTotal));
+    expect(por("custo_total").rotulo).toBe("Forro + perfil + filamento");
+
+    // Contra a lista que vai no zip com estas mesmas medidas.
+    const doZip = textoDaLista(g, [], linhasDasMedidas(g, itensDoPacote, medidas));
+    expect(numerosEm(por("custo_filamento").valor)).toEqual(
+      numerosEm(/^- Filamento: (.*)$/m.exec(doZip)![1]!),
+    );
+    expect(numerosEm(por("custo_total").valor)).toEqual(
+      numerosEm(/^- \*\*Forro \+ perfil \+ filamento: (.*)\*\*$/m.exec(doZip)![1]!),
+    );
+
+    // O resto do resumo não muda com o filamento.
+    const sem = resumoDe(g);
+    expect(grupos.map((grupo) => grupo.id)).toEqual(sem.map((grupo) => grupo.id));
+    for (const grupo of grupos) {
+      if (grupo.id === "custo") continue;
+      expect(grupo.itens).toEqual(sem.find((outro) => outro.id === grupo.id)!.itens);
+    }
+    for (const i of custo) {
+      expect(i.valor, i.id).not.toMatch(/NaN|undefined|Infinity|\d\.\d|[<>&]/);
+    }
+  }, 60_000);
+});
+
+describe("itensDoFilamento", () => {
+  const g = { preco_kg: 70, custo_forro: 240, custo_perfil: 54.58 };
+
+  it("sem medidas: a calcular, dizendo de onde vem o número, e soma só de forro e perfil", () => {
+    const itens = itensDoFilamento(g);
+    expect(itens.map((i) => i.id)).toEqual(["custo_filamento", "custo_parcial"]);
+    expect(itens[0]!.valor).toBe(FILAMENTO_A_CALCULAR);
+    expect(FILAMENTO_A_CALCULAR).toMatch(/^a calcular/);
+    expect(FILAMENTO_A_CALCULAR).toContain("Baixar tudo (zip)");
+    expect(itens[1]!.valor).toBe("R$ 294,58");
+  });
+
+  it("com medidas: quilos, preço, custo e soma, com os valores que a conta da lista devolveu", () => {
+    const itens = itensDoFilamento(g, {
+      pecas_kg: 2,
+      total_kg: 2.3178,
+      custo: 162.246,
+      custo_total: 456.826,
+    });
+    expect(itens).toEqual([
+      {
+        id: "custo_filamento",
+        rotulo: "Filamento",
+        valor: "2,32 kg a R$ 70,00 por kg = R$ 162,25",
+      },
+      { id: "custo_total", rotulo: "Forro + perfil + filamento", valor: "R$ 456,83" },
+    ]);
+  });
+});
+
+describe("filamentoDaLista: a conta que a lista e o resumo dividem", () => {
+  const g = { perda: 0.1, preco_kg: 70, custo_forro: 240, custo_perfil: 54.58 };
+  const linha = (peca: Parameters<typeof pecaPedida>[0], quantidade: number, massa: number) => ({
+    pedida: pecaPedida(peca),
+    quantidade,
+    tamanho: [10, 10, 10] as const,
+    massa,
+  });
+
+  it("soma as peças, aplica a perda e o preço; gabarito fica de fora", () => {
+    const f = filamentoDaLista(g, [
+      linha("ponteira", 40, 25),
+      linha("calco_dilatacao", 2, 500),
+      linha("sapata", 10, 100),
+    ]);
+    expect(f.pecas_kg).toBeCloseTo(2, 12);
+    expect(f.total_kg).toBeCloseTo(2.2, 12);
+    expect(f.custo).toBeCloseTo(154, 10);
+    expect(f.custo_total).toBeCloseTo(448.58, 10);
+  });
+
+  it("recusa lista sem peça da persiana e linha inválida", () => {
+    expect(() => filamentoDaLista(g, [linha("calco_dilatacao", 2, 500)])).toThrow(
+      "lista sem peças da persiana",
+    );
+    expect(() => filamentoDaLista(g, [linha("ponteira", 0, 5)])).toThrow("quantidade inválida");
+    expect(() => filamentoDaLista(g, [linha("ponteira", 2, 0)])).toThrow("massa inválida");
   });
 });
 
